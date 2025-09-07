@@ -5,7 +5,7 @@
       "name": "run",
       "type": "cppdbg",
       "request": "launch",
-      "program": "${workspaceFolder}/bin/${workspaceFolderBasename}",
+      "program": "${workspaceFolder}/bin/${workspaceFolderBasename}.out",
       "args": [],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",

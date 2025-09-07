@@ -100,3 +100,5 @@ void* manejar_cliente(void* socket_cliente_ptr) {
     close(socket_cliente);
     return NULL;
 }
+
+
