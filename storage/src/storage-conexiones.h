@@ -7,7 +7,7 @@
 #include <serializacion/stream.h>
 #include <utils/common-utils.h>
 
-
+#define BACKLOG SOMAXCONN
 // Prototipos
 
 /**
@@ -22,8 +22,9 @@
  * 
  * @example const int socketMemoria = conectar_a_memoria("192.168.1.1", "8000", cpuConfig, cpuLogger, cpuDebuggingLogger);
  */
-int iniciar_servidor(int puerto_escucha,t_log *logger);
+int iniciar_servidor_storage(char *puerto_escucha,t_log *logger);
 
 int esperar_cliente(int socket_servidor, t_log *logger);
 
+void* manejar_cliente(void* socket_cliente_ptr,t_log *logger);
 #endif

@@ -6,7 +6,7 @@ static void __handshake_iniciales(char* modulo, int clienteAceptado)
     stream_send_empty_buffer(clienteAceptado, HANDSHAKE_ok_continue);
 }
 
-int iniciar_servidor(int puerto_escucha,t_log *logger) {
+int iniciar_servidor_storage(char *puerto_escucha,t_log *logger) {
     int socket_servidor;
     struct addrinfo hints, *servinfo;
 
