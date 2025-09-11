@@ -1,6 +1,14 @@
-#include <utils/hello.h>
+#include <connections_worker.h>
+#include <worker.h>
+
+
+//globales
+t_log* logger;
+
 
 int main(int argc, char* argv[]) {
-    saludar("worker");
+    
+    inicializar_worker();
+
     return 0;
 }
