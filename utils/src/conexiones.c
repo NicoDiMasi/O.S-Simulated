@@ -1,4 +1,8 @@
-#include <conexiones/conexiones.h>
+
+//requisito para que hints no tire error
+#define _POSIX_C_SOURCE 200112L
+
+#include <conexiones.h>
 
 //Funciones publicas
 int iniciar_servidor(char *ip, char *puerto) 
@@ -13,7 +17,7 @@ int iniciar_servidor(char *ip, char *puerto)
     hints.ai_flags = AI_PASSIVE;
 
     // Cargo la informacion en serverInfo y chequeo que se haya hecho correctamente
-    int rv = getaddrinfo(ip, puerto, &hints, &serverInfo);
+    int rv = getaddrinfo(NULL, puerto, &hints, &serverInfo);
     if (rv != 0) {
         printf("getaddrinfo error: %s\n", gai_strerror(rv));
         return EXIT_FAILURE;
@@ -64,7 +68,7 @@ int conectar_a_servidor(char *ip, char *puerto)
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;
-    hints.ai_flags = AI_PASSIVE;
+
 
     // Cargo la informacion en serverInfo y chequeo que se haya hecho correctamente
     int rv = getaddrinfo(ip, puerto, &hints, &serverInfo);
@@ -72,6 +76,8 @@ int conectar_a_servidor(char *ip, char *puerto)
         fprintf(stderr, "getaddrinfo error: %s", gai_strerror(rv));
         return EXIT_FAILURE;
     }
+
+    printf("va");
 
     // Intento repetidas veces conectarme al servidor hasta que se conecte correctamente
     for (p = serverInfo; p != NULL; p = p->ai_next) {

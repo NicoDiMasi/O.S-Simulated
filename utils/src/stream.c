@@ -1,4 +1,4 @@
-#include <serializacion/stream.h>
+#include <utils.h>
 
 // Funciones estaticas o privadas de la biblioteca
 // Envia un stream con un tamanio de buffer

@@ -2,10 +2,7 @@
 #define STORAGE_CONEXIONES_H_
 
 //Biblioteca Static Utils
-#include <conexiones/conexiones.h>
-#include <serializacion/buffer.h>
-#include <serializacion/stream.h>
-#include <utils/common-utils.h>
+#include <utils.h>
 
 #define BACKLOG SOMAXCONN
 // Prototipos

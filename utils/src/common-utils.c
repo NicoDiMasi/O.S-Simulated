@@ -1,4 +1,4 @@
-#include <utils/common-utils.h>
+#include <common-utils.h>
 
 int list_get_index(t_list *list, bool (*cutting_condition)(void *temp, void *target), void* target) 
 {

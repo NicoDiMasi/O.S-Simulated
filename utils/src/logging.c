@@ -1,4 +1,4 @@
-#include <utils/logging.h>
+#include <logging.h>
 
 // Funciones publicas
 t_log *create_logger(char *loggingPath, char *processName, bool isActiveConsole, t_log_level level)

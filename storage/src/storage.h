@@ -14,8 +14,7 @@
 #include <commons/string.h>
 
 // Bibliotecas static utils
-#include <utils/logging.h>
-#include <utils/common-utils.h>
+#include <utils.h>
 
 // Bibliotecas internas
 #include <storage-estructuras.h>

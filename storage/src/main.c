@@ -12,6 +12,7 @@ int main(int argc, char* argv[]) {
     //inicializo el config
     config = storage_config_create("/home/utnso/tp-2025-2c-Kernelitos/storage/storage.config",storageDebugger_logger);
     char *puertoEscucha = storage_config_get_puerto_escucha(config);
+
    //pongo a escuchar al servidor
     int socket_servidor = iniciar_servidor_storage(puertoEscucha,storage_logger);
     log_info(storage_logger,"Servidor escuchando en puerto %d", puertoEscucha);

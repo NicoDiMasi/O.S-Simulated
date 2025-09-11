@@ -1,4 +1,4 @@
-#include <utils/config-modulo.h>
+#include <config-modulo.h>
 
 // Funciones publicas
 int config_init(void *moduleConfig, char *pathToConfig, t_log *moduleLogger,

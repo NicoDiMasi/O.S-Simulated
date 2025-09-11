@@ -1,4 +1,4 @@
-#include <serializacion/buffer.h>
+#include <buffer.h>
 
 // Funciones publicas
 t_buffer *buffer_create(void) 

@@ -1,4 +1,8 @@
+//requisito para que hints no tire error
+#define _POSIX_C_SOURCE 200112L
+
 #include <storage-conexiones.h>
+
 
 // Envia el handshake inicial e imprime los loggers
 static void __handshake_iniciales(char* modulo, int clienteAceptado)
@@ -16,7 +20,7 @@ int iniciar_servidor_storage(char *puerto_escucha,t_log *logger) {
     hints.ai_flags = AI_PASSIVE;
 
     char puerto_str[6];
-    sprintf(puerto_str, "%d", puerto_escucha);
+    sprintf(puerto_str, "%s", puerto_escucha);
 
     getaddrinfo(NULL, puerto_str, &hints, &servinfo);
 
