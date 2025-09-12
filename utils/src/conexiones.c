@@ -1,6 +1,4 @@
 
-//requisito para que hints no tire error
-#define _POSIX_C_SOURCE 200112L
 
 #include <conexiones.h>
 
