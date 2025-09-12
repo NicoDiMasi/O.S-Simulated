@@ -1,3 +1,6 @@
+//requisito para que hints no tire error
+#define _POSIX_C_SOURCE 200112L
+
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,13 +31,13 @@ int main(int argc, char* argv[]) {
     log_info(logger, "Hola, soy un log!");
 
     // Cargar config
-    t_config* config = config_create("/home/utnso/tp-2025-2c-Kernelitos/master/master.config");
+    t_config* config = config_create("master.config");
 
     alg_planificacion = config_get_string_value(config, "ALGORITMO_PLANIFICACION");
     puerto_escucha = config_get_int_value(config, "PUERTO_ESCUCHA");
     tiempo_aging = config_get_int_value(config, "TIEMPO_AGING");
     log_level_ = config_get_string_value(config, "LOG_LEVEL");
-
+    
     int server_fd = iniciar_servidor(puerto_escucha);
     log_info(logger, "Servidor escuchando en puerto %d", puerto_escucha);
 

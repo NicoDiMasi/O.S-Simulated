@@ -1,0 +1,59 @@
+#ifndef CONNECTIONS_H
+#define CONNECTIONS_H
+
+#include<stdio.h>
+#include<stdlib.h>
+#include <commons/log.h>
+#include<commons/log.h>
+#include<commons/collections/list.h>
+#include<commons/string.h>
+#include<string.h>
+#include<readline/readline.h>
+#include <stdint.h>
+#include"pthread.h"
+#include "protocol.h"
+
+
+#define ROJO      "\x1b[31m"
+#define VERDE     "\x1b[32m"
+#define AMARILLO  "\x1b[33m"
+#define AZUL      "\x1b[34m"
+
+typedef struct
+{
+	int size;
+	void* stream;
+} t_buffer;
+
+typedef struct
+{
+	op_code codigo_operacion;
+	t_buffer* buffer;
+    
+} t_paquete;
+
+
+int iniciar_servidor(t_log* logger, const char* ip, int puerto);
+int esperar_cliente(int socket_servidor, t_log* logger);
+int conectar_a_servidor(t_log* logger, const char* ip, int puerto);
+void enviar_handshake(int socket, op_code codigo);
+op_code recibir_handshake(int socket);
+void terminar_conexion(int socket_cliente);
+void* manejar_cliente(void* arg);
+const char* nombre_modulo(op_code code);
+
+
+//Manejo de paquetes
+void crear_buffer(t_paquete* paquete);
+t_paquete* crear_paquete(op_code codigo_op);
+void agregar_a_paquete(t_paquete* paquete, void* valor, int tamanio);
+void agregar_entero_a_paquete(t_paquete* paquete, int x);
+void agregar_uint32_a_paquete(t_paquete* paquete, uint32_t x); 
+void agregar_uintptr_a_paquete(t_paquete* paquete, uintptr_t x); 
+void enviar_paquete(t_paquete* paquete, int socket_cliente);
+void eliminar_paquete(t_paquete* paquete);
+int recibir_operacion(int socket_cliente);
+void* recibir_buffer(int* size, int socket_cliente);
+void* serializar_paquete(t_paquete* paquete, int bytes);
+
+#endif // CONNECTIONS_H

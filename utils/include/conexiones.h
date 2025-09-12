@@ -13,6 +13,15 @@
 
 // Prototipos
 
+typedef enum {
+
+    HANDSHAKE_TO_MASTER,
+    HANDSHAKE_TO_STORAGE,
+    HANDSHAKE_TO_WORKER
+
+} op_code;
+
+
 /**
  * @brief Inicia un servidor en la ip y puerto correspondientes
  * 
