@@ -8,7 +8,7 @@
 
 
 void conectar_a_master(char *ip, char *puerto);
-int conectar_a_storage(char *ip, char *puerto);
+void conectar_a_storage(char *ip, char *puerto);
 
 
 

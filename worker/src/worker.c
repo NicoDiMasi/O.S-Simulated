@@ -43,6 +43,5 @@ void cargar_configuracion_worker(){
     conectar_a_master(ipMaster,puertoMasterstr);
 
 
-
     config_destroy(config);
 }

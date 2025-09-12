@@ -10,6 +10,24 @@ void conectar_a_master(char *ip, char *puerto){
     socket_master = conectar_a_servidor(ip,puerto);
     if(socket_master == -1)
         log_error(logger,"No se logro realizar la conexion con el servidor Master.");
+    else
+        log_info(logger, "Worker tanto logro conectarse a Master");
+    
+    size_t bytes;
+    int handshake = HANDSHAKE_TO_MASTER;
+
+    bytes = send(socket_master, &handshake, sizeof(int32_t), 0);
+    if (bytes <= 0) 
+        log_error(logger, "Fallo el envío del handshake");
+    handshake = HANDSHAKE_TO_WORKER;
+    bytes = recv(socket_master, &handshake, sizeof(int32_t), 0);
+    if (bytes > 0) 
+        log_info(logger, "Se recibio el saludo de Master");
+    
+    while (1) {
+    }
+    close(socket_master);
+    
 }
 
-int conectar_a_storage(char *ip, char *puerto);
+void conectar_a_storage(char *ip, char *puerto);
