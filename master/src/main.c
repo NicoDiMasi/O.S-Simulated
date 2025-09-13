@@ -20,6 +20,37 @@ int tiempo_aging;
 char *log_level_;
 t_log* logger;
 
+typedef enum{
+    //Handshake con modulos
+    HANDSHAKE_QUERY_CONTROL,
+    HANDSHAKE_WORKER,
+
+    //PATH
+    PATH_MASTER
+}op_code;
+
+typedef struct
+{
+	int size;
+    uint32_t offset;
+	void* stream;
+} t_buffer;
+
+typedef struct
+{
+	op_code codigo_operacion;
+	t_buffer* buffer;
+    
+} t_paquete;
+
+typedef struct
+{  
+   uint32_t identificador;
+   char *estado;
+   char *path;
+}t_query;
+
+void *memcpy(void *dest, const void *src, size_t n);
 // Declaración de funciones
 int iniciar_servidor(int puerto_escucha);
 int esperar_cliente(int socket_servidor);
@@ -40,15 +71,16 @@ int main(int argc, char* argv[]) {
     
     int server_fd = iniciar_servidor(puerto_escucha);
     log_info(logger, "Servidor escuchando en puerto %d", puerto_escucha);
-
     while (1) {
         int cliente_fd = esperar_cliente(server_fd);
         int* fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
-
+        if(cliente_fd == 5 || cliente_fd == 6){
+        log_info(logger, "Se conecto Worker");
         pthread_t thread;
         pthread_create(&thread, NULL, manejar_cliente, fd_ptr);
         pthread_detach(thread);
+        }
     }
 
     return 0;
@@ -80,6 +112,7 @@ int iniciar_servidor(int puerto_escucha) {
 
 int esperar_cliente(int socket_servidor) {
     int socket_cliente = accept(socket_servidor, NULL, NULL);
+    log_info(logger, socket_cliente);
     log_info(logger, "Se conectó un cliente!");
     return socket_cliente;
 }
@@ -103,5 +136,3 @@ void* manejar_cliente(void* socket_cliente_ptr) {
     close(socket_cliente);
     return NULL;
 }
-
-
