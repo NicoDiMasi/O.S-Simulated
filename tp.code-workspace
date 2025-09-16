@@ -1,31 +1,8 @@
 {
   "folders": [
-    {
-      "name": "query_control",
-      "path": "query_control"
-    },
-    {
-      "name": "master",
-      "path": "master"
-    },
-    {
-      "name": "worker",
-      "path": "worker"
-    },
-    {
-      "name": "storage",
-      "path": "storage"
-    },
-    {
-      "name": "utils",
-      "path": "utils"
-    },
-    {
-      "path": "../../Desktop/tp-2025-2c-Kernelitos/.vscode"
-    }
+    { "path": "." }
   ],
   "settings": {
-    "debug.onTaskErrors": "abort",
     "files.associations": {
       "*.h": "c"
     },

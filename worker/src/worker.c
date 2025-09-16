@@ -9,7 +9,7 @@
 
 
 void inicializar_worker(){
-    logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
+
     log_info(logger,"holee");
     cargar_configuracion_worker(logger);
     
@@ -20,11 +20,9 @@ void inicializar_worker(){
 
 
 void cargar_configuracion_worker(){
-    t_config *config;
+    
     char* ipStorage, *ipMaster;
     int puertoStorage, puertoMaster;
-    
-    int socket_storage, socket_master;
 
 	config = config_create("worker_conf.config");
     if(config == NULL){
@@ -48,5 +46,4 @@ void cargar_configuracion_worker(){
 
 
 
-    config_destroy(config);
 }
