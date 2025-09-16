@@ -14,12 +14,12 @@ void conectar_a_master(char *ip, char *puerto){
         log_info(logger, "Worker tanto logro conectarse a Master");
     
     size_t bytes;
-    int handshake = HANDSHAKE_TO_MASTER;
+    int handshake = HANDSHAKE_WORKER;
 
     bytes = send(socket_master, &handshake, sizeof(int32_t), 0);
     if (bytes <= 0) 
         log_error(logger, "Fallo el envío del handshake");
-    handshake = HANDSHAKE_TO_WORKER;
+    handshake = HANDSHAKE_MASTER;
     bytes = recv(socket_master, &handshake, sizeof(int32_t), 0);
     if (bytes > 0) 
         log_info(logger, "Se recibio el saludo de Master");
