@@ -2,6 +2,7 @@
 #include "connections_worker.h"
 #include <commons/config.h>
 #include <commons/log.h>
+#include<stdlib.h>
 
 
 
@@ -21,7 +22,6 @@ void inicializar_worker(){
 void cargar_configuracion_worker(){
     t_config *config;
     char* ipStorage, *ipMaster;
-    char* puertoStoragestr, *puertoMasterstr;
     int puertoStorage, puertoMaster;
     
     int socket_storage, socket_master;
@@ -33,17 +33,19 @@ void cargar_configuracion_worker(){
     }
 
     ipMaster = config_get_string_value(config, "IP_MASTER");
+	puertoMaster = config_get_int_value(config, "PUERTO_MASTER"); 
 
-	puertoMaster = config_get_int_value(config, "PUERTO_MASTER"); // no toma el int ni idea
+    ipStorage = config_get_string_value(config, "IP_STORAGE");
+	puertoStorage = config_get_int_value(config, "PUERTO_STORAGE"); 
+
+
     
-
-    log_info(logger, "IP_MASTER: %s", ipMaster);
-    log_info(logger, "PUERTO_MASTER: %d", puertoMaster);
-
 
 
     //conexiones
     conectar_a_master(ipMaster,puertoMaster);
+    conectar_a_storage(ipStorage,puertoStorage);
+
 
 
     config_destroy(config);

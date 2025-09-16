@@ -36,9 +36,9 @@ void conectar_a_storage(char *ip, int puerto){
 
     socket_storage = conectar_a_servidor(ip,puerto,logger);
     if(socket_storage == -1)
-        log_error(logger,"No se logro realizar la conexion con el servidor Master.");
+        log_error(logger,"No se logro realizar la conexion con el servidor Storage.");
     else
-        log_info(logger, "Worker tanto logro conectarse a Master");
+        log_info(logger, "Worker tanto logro conectarse a Storage");
     
     size_t bytes;
     int handshake = HANDSHAKE_WORKER;
@@ -49,7 +49,7 @@ void conectar_a_storage(char *ip, int puerto){
     handshake = HANDSHAKE_STORAGE;
     bytes = recv(socket_storage, &handshake, sizeof(int32_t), 0);
     if (bytes > 0) 
-        log_info(logger, "Se recibio el saludo de Master");
+        log_info(logger, "Se recibio el saludo de Storage");
     
     while (1) {
     }

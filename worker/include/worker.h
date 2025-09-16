@@ -5,7 +5,6 @@
 #include <commons/config.h>
 #include <commons/log.h>
 // Bibliotecas static utils
-#include <utils.h>
 
 //globales
 extern t_log* logger;
