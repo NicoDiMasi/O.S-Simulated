@@ -23,7 +23,7 @@ void* manejar_cliente(void* arg) {
     return NULL;
 }
 
-int iniciar_servidor(t_log* logger, const char* ip, int puerto) {
+int iniciar_servidor(const char* ip, int puerto, t_log* logger) {
     int socket_servidor;
     struct addrinfo hints, *servinfo;
     char puerto_str[6];  // 
@@ -74,7 +74,7 @@ int esperar_cliente(int socket_servidor, t_log* logger) {
     return socket_cliente;
 }
 
-int conectar_a_servidor(t_log* logger, const char* ip, int puerto) {
+int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
     struct addrinfo hints, *server_info;
     char puerto_str[6];
     snprintf(puerto_str, sizeof(puerto_str), "%d", puerto);
@@ -106,16 +106,16 @@ op_code recibir_handshake(int socket) {
     return codigo;
 }
 
-const char* nombre_modulo(op_code code) {
-    switch (code) {
-        case HANDSHAKE_CPU_DISPATCH: return "CPU_DISPATCH";
-        case HANDSHAKE_CPU_INTERRUPT: return "CPU_INTERRUPT";
-        case HANDSHAKE_IO: return "IO"; //Eliminar
-        case HANDSHAKE_MEMORIA: return "MEMORIA"; //ELiminar
-        case HANDSHAKE_KERNEL: return "KERNEL";
-        default: return "DESCONOCIDO";
-    }
-}
+// const char* nombre_modulo(op_code code) {
+//     switch (code) {
+//         case HANDSHAKE_CPU_DISPATCH: return "CPU_DISPATCH";
+//         case HANDSHAKE_CPU_INTERRUPT: return "CPU_INTERRUPT";
+//         case HANDSHAKE_IO: return "IO"; //Eliminar
+//         case HANDSHAKE_MEMORIA: return "MEMORIA"; //ELiminar
+//         case HANDSHAKE_KERNEL: return "KERNEL";
+//         default: return "DESCONOCIDO";
+//     }
+// }
 
 void terminar_conexion(int socket_cliente)
 {

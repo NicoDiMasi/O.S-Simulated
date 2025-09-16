@@ -3,7 +3,13 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/worker/include",
+                "${workspaceFolder}/utils/include",
+                "${workspaceFolder}/master/include",
+                "${workspaceFolder}/storage/include",
+                "${workspaceFolder}/query_control/include",
+                "/usr/local/include",
+                "/usr/include"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",
