@@ -15,8 +15,12 @@ int main(int argc, char* argv[]) {
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
+    //Inicializo estructuras
+    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
+    inicializar_estructuras(directorio_raiz,storage_logger);
+
+
      char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
-   
    //pongo a escuchar al servidor
     int socket_servidor = iniciar_servidor_storage(puertoEscucha,storage_logger);
     log_info(storage_logger,"Servidor escuchando en puerto %d", puertoEscucha);
