@@ -10,8 +10,10 @@ typedef enum {
     COMMIT,
     FLUSH,
     DELETE,
-    END
+    END,
+    INVALID
 } tipo_instruccion;
+
 typedef struct{
     int query_number;
 
@@ -22,8 +24,12 @@ typedef struct{
     int tamanio;
     int direccion_base;
 
+}instruccion;
 
-}instrucciones;
+typedef struct {
+    char* nombre;
+    tipo_instruccion tipo;
+} instruccion_map;
 
 
 
@@ -33,5 +39,6 @@ typedef struct{
 
 
 void query_interpreter();
-void leer_archivo(instrucciones *inst);
-
+instruccion* procesar_linea(char* );
+tipo_instruccion obtener_tipo_instruccion(char* );
+void recorrer_array(char*[]);

@@ -19,7 +19,7 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     
-    //config_global = malloc(sizeof(worker_config));
+    config_global = malloc(sizeof(worker_config));
     char* endptr;
     Worker_ID = (int) strtol(argv[1], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
