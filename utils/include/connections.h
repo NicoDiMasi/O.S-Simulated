@@ -33,7 +33,7 @@ typedef struct
 } t_paquete;
 
 
-int iniciar_servidor(const char* ip, int puerto, t_log* logger);
+int iniciar_servidor(int puerto, t_log* logger);
 int esperar_cliente(int socket_servidor, t_log* logger);
 int conectar_a_servidor(const char* ip, int puerto,t_log* logger);
 void enviar_handshake(int socket, op_code codigo);
