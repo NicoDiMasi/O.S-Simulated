@@ -3,14 +3,13 @@
 #include "query_interpreter.h"
 
 
-
-
 //globales
 t_log* logger;
 int Worker_ID;
-t_config *config;
+worker_config *config_global;
 int socket_master;
 int socket_storage;
+
 
 int main(int argc, char* argv[]) {
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
@@ -20,18 +19,21 @@ int main(int argc, char* argv[]) {
         return 0;
     }
     
+    //config_global = malloc(sizeof(worker_config));
     char* endptr;
-    int Worker_ID = (int) strtol(argv[1], &endptr, 10);
+    Worker_ID = (int) strtol(argv[1], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
 
+    //Inicializo config y conexiones
     inicializar_worker();
 
-    inicializar_query_interpreter();
+
+    query_interpreter();
 
 
 
-
-    config_destroy(config);
+    log_destroy(logger);
+    destruir_config(config_global);
     close(socket_master);
     close(socket_storage);
 
