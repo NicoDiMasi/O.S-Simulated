@@ -15,7 +15,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/socket.h>
-
 // Defines connections
 #define BACKLOG SOMAXCONN
 
@@ -76,6 +75,9 @@ int crear_files(char* ruta_files);
 
 // Concatenar dos strings
 char* concatenate(const char* str1, const char* str2);
+
+// Borra las estructuras de almacenamiento
+void borrar_estructuras(char *directorio_raiz);
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 

@@ -20,12 +20,15 @@ int main(int argc, char* argv[]) {
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
-    //Inicializo estructuras
-    // if(strcmp(config_get_string_value(superblock_config,"FRESH_START"), "TRUE") == 0){
-    // borrar_estructuras(directorio_raiz);
-    // }
+    // Inicializo estructuras
+    char* fresh_start = config_get_string_value(config, "FRESH_START");
+    if(strcmp(fresh_start, "TRUE") == 0){
+        borrar_estructuras(directorio_raiz);
+        log_debug(storage_logger,"FRESH_START = TRUE, se borran las estructuras anteriores");
+    }
     inicializar_estructuras(directorio_raiz);
 
+    free(fresh_start);
 
      char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
    //pongo a escuchar al servidor

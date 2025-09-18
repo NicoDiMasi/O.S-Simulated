@@ -1,6 +1,24 @@
 #include "include/storage.h"
 
+void borrar_estructuras(char *directorio_raiz){
+    char command[256];
 
+    // Eliminar archivo bitmap.bin
+    snprintf(command, sizeof(command), "rm -f %s/bitmap.bin", directorio_raiz);
+    system(command);
+
+    // Eliminar archivo blocks_hash_index.config
+    snprintf(command, sizeof(command), "rm -f %s/blocks_hash_index.config", directorio_raiz);
+    system(command);
+
+    // Eliminar directorio physical_blocks y su contenido
+    snprintf(command, sizeof(command), "rm -rf %s/physical_blocks", directorio_raiz);
+    system(command);
+
+    // Eliminar directorio files y su contenido
+    snprintf(command, sizeof(command), "rm -rf %s/files", directorio_raiz);
+    system(command);
+}
 
 void inicializar_estructuras(char *directorio_raiz){
     char *ruta_bitmap, *ruta_blocks_hash, *ruta_physical_blocks, *ruta_files;
