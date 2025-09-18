@@ -72,8 +72,10 @@ fi
 rm output
 
 echo -e "\n${yellowColour}[+]${endColour} ${greenColour}Worker compilado${endColour}"
-
-gnome-terminal -- bash -c "./bin/worker; exec bash"
+for ((i=1; i<=instancias; i++)); do
+    gnome-terminal -- bash -c "./bin/worker; exec bash"
+    sleep 0.1
+done
 
 #=======================================================================================================================================
 
