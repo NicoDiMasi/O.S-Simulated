@@ -1,0 +1,204 @@
+[INFO] 03:07:08:826 LOGGER/(17970:17970): holee
+[INFO] 03:07:08:827 LOGGER/(17970:17970): 127.0.0.1
+[INFO] 03:07:08:827 LOGGER/(17970:17970): 9001
+[ERROR] 03:07:08:827 LOGGER/(17970:17970): Error en getaddrinfo para conectar
+[ERROR] 03:07:08:827 LOGGER/(17970:17970): No se logro realizar la conexion con el servidor Master.
+[INFO] 03:07:08:827 LOGGER/(17970:17970): Se recibio el saludo de Master
+[INFO] 03:07:27:312 LOGGER/(18081:18081): holee
+[INFO] 03:07:27:312 LOGGER/(18081:18081): 127.0.0.1
+[INFO] 03:07:27:312 LOGGER/(18081:18081): 9001
+[INFO] 03:07:27:313 LOGGER/(18081:18081): Worker tanto logro conectarse a Master
+[INFO] 03:07:56:434 LOGGER/(18262:18262): holee
+[INFO] 03:08:06:941 LOGGER/(18363:18363): holee
+[INFO] 03:08:06:941 LOGGER/(18363:18363): 127.0.0.1
+[INFO] 03:08:06:941 LOGGER/(18363:18363): авшНU
+[INFO] 03:08:06:941 LOGGER/(18363:18363): Worker tanto logro conectarse a Master
+[INFO] 03:08:24:840 LOGGER/(18463:18463): holee
+[INFO] 03:08:24:840 LOGGER/(18463:18463): 127.0.0.1
+[INFO] 03:15:11:613 LOGGER/(18773:18773): holee
+[INFO] 03:15:11:614 LOGGER/(18773:18773): 127.0.0.1
+[INFO] 03:19:17:799 LOGGER/(20220:20220): holee
+[INFO] 03:19:17:799 LOGGER/(20220:20220): IP_MASTER: 127.0.0.1
+[INFO] 03:19:17:799 LOGGER/(20220:20220): PUERTO_MASTER: 9001
+[INFO] 03:19:17:799 LOGGER/(20220:20220): Worker tanto logro conectarse a Master
+[INFO] 04:24:12:017 LOGGER/(25150:25150): holee
+[INFO] 04:24:12:017 LOGGER/(25150:25150): IP_MASTER: 127.0.0.1
+[INFO] 04:24:12:017 LOGGER/(25150:25150): PUERTO_MASTER: 9001
+[INFO] 04:24:12:017 LOGGER/(25150:25150): Worker tanto logro conectarse a Master
+[INFO] 04:40:55:471 LOGGER/(28024:28024): holee
+[INFO] 04:40:55:471 LOGGER/(28024:28024): hola
+[INFO] 04:40:55:472 LOGGER/(28024:28024): Worker tanto logro conectarse a Master
+[INFO] 04:41:04:772 LOGGER/(28132:28132): holee
+[INFO] 04:41:04:772 LOGGER/(28132:28132): holaaaaaa
+[INFO] 04:41:04:772 LOGGER/(28132:28132): Worker tanto logro conectarse a Master
+[INFO] 04:50:23:061 LOGGER/(29932:29932): holee
+[INFO] 04:50:23:061 LOGGER/(29932:29932): holaaaaaa
+[INFO] 04:50:23:061 LOGGER/(29932:29932): Worker tanto logro conectarse a Master
+[ERROR] 05:30:19:256 LOGGER/(35004:35004): Parametros insuficientes
+[ERROR] 05:30:21:289 LOGGER/(35011:35011): Parametros insuficientes
+[ERROR] 05:30:23:233 LOGGER/(35021:35021): Parametros insuficientes
+[ERROR] 05:31:35:037 LOGGER/(35235:35235): Worker_ID incorrecto
+[INFO] 05:31:35:037 LOGGER/(35235:35235): Worker Iniciado - ID: 0
+[INFO] 05:31:35:037 LOGGER/(35235:35235): holee
+[INFO] 05:31:35:037 LOGGER/(35235:35235): Worker tanto logro conectarse a Master
+[ERROR] 05:31:38:287 LOGGER/(35251:35251): Worker_ID incorrecto
+[INFO] 05:31:38:287 LOGGER/(35251:35251): Worker Iniciado - ID: 0
+[INFO] 05:31:38:287 LOGGER/(35251:35251): holee
+[INFO] 05:31:38:287 LOGGER/(35251:35251): Worker tanto logro conectarse a Master
+[ERROR] 05:32:15:075 LOGGER/(35357:35357): Worker_ID incorrecto
+[INFO] 05:32:15:075 LOGGER/(35357:35357): Worker Iniciado - ID: 2
+[INFO] 05:32:15:075 LOGGER/(35357:35357): holee
+[INFO] 05:32:15:075 LOGGER/(35357:35357): Worker tanto logro conectarse a Master
+[ERROR] 05:33:02:045 LOGGER/(35469:35469): Worker_ID incorrecto
+[INFO] 05:33:02:046 LOGGER/(35469:35469): Worker iniciado (ID: 2)
+[INFO] 05:33:02:046 LOGGER/(35469:35469): holee
+[INFO] 05:33:02:046 LOGGER/(35469:35469): Worker tanto logro conectarse a Master
+[ERROR] 05:36:07:364 LOGGER/(35688:35688): Worker_ID incorrecto
+[INFO] 05:36:07:364 LOGGER/(35688:35688): Worker iniciado (ID: 2)
+[INFO] 05:36:07:364 LOGGER/(35688:35688): holee
+[ERROR] 05:37:37:206 LOGGER/(35798:35798): Worker_ID incorrecto
+[INFO] 05:37:37:206 LOGGER/(35798:35798): Worker iniciado (ID: 2)
+[INFO] 05:37:37:206 LOGGER/(35798:35798): holee
+[INFO] 05:37:37:206 LOGGER/(35798:35798): Worker (ID: 0) logro conectarse al servidor Master
+[INFO] 05:38:13:482 LOGGER/(35909:35909): Worker iniciado (ID: 2)
+[INFO] 05:38:13:482 LOGGER/(35909:35909): holee
+[INFO] 05:38:13:482 LOGGER/(35909:35909): Worker (ID: 0) logro conectarse al servidor Master
+[ERROR] 06:47:22:760 LOGGER/(44590:44590): Parametros insuficientes.
+[ERROR] 06:47:33:345 LOGGER/(44706:44706): Parametros insuficientes.
+[ERROR] 07:04:05:345 LOGGER/(46302:46302): Parametros insuficientes.
+[ERROR] 07:04:12:740 LOGGER/(46415:46415): Parametros insuficientes.
+[ERROR] 07:04:32:242 LOGGER/(46623:46623): Parametros insuficientes.
+[ERROR] 07:04:44:978 LOGGER/(46746:46746): Parametros insuficientes.
+[INFO] 07:06:29:459 LOGGER/(47034:47034): Worker iniciado (ID: 2)
+[INFO] 07:07:30:364 LOGGER/(47237:47237): Worker iniciado (ID: 2)
+[INFO] 07:07:30:364 LOGGER/(47237:47237): holee
+[INFO] 07:07:32:168 LOGGER/(47237:47237): Worker (ID: 0) logro conectarse al servidor Master.
+[ERROR] 23:49:29:879 LOGGER/(6745:6745): Parametros insuficientes.
+[INFO] 23:49:32:935 LOGGER/(6764:6764): Worker iniciado (ID: 2)
+[INFO] 23:50:39:055 LOGGER/(6892:6892): Worker iniciado (ID: 2)
+[INFO] 23:51:16:313 LOGGER/(7043:7043): Worker iniciado (ID: 2)
+[INFO] 23:52:21:581 LOGGER/(7242:7242): Worker iniciado (ID: 2)
+[INFO] 23:52:21:582 LOGGER/(7242:7242): Worker (ID: 0) logro conectarse al servidor Master.
+[INFO] 23:53:45:248 LOGGER/(7399:7399): Worker iniciado (ID: 2)
+[INFO] 23:53:45:249 LOGGER/(7399:7399): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:57:53:931 LOGGER/(7510:7510): Worker iniciado (ID: 2)
+[INFO] 23:58:20:367 LOGGER/(7731:7731): Worker iniciado (ID: 2)
+[ERROR] 01:09:18:730 LOGGER/(9789:9789): Parametros insuficientes.
+[INFO] 01:09:21:308 LOGGER/(9802:9802): Worker iniciado (ID: 2)
+[INFO] 01:09:47:172 LOGGER/(9955:9955): Worker iniciado (ID: 2)
+[INFO] 01:10:01:957 LOGGER/(10116:10116): Worker iniciado (ID: 2)
+[INFO] 01:10:01:957 LOGGER/(10116:10116): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:10:51:853 LOGGER/(10286:10286): Worker iniciado (ID: 2)
+[INFO] 01:10:52:401 LOGGER/(10286:10286): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:12:20:519 LOGGER/(10483:10483): Worker iniciado (ID: 2)
+[INFO] 01:12:20:729 LOGGER/(10483:10483): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:17:07:993 LOGGER/(10763:10763): Worker iniciado (ID: 2)
+[INFO] 01:17:07:993 LOGGER/(10763:10763): abrir archivo con path: /home/utnso/TPS/tp-2025-2c-Kernelitos/worker/query_mock.txt
+[INFO] 01:17:53:284 LOGGER/(10873:10873): Worker iniciado (ID: 2)
+[INFO] 01:17:53:285 LOGGER/(10873:10873): abrir archivo con path: /home/utnso/TPS/tp-2025-2c-Kernelitos/worker/query_mock.txt
+[INFO] 02:13:55:843 LOGGER/(11845:11845): Worker iniciado (ID: 2)
+[INFO] 02:15:55:450 LOGGER/(11972:11972): Worker iniciado (ID: 2)
+[INFO] 02:17:38:718 LOGGER/(12147:12147): Worker iniciado (ID: 2)
+[INFO] 02:26:27:691 LOGGER/(12304:12304): Worker iniciado (ID: 2)
+[INFO] 02:27:47:243 LOGGER/(12514:12514): Worker iniciado (ID: 2)
+[INFO] 02:28:21:041 LOGGER/(12683:12683): Worker iniciado (ID: 2)
+[INFO] 02:29:43:143 LOGGER/(12906:12906): Worker iniciado (ID: 2)
+[INFO] 02:29:58:928 LOGGER/(13011:13011): Worker iniciado (ID: 2)
+[INFO] 02:41:34:994 LOGGER/(13163:13163): Worker iniciado (ID: 2)
+[INFO] 02:44:42:014 LOGGER/(13342:13342): Worker iniciado (ID: 2)
+[INFO] 02:44:51:967 LOGGER/(13437:13437): Worker iniciado (ID: 2)
+[INFO] 03:13:15:941 LOGGER/(14180:14180): Worker iniciado (ID: 2)
+[INFO] 03:13:47:303 LOGGER/(14304:14304): Worker iniciado (ID: 2)
+[INFO] 03:15:02:207 LOGGER/(14479:14479): Worker iniciado (ID: 2)
+[INFO] 03:15:14:436 LOGGER/(14586:14586): Worker iniciado (ID: 2)
+[INFO] 03:17:05:793 LOGGER/(14765:14765): Worker iniciado (ID: 2)
+[INFO] 03:43:50:814 LOGGER/(15498:15498): Worker iniciado (ID: 2)
+[INFO] 03:44:06:946 LOGGER/(15621:15621): Worker iniciado (ID: 2)
+[INFO] 03:52:22:275 LOGGER/(15841:15841): Worker iniciado (ID: 2)
+[INFO] 03:52:56:115 LOGGER/(16004:16004): Worker iniciado (ID: 2)
+[INFO] 03:53:02:776 LOGGER/(16123:16123): Worker iniciado (ID: 2)
+[INFO] 03:54:11:208 LOGGER/(16299:16299): Worker iniciado (ID: 2)
+[INFO] 03:54:29:523 LOGGER/(16448:16448): Worker iniciado (ID: 2)
+[INFO] 03:57:39:890 LOGGER/(16688:16688): Worker iniciado (ID: 2)
+[INFO] 03:57:51:094 LOGGER/(16812:16812): Worker iniciado (ID: 2)
+[INFO] 03:58:44:823 LOGGER/(16936:16936): Worker iniciado (ID: 2)
+[INFO] 03:58:51:727 LOGGER/(17045:17045): Worker iniciado (ID: 2)
+[INFO] 04:03:39:944 LOGGER/(17291:17291): Worker iniciado (ID: 2)
+[INFO] 04:04:12:770 LOGGER/(17394:17394): Worker iniciado (ID: 2)
+[INFO] 04:04:18:509 LOGGER/(17475:17475): Worker iniciado (ID: 2)
+[INFO] 04:06:34:667 LOGGER/(17584:17584): Worker iniciado (ID: 2)
+[INFO] 04:06:51:791 LOGGER/(17683:17683): Worker iniciado (ID: 2)
+[INFO] 04:07:45:614 LOGGER/(17797:17797): Worker iniciado (ID: 2)
+[INFO] 04:08:02:223 LOGGER/(17829:17829): Worker iniciado (ID: 2)
+[INFO] 04:08:03:580 LOGGER/(17845:17845): Worker iniciado (ID: 2)
+[INFO] 04:11:10:005 LOGGER/(18141:18141): Worker iniciado (ID: 2)
+[INFO] 04:11:24:293 LOGGER/(18242:18242): Worker iniciado (ID: 2)
+[ERROR] 21:55:07:015 LOGGER/(3046:3046): Parametros insuficientes.
+[INFO] 21:55:10:182 LOGGER/(3076:3076): Worker iniciado (ID: 2)
+[ERROR] 21:55:16:701 LOGGER/(3113:3113): Parametros insuficientes.
+[INFO] 21:56:26:549 LOGGER/(3277:3277): Worker iniciado (ID: 2)
+[INFO] 21:56:47:589 LOGGER/(3454:3454): Worker iniciado (ID: 2)
+[INFO] 22:23:54:158 LOGGER/(3817:3817): Worker iniciado (ID: 2)
+[INFO] 22:24:12:302 LOGGER/(3953:3953): Worker iniciado (ID: 2)
+[INFO] 22:26:11:274 LOGGER/(4045:4045): Worker iniciado (ID: 2)
+[INFO] 22:26:25:289 LOGGER/(4146:4146): Worker iniciado (ID: 2)
+[INFO] 22:27:12:163 LOGGER/(4251:4251): Worker iniciado (ID: 2)
+[INFO] 22:27:25:887 LOGGER/(4361:4361): Worker iniciado (ID: 2)
+[INFO] 22:27:51:959 LOGGER/(4553:4553): Worker iniciado (ID: 2)
+[INFO] 22:28:34:523 LOGGER/(4698:4698): Worker iniciado (ID: 2)
+[INFO] 22:30:40:941 LOGGER/(4812:4812): Worker iniciado (ID: 2)
+[INFO] 22:32:54:590 LOGGER/(5002:5002): Worker iniciado (ID: 2)
+[INFO] 22:33:38:683 LOGGER/(5104:5104): Worker iniciado (ID: 2)
+[INFO] 22:35:01:459 LOGGER/(5246:5246): Worker iniciado (ID: 2)
+[ERROR] 22:44:00:294 LOGGER/(5553:5553): Parametros insuficientes.
+[INFO] 22:44:03:397 LOGGER/(5590:5590): Worker iniciado (ID: 2)
+[ERROR] 00:44:28:138 LOGGER/(6342:6342): Parametros insuficientes.
+[INFO] 00:44:30:072 LOGGER/(6358:6358): Worker iniciado (ID: 2)
+[INFO] 00:44:33:970 LOGGER/(6433:6433): Worker iniciado (ID: 2)
+[INFO] 00:45:00:939 LOGGER/(6527:6527): Worker iniciado (ID: 2)
+[INFO] 00:46:58:920 LOGGER/(6632:6632): Worker iniciado (ID: 2)
+[INFO] 00:47:13:268 LOGGER/(6731:6731): Worker iniciado (ID: 2)
+[INFO] 00:47:49:497 LOGGER/(6852:6852): Worker iniciado (ID: 2)
+[INFO] 00:48:11:793 LOGGER/(6949:6949): Worker iniciado (ID: 2)
+[INFO] 01:03:06:676 LOGGER/(7316:7316): Worker iniciado (ID: 2)
+[INFO] 01:03:07:838 LOGGER/(7321:7321): Worker iniciado (ID: 2)
+[INFO] 01:03:39:559 LOGGER/(7439:7439): Worker iniciado (ID: 2)
+[INFO] 01:04:56:949 LOGGER/(7563:7563): Worker iniciado (ID: 2)
+[INFO] 01:07:14:001 LOGGER/(7680:7680): Worker iniciado (ID: 2)
+[INFO] 01:07:43:413 LOGGER/(7796:7796): Worker iniciado (ID: 2)
+[INFO] 03:00:31:417 LOGGER/(8856:8856): Worker iniciado (ID: 2)
+[INFO] 03:02:06:588 LOGGER/(9044:9044): Worker iniciado (ID: 2)
+[INFO] 03:02:25:280 LOGGER/(9146:9146): Worker iniciado (ID: 2)
+[INFO] 03:06:50:594 LOGGER/(9302:9302): Worker iniciado (ID: 2)
+[INFO] 03:14:07:512 LOGGER/(9619:9619): Worker iniciado (ID: 2)
+[INFO] 03:16:39:779 LOGGER/(9769:9769): Worker iniciado (ID: 2)
+[INFO] 03:16:59:002 LOGGER/(9860:9860): Worker iniciado (ID: 2)
+[INFO] 03:17:16:594 LOGGER/(9969:9969): Worker iniciado (ID: 2)
+[INFO] 03:18:01:957 LOGGER/(10080:10080): Worker iniciado (ID: 2)
+[INFO] 03:20:22:265 LOGGER/(10200:10200): Worker iniciado (ID: 2)
+[INFO] 03:20:38:373 LOGGER/(10293:10293): Worker iniciado (ID: 2)
+[INFO] 03:22:51:069 LOGGER/(10421:10421): Worker iniciado (ID: 2)
+[INFO] 03:23:11:147 LOGGER/(10542:10542): Worker iniciado (ID: 2)
+[INFO] 03:26:25:329 LOGGER/(10823:10823): Worker iniciado (ID: 2)
+[INFO] 03:26:34:710 LOGGER/(10923:10923): Worker iniciado (ID: 2)
+[INFO] 03:26:54:184 LOGGER/(11008:11008): Worker iniciado (ID: 2)
+[INFO] 03:27:00:103 LOGGER/(11092:11092): Worker iniciado (ID: 2)
+[INFO] 03:29:52:175 LOGGER/(11207:11207): Worker iniciado (ID: 2)
+[INFO] 03:30:14:780 LOGGER/(11311:11311): Worker iniciado (ID: 2)
+[INFO] 03:37:51:186 LOGGER/(11753:11753): Worker iniciado (ID: 2)
+[INFO] 03:38:05:447 LOGGER/(11861:11861): Worker iniciado (ID: 2)
+[INFO] 03:38:18:268 LOGGER/(11953:11953): Worker iniciado (ID: 2)
+[INFO] 03:38:23:173 LOGGER/(12023:12023): Worker iniciado (ID: 2)
+[INFO] 03:38:59:452 LOGGER/(12134:12134): Worker iniciado (ID: 2)
+[INFO] 03:39:48:014 LOGGER/(12243:12243): Worker iniciado (ID: 2)
+[INFO] 03:43:16:012 LOGGER/(12501:12501): Worker iniciado (ID: 2)
+[INFO] 03:43:17:162 LOGGER/(12502:12502): Worker iniciado (ID: 2)
+[INFO] 03:43:19:527 LOGGER/(12568:12568): Worker iniciado (ID: 2)
+[INFO] 04:19:43:881 LOGGER/(12726:12726): Worker iniciado (ID: 2)
+[INFO] 04:20:04:455 LOGGER/(12825:12825): Worker iniciado (ID: 2)
+[INFO] 04:20:25:609 LOGGER/(12913:12913): Worker iniciado (ID: 2)
+[INFO] 04:20:34:618 LOGGER/(12944:12944): Worker iniciado (ID: 2)
+[INFO] 04:22:29:536 LOGGER/(13118:13118): Worker iniciado (ID: 2)
+[INFO] 04:32:53:138 LOGGER/(13268:13268): Worker iniciado (ID: 2)
+                                                                  [INFO] 01:20:01:832 LOGGER/(3756:3756): Worker iniciado (ID: 2)
+[INFO] 01:20:55:641 LOGGER/(3851:3851): Worker iniciado (ID: 2)
