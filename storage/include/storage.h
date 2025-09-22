@@ -12,15 +12,12 @@
 
 // Bibliotecas commons
 #include <commons/string.h>
-
+#include <commons/config.h>
+#include <commons/log.h>
 // Bibliotecas static utils
 #include <utils.h>
 
 // Bibliotecas internas
-#include <storage-estructuras.h>
-#include <storage-config.h>
-#include <storage-conexiones.h>
-
-void storage_destroy(t_storage_config *storageConfig, t_log *storageLogger, t_log *storageDebuggingLogger);
+#include "storage-conexiones.h"
 
 #endif

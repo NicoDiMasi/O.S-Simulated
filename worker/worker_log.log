@@ -202,3 +202,5 @@
 [INFO] 04:32:53:138 LOGGER/(13268:13268): Worker iniciado (ID: 2)
                                                                   [INFO] 01:20:01:832 LOGGER/(3756:3756): Worker iniciado (ID: 2)
 [INFO] 01:20:55:641 LOGGER/(3851:3851): Worker iniciado (ID: 2)
+[ERROR] 01:29:41:266 LOGGER/(5829:5829): Parametros insuficientes.
+[INFO] 01:29:43:982 LOGGER/(5848:5848): Worker iniciado (ID: 2)

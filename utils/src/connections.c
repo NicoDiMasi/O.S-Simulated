@@ -23,7 +23,7 @@ void* manejar_cliente(void* arg) {
     return NULL;
 }
 
-int iniciar_servidor(const char* ip, int puerto, t_log* logger) {
+int iniciar_servidor(int puerto, t_log* logger) {
     int socket_servidor;
     struct addrinfo hints, *servinfo;
     char puerto_str[6];  // 

@@ -1,9 +1,20 @@
 #ifndef STORAGE_CONEXIONES_H_
 #define STORAGE_CONEXIONES_H_
 
+
+// Bibliotecas estandar
+#include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+
+// Bibliotecas commons
+#include <commons/string.h>
+#include <commons/config.h>
+#include <commons/log.h>
+
 //Biblioteca Static Utils
 #include <utils.h>
-
+#include <connections.h>
 #define BACKLOG SOMAXCONN
 // Prototipos
 
@@ -21,7 +32,7 @@
  */
 int iniciar_servidor_storage(char *puerto_escucha,t_log *logger);
 
-int esperar_cliente(int socket_servidor, t_log *logger);
+int esperar_worker(int socket_servidor, t_log *logger);
 
-void* manejar_cliente(void* socket_cliente_ptr,t_log *logger);
+void* manejar_worker(void* socket_cliente_ptr,t_log *logger);
 #endif
