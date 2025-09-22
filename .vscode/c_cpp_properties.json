@@ -1,16 +1,32 @@
 {
-    "configurations": [
-        {
-            "name": "Linux",
-            "includePath": [
-                "${workspaceFolder}/**"
-            ],
-            "defines": [],
-            "compilerPath": "/usr/bin/gcc",
-            "cStandard": "c17",
-            "cppStandard": "gnu++17",
-            "intelliSenseMode": "linux-gcc-x64"
-        }
-    ],
-    "version": 4
+  "configurations": [
+    {
+      "name": "Linux",
+      "includePath": [
+        "${workspaceFolder}/worker/include",
+        "${workspaceFolder}/worker/src",
+        "${workspaceFolder}/utils/include",
+        "${workspaceFolder}/utils/src",
+        "${workspaceFolder}/shared/include",
+        "${workspaceFolder}/shared/src",
+        "${workspaceFolder}/master/include",
+        "${workspaceFolder}/master/src",
+        "${workspaceFolder}/storage/include",
+        "${workspaceFolder}/storage/src",
+        "${workspaceFolder}/query/include",
+        "${workspaceFolder}/query/src",
+        "/usr/local/include",
+        "/usr/include"
+      ],
+      "defines": ["DEBUG"],
+      "compilerPath": "/usr/bin/gcc",
+      "intelliSenseMode": "gcc-x64",
+      "cStandard": "c17",
+      "cppStandard": "gnu++17",
+      "browse": {
+        "path": ["${workspaceFolder}"]
+      }
+    }
+  ],
+  "version": 4
 }

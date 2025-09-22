@@ -4,43 +4,25 @@
 #include <storage-conexiones.h>
 
 
-// Envia el handshake inicial e imprime los loggers
-static void __handshake_iniciales(char* modulo, int clienteAceptado)
-{
-    stream_send_empty_buffer(clienteAceptado, HANDSHAKE_ok_continue);
-}
 
 int iniciar_servidor_storage(char *puerto_escucha,t_log *logger) {
-    int socket_servidor;
-    struct addrinfo hints, *servinfo;
-
-    memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_STREAM;
-    hints.ai_flags = AI_PASSIVE;
-
-    char puerto_str[6];
-    sprintf(puerto_str, "%s", puerto_escucha);
-
-    getaddrinfo(NULL, puerto_str, &hints, &servinfo);
-
-    socket_servidor = socket(servinfo->ai_family, servinfo->ai_socktype, servinfo->ai_protocol);
-    bind(socket_servidor, servinfo->ai_addr, servinfo->ai_addrlen);
-    listen(socket_servidor, BACKLOG);
-
-    freeaddrinfo(servinfo);
-    log_trace(logger, "Listo para escuchar a mi cliente");
-
-    return socket_servidor;
+   int socket_servidor = iniciar_servidor(puerto_escucha,logger);
+    if (socket_servidor != -1){
+        log_info(logger,"Servidor escuchando en puerto %d", puerto_escucha);
+        return socket_servidor;
+    }
+    else{
+        log_error(logger,"No se pudo levantar el servido");
+    }
 }
 
-int esperar_cliente(int socket_servidor, t_log *logger) {
-    int socket_cliente = accept(socket_servidor, NULL, NULL);
-    log_info(logger, "Se conectó un cliente!");
+int esperar_worker(int socket_servidor, t_log *logger) {
+    int socket_cliente = esperar_cliente(socket_servidor,logger);
+    log_info(logger,"Cliente conectado");
     return socket_cliente;
 }
 
-void* manejar_cliente(void* socket_cliente_ptr,t_log *logger) {
+void* manejar_worker(void* socket_cliente_ptr,t_log *logger) {
     int socket_cliente = *(int*)socket_cliente_ptr;
     free(socket_cliente_ptr);
 

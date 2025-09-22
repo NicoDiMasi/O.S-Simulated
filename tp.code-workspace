@@ -19,6 +19,9 @@
     {
       "name": "utils",
       "path": "utils"
+    },
+    {
+      "path": "../../Desktop/tp-2025-2c-Kernelitos/.vscode"
     }
   ],
   "settings": {

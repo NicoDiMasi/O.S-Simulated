@@ -1,14 +1,16 @@
 #ifndef connections_worker_H_
 #define connections_worker_H_
 
-#include <worker.h>
+
 // Bibliotecas static utils
-#include <utils.h>
+
+#include "protocol.h"
+#include "connections.h"
+#include "worker.h"
 
 
-
-void conectar_a_master(char *ip, char *puerto);
-void conectar_a_storage(char *ip, char *puerto);
+void conectar_a_master(char *ip, int puerto);
+void conectar_a_storage(char *ip, int puerto);
 
 
 

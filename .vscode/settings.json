@@ -6,6 +6,11 @@
         "utils.h": "c",
         "stream.h": "c",
         "netdb.h": "c",
-        "storage-conexiones.h": "c"
+        "storage-conexiones.h": "c",
+        "files.associations": { "*.h": "c" },
+        "C_Cpp.enhancedColorization": "Enabled",
+        "editor.semanticHighlighting.enabled": true
+
+
     }
 }
