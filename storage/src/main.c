@@ -21,14 +21,14 @@ int main(int argc, char* argv[]) {
         exit(EXIT_FAILURE);
     }
     // Inicializo estructuras
-    char* fresh_start = config_get_string_value(config, "FRESH_START");
-    if(strcmp(fresh_start, "TRUE") == 0){
-        borrar_estructuras(directorio_raiz);
-        log_debug(storage_logger,"FRESH_START = TRUE, se borran las estructuras anteriores");
-    }
-    inicializar_estructuras(directorio_raiz);
+    // char* fresh_start = config_get_string_value(config, "FRESH_START");
+    // if(strcmp(fresh_start, "TRUE") == 0){
+    //     borrar_estructuras(directorio_raiz);
+    //     log_debug(storage_logger,"FRESH_START = TRUE, se borran las estructuras anteriores");
+    // }
+    // inicializar_estructuras(directorio_raiz);
 
-    free(fresh_start);
+    // free(fresh_start);
 
      char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
    //pongo a escuchar al servidor
@@ -39,7 +39,14 @@ int main(int argc, char* argv[]) {
         int cliente_fd = esperar_worker(socket_servidor);
         int* fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
+        if(recibir_handshake(cliente_fd) == HANDSHAKE_WORKER){
+        log_info(storage_logger,"Se recibio el saludo del cliente WORKER");
+        }
+        enviar_handshake(cliente_fd,HANDSHAKE_STORAGE);
 
+         while (1) {
+        }
+    
         pthread_t thread;
         pthread_create(&thread, NULL, manejar_worker, fd_ptr);
         pthread_detach(thread);
