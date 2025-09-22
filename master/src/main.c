@@ -98,7 +98,7 @@ void* manejar_cliente(void* socket_cliente_ptr) {
         char* respuesta = "Hola, cliente!";
         send(socket_cliente, respuesta, strlen(respuesta), 0);
     }
-
+    recibir_op
     log_info(logger, "Cliente desconectado.");
     close(socket_cliente);
     return NULL;
