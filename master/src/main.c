@@ -91,7 +91,7 @@ void* manejar_cliente(void* socket_cliente_ptr) {
     char buffer[1024];
     int bytes_recibidos;
 
-    while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
+    while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) < 0) {
         buffer[bytes_recibidos] = '\0';
         log_info(logger, "Mensaje recibido: %s", buffer);
 

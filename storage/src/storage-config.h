@@ -8,7 +8,7 @@
 //Bibliotecas commons
 #include <commons/log.h>
 //Bibliotecas static-utils
-#include <config-modulo.h>
+//#include <config-modulo.h>
 //Bibliotecas internas modulo storage
 #include <storage-estructuras.h>
 
