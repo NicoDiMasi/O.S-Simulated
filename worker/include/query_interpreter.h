@@ -1,0 +1,44 @@
+#include "utils.h"
+#include "worker.h"
+
+typedef enum {
+    CREATE,
+    TRUNCATE,
+    WRITE,
+    READ,
+    TAG,
+    COMMIT,
+    FLUSH,
+    DELETE,
+    END,
+    INVALID
+} tipo_instruccion;
+
+typedef struct{
+    int query_number;
+
+    tipo_instruccion tipo_inst;
+    int pc;
+    char* file_name;
+    int tag;
+    int tamanio;
+    int direccion_base;
+
+}instruccion;
+
+typedef struct {
+    char* nombre;
+    tipo_instruccion tipo;
+} instruccion_map;
+
+
+
+
+
+
+
+
+void query_interpreter();
+instruccion* procesar_linea(char* );
+tipo_instruccion obtener_tipo_instruccion(char* );
+void recorrer_array(char*[]);

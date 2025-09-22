@@ -1,0 +1,89 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Debug Worker",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/worker/bin/worker",
+        "args": [2],
+        "stopAtEntry": false,
+        "cwd": "${workspaceFolder}/worker",
+        "environment": [],
+        "externalConsole": false,
+        "MIMode": "gdb",
+        "preLaunchTask": "build-worker",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "description": "Enable pretty-printing for gdb",
+            "ignoreFailures": true
+          }
+        ]
+      },
+      {
+        "name": "Debug Master",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/master/bin/master",
+        "args": [],
+        "stopAtEntry": false,
+        "cwd": "${workspaceFolder}/master",
+        "environment": [],
+        "externalConsole": false,
+        "MIMode": "gdb",
+        "preLaunchTask": "build-master",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "description": "Enable pretty-printing for gdb",
+            "ignoreFailures": true
+          }
+        ]
+      },
+      {
+        "name": "Debug Storage",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/storage/bin/storage",
+        "args": [],
+        "stopAtEntry": false,
+        "cwd": "${workspaceFolder}/storage",
+        "environment": [],
+        "externalConsole": false,
+        "MIMode": "gdb",
+        "preLaunchTask": "build-storage",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "description": "Enable pretty-printing for gdb",
+            "ignoreFailures": true
+          }
+        ]
+      },
+      {
+        "name": "Debug Query Control",
+        "type": "cppdbg",
+        "request": "launch",
+        "program": "${workspaceFolder}/query_control/bin/query_control",
+        "args": [],
+        "stopAtEntry": false,
+        "cwd": "${workspaceFolder}/query_control",
+        "environment": [],
+        "externalConsole": false,
+        "MIMode": "gdb",
+        "preLaunchTask": "build-query",
+        "miDebuggerPath": "/usr/bin/gdb",
+        "setupCommands": [
+          {
+            "text": "-enable-pretty-printing",
+            "description": "Enable pretty-printing for gdb",
+            "ignoreFailures": true
+          }
+        ]
+      }
+    ]
+  }

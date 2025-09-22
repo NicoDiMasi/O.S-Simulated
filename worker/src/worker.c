@@ -9,44 +9,54 @@
 
 
 void inicializar_worker(){
-    logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
-    log_info(logger,"holee");
-    cargar_configuracion_worker(logger);
+
+    cargar_configuracion_worker();
     
+    //conexiones
+    // conectar_a_master(config_global->ip_master,config_global->puerto_master);
+    // conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
 
-    log_destroy(logger);
-
+    
 }
 
 
 void cargar_configuracion_worker(){
-    t_config *config;
+    
     char* ipStorage, *ipMaster;
     int puertoStorage, puertoMaster;
-    
-    int socket_storage, socket_master;
+    t_config *config_temp;
 
-	config = config_create("worker_conf.config");
-    if(config == NULL){
+	config_temp = config_create("worker_conf.config");
+
+    if(config_temp == NULL){
         log_error(logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
 
-    ipMaster = config_get_string_value(config, "IP_MASTER");
-	puertoMaster = config_get_int_value(config, "PUERTO_MASTER"); 
-
-    ipStorage = config_get_string_value(config, "IP_STORAGE");
-	puertoStorage = config_get_int_value(config, "PUERTO_STORAGE"); 
-
-
-    
-
-
-    //conexiones
-    conectar_a_master(ipMaster,puertoMaster);
-    conectar_a_storage(ipStorage,puertoStorage);
+    //cargo config en mi variable global
+    config_global->ip_master = strdup(config_get_string_value(config_temp, "IP_MASTER"));
+	config_global->puerto_master = config_get_int_value(config_temp, "PUERTO_MASTER"); 
+    config_global->ip_storage = strdup(config_get_string_value(config_temp, "IP_STORAGE"));
+	config_global->puerto_storage = config_get_int_value(config_temp, "PUERTO_STORAGE"); 
+    config_global->tam_memoria    = config_get_int_value(config_temp, "TAM_MEMORIA");
+    config_global->retardo_memoria= config_get_int_value(config_temp, "RETARDO_MEMORIA");
+    config_global->algoritmo_reemplazo = strdup(config_get_string_value(config_temp, "ALGORITMO_REEMPLAZO"));
+    config_global->path_queries   = strdup(config_get_string_value(config_temp, "PATH_QUERIES"));
+    config_global->log_level      = strdup(config_get_string_value(config_temp, "LOG_LEVEL"));
 
 
+    config_destroy(config_temp);
+}
 
-    config_destroy(config);
+
+void destruir_config() {
+    if (!config_global) return;
+    free(config_global->ip_master);
+    free(config_global->ip_storage);
+    free(config_global->algoritmo_reemplazo);
+    free(config_global->path_queries);
+    free(config_global->log_level);
+    // liberar todos los strup
+    free(config_global);
+    config_global = NULL;
 }
