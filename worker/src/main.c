@@ -28,7 +28,7 @@ int main(int argc, char* argv[]) {
     inicializar_worker();
 
 
-    query_interpreter();
+   // query_interpreter();
 
 
 

@@ -204,3 +204,10 @@
 [INFO] 01:20:55:641 LOGGER/(3851:3851): Worker iniciado (ID: 2)
 [ERROR] 01:29:41:266 LOGGER/(5829:5829): Parametros insuficientes.
 [INFO] 01:29:43:982 LOGGER/(5848:5848): Worker iniciado (ID: 2)
+[ERROR] 02:39:59:437 LOGGER/(207468:207468): Parametros insuficientes.
+[INFO] 02:40:06:759 LOGGER/(207520:207520): Worker iniciado (ID: 2)
+[INFO] 02:48:06:943 LOGGER/(208908:208908): Worker iniciado (ID: 2)
+[INFO] 02:51:36:167 LOGGER/(209228:209228): Worker iniciado (ID: 2)
+[INFO] 02:52:21:684 LOGGER/(209439:209439): Worker iniciado (ID: 2)
+[INFO] 02:52:21:688 LOGGER/(209439:209439): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:52:21:689 LOGGER/(209439:209439): Se recibio el saludo del servidor Master
