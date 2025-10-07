@@ -37,15 +37,7 @@ int main(int argc, char* argv[]) {
     //espero a que lleguen mensajes de worker
      while (1) {
         int cliente_fd = esperar_worker(socket_servidor);
-        int* fd_ptr = malloc(sizeof(int));
-        *fd_ptr = cliente_fd;
-        if(recibir_handshake(cliente_fd) == HANDSHAKE_WORKER){
-        log_info(storage_logger,"Se recibio el saludo del cliente WORKER");
-        }
-        enviar_handshake(cliente_fd,HANDSHAKE_STORAGE);
-
-         while (1) {
-        }
+        manejar_worker(cliente_fd);
     
         pthread_t thread;
         pthread_create(&thread, NULL, manejar_worker, fd_ptr);
