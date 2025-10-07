@@ -1,27 +1,4 @@
-// requisito para que hints no tire error
-#define _POSIX_C_SOURCE 200112L
-
-#include <utils.h>
-#include <connections.h>
-
-#include <pthread.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <sys/socket.h>
-#include <netdb.h>
-#include <commons/config.h>
-#include <commons/log.h>
-#include <commons/collections/list.h>
-
-#define BACKLOG SOMAXCONN
-
-char *alg_planificacion;
-int puerto_escucha;
-int tiempo_aging;
-char *log_level_;
-t_log *logger;
+#include <master.h>
 
 // typedef enum
 // {
@@ -95,9 +72,11 @@ int main(int argc, char *argv[])
         //     pthread_create(&thread_master, NULL, manejar_cliente, fd_ptr);
         //     pthread_detach(thread_master);
         // }
-        if (recibir_operacion(cliente_fd))
+        
+       if (recibir_handshake(cliente_fd) == HANDSHAKE_WORKER)
         {
             log_info(logger, "Se conecto Worker");
+            enviar_handshake(cliente_fd,HANDSHAKE_MASTER);
             pthread_t thread_master;
             pthread_create(&thread_master, NULL, manejar_cliente, fd_ptr);
             pthread_detach(thread_master);
@@ -156,7 +135,7 @@ int main(int argc, char *argv[])
 //         char *respuesta = "Hola, cliente!";
 //         send(socket_cliente, respuesta, strlen(respuesta), 0);
 //     }
-    recibir_op
+
 //     log_info(logger, "Cliente desconectado.");
 //     close(socket_cliente);
 //     return NULL;

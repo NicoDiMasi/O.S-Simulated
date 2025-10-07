@@ -204,3 +204,81 @@
 [INFO] 01:20:55:641 LOGGER/(3851:3851): Worker iniciado (ID: 2)
 [ERROR] 01:29:41:266 LOGGER/(5829:5829): Parametros insuficientes.
 [INFO] 01:29:43:982 LOGGER/(5848:5848): Worker iniciado (ID: 2)
+[ERROR] 02:39:59:437 LOGGER/(207468:207468): Parametros insuficientes.
+[INFO] 02:40:06:759 LOGGER/(207520:207520): Worker iniciado (ID: 2)
+[INFO] 02:48:06:943 LOGGER/(208908:208908): Worker iniciado (ID: 2)
+[INFO] 02:51:36:167 LOGGER/(209228:209228): Worker iniciado (ID: 2)
+[INFO] 02:52:21:684 LOGGER/(209439:209439): Worker iniciado (ID: 2)
+[INFO] 02:52:21:688 LOGGER/(209439:209439): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:52:21:689 LOGGER/(209439:209439): Se recibio el saludo del servidor Master
+[ERROR] 04:03:14:701 LOGGER/(3308:3308): Parametros insuficientes.
+[INFO] 04:03:16:026 LOGGER/(3315:3315): Worker iniciado (ID: 2)
+[INFO] 04:03:16:027 LOGGER/(3315:3315): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:06:08:219 LOGGER/(3635:3635): Worker iniciado (ID: 2)
+[INFO] 04:10:13:191 LOGGER/(3869:3869): Worker iniciado (ID: 2)
+[INFO] 04:10:13:192 LOGGER/(3869:3869): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:12:28:687 LOGGER/(4240:4240): Worker iniciado (ID: 2)
+[ERROR] 04:12:28:687 LOGGER/(4240:4240): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:12:28:687 LOGGER/(4240:4240): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:13:21:154 LOGGER/(4361:4361): Worker iniciado (ID: 2)
+[ERROR] 04:13:21:155 LOGGER/(4361:4361): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:13:21:155 LOGGER/(4361:4361): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:13:26:221 LOGGER/(4403:4403): Worker iniciado (ID: 2)
+[INFO] 04:13:26:221 LOGGER/(4403:4403): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:22:44:179 LOGGER/(4870:4870): Worker iniciado (ID: 2)
+[INFO] 04:22:44:179 LOGGER/(4870:4870): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:28:21:100 LOGGER/(5294:5294): Worker iniciado (ID: 2)
+[ERROR] 04:28:21:101 LOGGER/(5294:5294): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:28:21:101 LOGGER/(5294:5294): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:28:27:217 LOGGER/(5341:5341): Worker iniciado (ID: 2)
+[INFO] 04:28:27:217 LOGGER/(5341:5341): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:28:38:365 LOGGER/(5472:5472): Worker iniciado (ID: 2)
+[ERROR] 04:28:41:713 LOGGER/(5472:5472): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:28:41:714 LOGGER/(5472:5472): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:29:09:883 LOGGER/(5600:5600): Worker iniciado (ID: 2)
+[ERROR] 04:29:12:199 LOGGER/(5600:5600): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:29:12:199 LOGGER/(5600:5600): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:32:30:503 LOGGER/(5954:5954): Worker iniciado (ID: 2)
+[ERROR] 04:32:30:503 LOGGER/(5954:5954): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:32:30:503 LOGGER/(5954:5954): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:32:38:984 LOGGER/(6086:6086): Worker iniciado (ID: 2)
+[INFO] 04:32:38:984 LOGGER/(6086:6086): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:32:56:479 LOGGER/(6178:6178): Worker iniciado (ID: 2)
+[INFO] 04:32:59:721 LOGGER/(6178:6178): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:34:28:118 LOGGER/(6302:6302): Worker iniciado (ID: 2)
+[INFO] 04:34:28:118 LOGGER/(6302:6302): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:39:18:060 LOGGER/(6773:6773): Worker iniciado (ID: 2)
+[ERROR] 04:39:18:060 LOGGER/(6773:6773): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:39:18:060 LOGGER/(6773:6773): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:40:05:433 LOGGER/(7041:7041): Worker iniciado (ID: 2)
+[INFO] 04:40:05:433 LOGGER/(7041:7041): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:43:06:646 LOGGER/(7124:7124): Worker iniciado (ID: 2)
+[INFO] 04:43:06:647 LOGGER/(7124:7124): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:43:12:536 LOGGER/(7277:7277): Worker iniciado (ID: 2)
+[INFO] 04:43:12:536 LOGGER/(7277:7277): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:47:03:622 LOGGER/(7608:7608): Worker iniciado (ID: 2)
+[INFO] 04:47:03:622 LOGGER/(7608:7608): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:48:28:335 LOGGER/(7917:7917): Worker iniciado (ID: 2)
+[INFO] 04:48:31:497 LOGGER/(7917:7917): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:50:46:349 LOGGER/(8220:8220): Worker iniciado (ID: 2)
+[INFO] 04:50:46:349 LOGGER/(8220:8220): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:50:55:267 LOGGER/(8353:8353): Worker iniciado (ID: 2)
+[INFO] 04:50:55:267 LOGGER/(8353:8353): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:51:04:287 LOGGER/(8405:8405): Worker iniciado (ID: 2)
+[INFO] 04:51:04:287 LOGGER/(8405:8405): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:53:38:563 LOGGER/(8594:8594): Worker iniciado (ID: 2)
+[INFO] 04:53:38:563 LOGGER/(8594:8594): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:53:43:032 LOGGER/(8618:8618): Worker iniciado (ID: 2)
+[INFO] 04:53:43:033 LOGGER/(8618:8618): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:55:17:475 LOGGER/(8743:8743): Worker iniciado (ID: 2)
+[INFO] 04:55:17:476 LOGGER/(8743:8743): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:55:26:139 LOGGER/(8964:8964): Worker iniciado (ID: 2)
+[INFO] 04:55:26:139 LOGGER/(8964:8964): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:56:46:510 LOGGER/(9082:9082): Worker iniciado (ID: 2)
+[INFO] 04:56:46:510 LOGGER/(9082:9082): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:56:53:518 LOGGER/(9261:9261): Worker iniciado (ID: 2)
+[INFO] 04:56:53:518 LOGGER/(9261:9261): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:56:53:518 LOGGER/(9261:9261): Se recibio el saludo del servidor Master
+[INFO] 04:57:32:816 LOGGER/(9572:9572): Worker iniciado (ID: 2)
+[INFO] 04:57:32:817 LOGGER/(9572:9572): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:57:32:817 LOGGER/(9572:9572): Se recibio el saludo del servidor Master
