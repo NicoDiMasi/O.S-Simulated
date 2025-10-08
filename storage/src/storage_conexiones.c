@@ -29,11 +29,6 @@ void* manejar_worker(void* socket_cliente_ptr) {
     char buffer[1024];
     int bytes_recibidos;
 
-    if(recibir_handshake(socket_cliente) == HANDSHAKE_WORKER){
-        log_info(storage_logger,"Se recibio el saludo del cliente WORKER");
-        }
-        enviar_handshake(socket_cliente,HANDSHAKE_STORAGE);
-
     while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
         
         int op_code_storage = recibir_handshake(socket_cliente);

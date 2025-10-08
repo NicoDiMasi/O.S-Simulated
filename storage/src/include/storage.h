@@ -55,23 +55,12 @@ void* manejar_worker(void* socket_cliente_ptr);
 
 // storage_estructuras.c
 
+//estructura basica bloque (no es la version final)
+
+
+
 // Inicializa las estructuras de almacenamiento
 void inicializar_estructuras(char *directorio_raiz);
-
-// Crea el archivo superblock.config
-int crear_superblock(char* ruta_superblock);
-
-// Crea el archivo bitmap.bin
-int crear_bitmap(char* ruta_bitmap);
-
-// Crea el archivo blocks_hash_index.config
-int crear_block_hash(char* ruta_blocks_hash);
-
-// Crea el directorio physical_blocks
-int crear_physical_blocks(char* ruta_physical_blocks);
-
-// Crea el directorio files
-int crear_files(char* ruta_files);
 
 // Concatenar dos strings
 char* concatenate(const char* str1, const char* str2);
