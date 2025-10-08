@@ -22,22 +22,26 @@ void borrar_estructuras(char *directorio_raiz){
 
 void inicializar_estructuras(char *directorio_raiz){
     char *ruta_bitmap, *ruta_blocks_hash, *ruta_physical_blocks, *ruta_files;
-
     //creo los directorios
     ruta_bitmap = concatenate(directorio_raiz, "/bitmap.bin");
     ruta_blocks_hash = concatenate(directorio_raiz, "/blocks_hash_index.config");
     ruta_physical_blocks = concatenate(directorio_raiz, "/physical_blocks");
     ruta_files = concatenate(directorio_raiz, "/files");
 
-    if(crear_bitmap(ruta_bitmap)){
+    int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
+    int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque ;
+
+    char bloques[cantidad_bloques][tam_bloque];
+
+    if(crear_bitmap(ruta_bitmap,cantidad_bloques)){
         log_error(storage_logger,"Error al crear el bitmap.bin");
         exit(EXIT_FAILURE);
     };
-    if(crear_block_hash(ruta_blocks_hash)){
+    if(crear_block_hash(ruta_blocks_hash,cantidad_bloques,tam_bloque,bloques)){
         log_error(storage_logger,"Error al crear el blocks_hash_index.config");
         exit(EXIT_FAILURE);
     };
-    if(crear_physical_blocks(ruta_physical_blocks)){
+    if(crear_physical_blocks(ruta_physical_blocks,cantidad_bloques,tam_bloque)){
         log_error(storage_logger,"Error al crear el directorio physical_blocks");
         exit(EXIT_FAILURE);
     };
@@ -47,39 +51,48 @@ void inicializar_estructuras(char *directorio_raiz){
     };
 }
 
-int crear_bitmap(char* ruta_bitmap){
-    FILE* ptr_f = fopen(ruta_bitmap,"w");
+int crear_bitmap(char* ruta_bitmap,int cantidad_bloques){
+    FILE* ptr_f;
+    ptr_f = fopen(ruta_bitmap,"wb");
     if (ptr_f == NULL) {
         log_error(storage_logger,"Error al abrir o crear el archivo!\n");
         return -1; // Indica un error
     }
 
     //contenido de bitmap.bin
-    int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / config_get_int_value(superblock_config,"BLOCK_SIZE");
     void* bitmap = malloc(cantidad_bloques/sizeof(char));
     memset(bitmap,0,cantidad_bloques/sizeof(char));
     fwrite(bitmap,1,cantidad_bloques/sizeof(char),ptr_f);
     free(bitmap);
     fclose(ptr_f);
-
     return 0;
 }
 
-int crear_block_hash(char* ruta_blocks_hash){
+int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]){
     FILE* ptr_f = fopen(ruta_blocks_hash,"w");
     if (ptr_f == NULL) {
         log_error(storage_logger,"Error al abrir o crear el archivo!\n");
         return -1; // Indica un error
     }
-
-    //contenido de block_hash_index.config
-
+    char* id;
+    char* mensaje = "";
+    for(int i = 0;cantidad_bloques>=i;i++){
+        if(esta_ocupado(i,cantidad_bloques)){
+            id = crypto_md5(bloques[i],sizeof(config_get_int_value(superblock_config,"BLOCK_SIZE")));
+            mensaje = id;
+            strcat(mensaje,"=");
+            strcat(mensaje,"block");
+            strcat(mensaje,string_itoa(i));
+            fwrite(mensaje,sizeof(mensaje),1,ptr_f);
+        }
+    }
+    free(id);
     fclose(ptr_f);
 
     return 0;
 }
 
-int crear_physical_blocks(char* ruta_physical_blocks){
+int crear_physical_blocks(char* ruta_physical_blocks,int cantidad_bloques,int tam_bloque){
 
     if(access(ruta_physical_blocks, F_OK) != -1) {
         log_debug(storage_logger,"El directorio ya existe: %s\n", ruta_physical_blocks);
@@ -91,16 +104,15 @@ int crear_physical_blocks(char* ruta_physical_blocks){
             return -1;
         }
     }
-    int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / config_get_int_value(superblock_config,"BLOCK_SIZE");
     
     for(int i = 0; i < cantidad_bloques; i++){
         char* ruta_bloque = concatenate(ruta_physical_blocks, "/block");
         ruta_bloque = concatenate(ruta_bloque, string_itoa(i));
         ruta_bloque = concatenate(ruta_bloque, ".dat");
         FILE* ptr_f = fopen(ruta_bloque,"w");
-        void* default_block = malloc(config_get_int_value(superblock_config,"BLOCK_SIZE"));
-        memset(default_block,0,config_get_int_value(superblock_config,"BLOCK_SIZE"));
-        fwrite(default_block,1,config_get_int_value(superblock_config,"BLOCK_SIZE"),ptr_f);
+        void* default_block = malloc(tam_bloque);
+        memset(default_block,0,tam_bloque);
+        fwrite(default_block,1,tam_bloque,ptr_f);
         free(default_block);
         if (ptr_f == NULL) {
             log_error(storage_logger,"Error al abrir o crear el archivo!\n");
@@ -138,4 +150,9 @@ char* concatenate(const char* str1, const char* str2) {
     strcpy(result, str1);
     strcat(result, str2);
     return result;
+}
+
+int esta_ocupado(int posicion_bloque,int cantidad_bloques){
+    //tienen que leer el archivo bitmap y ver si ese bloque esta en ocupado
+    return 1;
 }
