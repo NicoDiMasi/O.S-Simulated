@@ -12,14 +12,11 @@ int main(int argc, char* argv[]) {
     storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
     //inicializo el config
     config = config_create("storage.config");
-    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
-    char* ruta_superblock = concatenate(directorio_raiz, "/superblock.config");
-    superblock_config = config_create(ruta_superblock);
-    free(ruta_superblock);
     if(config == NULL){
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
+    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
     //Inicializo estructuras
     char* fresh_start = config_get_string_value(config, "FRESH_START");
     if(strcmp(fresh_start, "TRUE") == 0){
