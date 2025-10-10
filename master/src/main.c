@@ -34,19 +34,7 @@ int main(int argc, char *argv[])
         int cliente_fd = esperar_cliente(server_fd,logger);
         int *fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
-<<<<<<< HEAD
-        // if (cliente_fd == 5 || cliente_fd == 6)
-        // {
-        //     log_info(logger, "Se conecto Worker");
-        //     pthread_t thread_master;
-        //     pthread_create(&thread_master, NULL, manejar_cliente, fd_ptr);
-        //     pthread_detach(thread_master);
-        // }
-        
-       if (recibir_handshake(cliente_fd) == HANDSHAKE_WORKER)
-=======
        if (recibir_operacion(cliente_fd) == HANDSHAKE_WORKER)
->>>>>>> test-master
         {
             log_info(logger, "Se conecto Worker");
             pthread_t thread_master;
