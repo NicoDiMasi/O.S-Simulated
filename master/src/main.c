@@ -72,7 +72,8 @@ int main(int argc, char *argv[])
         //     pthread_create(&thread_master, NULL, manejar_cliente, fd_ptr);
         //     pthread_detach(thread_master);
         // }
-       if (recibir_operacion(cliente_fd) == HANDSHAKE_WORKER)
+        
+       if (recibir_handshake(cliente_fd) == HANDSHAKE_WORKER)
         {
             log_info(logger, "Se conecto Worker");
             enviar_handshake(cliente_fd,HANDSHAKE_MASTER);

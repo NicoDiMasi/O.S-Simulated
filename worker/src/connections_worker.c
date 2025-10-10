@@ -9,16 +9,6 @@ void conectar_a_master(char *ip, int puerto){
     else
         log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
     size_t bytes;
-
-    // int32_t handshake = HANDSHAKE_WORKER;
-    // bytes = send(socket_master, &handshake, sizeof(int32_t), 0);
-    // if (bytes <= 0) 
-    //     log_error(logger, "Fallo el envío del handshake.");
-
-    // handshake = HANDSHAKE_MASTER;
-    // bytes = recv(socket_master, &handshake, sizeof(int32_t), 0);
-    // if (bytes > 0) 
-    //     log_info(logger, "Se recibio el saludo de Master.");
     
     enviar_handshake(socket_master,HANDSHAKE_WORKER);
     
@@ -44,13 +34,13 @@ void conectar_a_storage(char *ip, int puerto){
         log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
     size_t bytes;
 
-    int32_t handshake = HANDSHAKE_WORKER;
-    bytes = send(socket_storage, &handshake, sizeof(int32_t), 0);
+    uint32_t handshake = HANDSHAKE_WORKER;
+    bytes = send(socket_storage, &handshake, sizeof(uint32_t), 0);
     if (bytes <= 0) 
         log_error(logger, "Fallo el envío del handshake");
 
     handshake = HANDSHAKE_STORAGE;
-    bytes = recv(socket_storage, &handshake, sizeof(int32_t), 0);
+    bytes = recv(socket_storage, &handshake, sizeof(uint32_t), 0);
     if (bytes > 0) 
         log_info(logger, "Se recibio el saludo de Storage.");
     
