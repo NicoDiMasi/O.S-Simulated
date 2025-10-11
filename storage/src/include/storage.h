@@ -28,6 +28,10 @@ extern t_config* superblock_config;
 
 // Prototipos
 
+// storage_operaciones.c
+
+int crear_file(char* nombre, char* nombre_tag);
+
 // storage_conexiones.c
 /**
  * @brief Crea la conexion con la memoria

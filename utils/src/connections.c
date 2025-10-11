@@ -70,6 +70,10 @@ int esperar_cliente(int socket_servidor, t_log* logger) {
     struct sockaddr_in dir_cliente;
     socklen_t tam_direccion = sizeof(struct sockaddr_in);
     int socket_cliente = accept(socket_servidor, (void*)&dir_cliente, &tam_direccion);
+    if (socket_cliente == -1) {
+        log_error(logger, "Error en accept()");
+        return -1;
+    }   
     //log_info(logger, "Cliente conectado");
     return socket_cliente;
 }
@@ -89,7 +93,12 @@ int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
     }
 
     int socket_cliente = socket(server_info->ai_family, server_info->ai_socktype, server_info->ai_protocol);
-    connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen);
+    if (connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen) == -1) {
+        log_error(logger, "No se pudo conectar a %s:%d", ip, puerto);
+        freeaddrinfo(server_info);
+        close(socket_cliente);
+        return -1;
+        }
 
     //log_info(logger, "Conectado a %s:%d", ip, puerto);
     freeaddrinfo(server_info);
@@ -97,13 +106,20 @@ int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
 }
 
 void enviar_handshake(int socket, op_code codigo) {
-    send(socket, &codigo, sizeof(op_code), 0);
+    uint32_t hand = htonl(codigo);
+    int bytes = send(socket, &hand, sizeof(uint32_t), 0);
+    if (bytes != sizeof(uint32_t)) {
+        printf("Fallo al enviar handshake, r=%d", bytes);
+    }
 }
 
-op_code recibir_handshake(int socket) {
-    op_code codigo;
-    recv(socket, &codigo, sizeof(op_code), MSG_WAITALL);
-    return codigo;
+uint32_t recibir_handshake(int socket) {
+    uint32_t codigo;
+
+    int bytes = recv(socket, &codigo, sizeof(uint32_t), MSG_WAITALL);
+    if(bytes != sizeof(uint32_t))
+        printf("Fallo al recibir handshake, r=%d", bytes);
+    return ntohl(codigo);
 }
 
 // const char* nombre_modulo(op_code code) {
