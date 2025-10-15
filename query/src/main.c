@@ -11,7 +11,7 @@ int conexion;
 
 char* ip;
 char* puerto;
-char* mensaje_inicial;
+char* log_level;
 
 
 int main(int argc, char* argv[]) {
@@ -23,7 +23,7 @@ int main(int argc, char* argv[]) {
 
     ip = config_get_string_value(config, "IP_MASTER");
     puerto = config_get_string_value(config, "PUERTO_MASTER");
-    mensaje_inicial = config_get_string_value(config, "MENSAJE_INICIAL");
+    log_level = config_get_string_value(config, "LOG_LEVEL");
 
     log_info(query_logger, "Query levantado correctamente");
     log_info(query_logger, "IP: %s - Puerto: %s", ip, puerto);
@@ -31,8 +31,8 @@ int main(int argc, char* argv[]) {
     
     // //conexion
 
-    // conexion = crear_conexion(ip, puerto);
-    // log_info(query_logger, "Conectado al servidor de query");
+    conexion = crear_conexion(ip, puerto);
+    log_info(query_logger, "## Conexión al Master exitosa. IP: %s Puerto: %s", ip, puerto);
 
     // // envio de msj
 
@@ -45,7 +45,7 @@ int main(int argc, char* argv[]) {
 
     // //finalizar
 
-    // terminar_programa(conexion, logger, config);
+    terminar_programa(conexion, query_logger, config);
 
     // printf("\n[QUERY] CERRADO CORRECTAMENTE\n");
     // return 0;
@@ -69,7 +69,7 @@ int main(int argc, char* argv[]) {
 
 t_log* iniciar_logger(void)
 {
-    t_log* nuevo_logger = log_create("query.log", "QUERY", 1, LOG_LEVEL_INFO);
+    t_log* nuevo_logger = log_create("query.log", "QUERY_LOGGER", 1, LOG_LEVEL_INFO);
 
     if (nuevo_logger == NULL) {
         perror("No se pudo crear el logger");
@@ -109,9 +109,39 @@ t_config* iniciar_config(void)
 //     eliminar_paquete(paquete);
 // }
 
+int crear_conexion(char *ip, char* puerto)
+{
+	int socket_cliente;
+	int err;
+	
+	struct addrinfo hints;
+	struct addrinfo *server_info;
+
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_INET;
+	hints.ai_socktype = SOCK_STREAM;
+	hints.ai_flags = AI_PASSIVE;
+	
+
+	err = getaddrinfo(ip, puerto, &hints, &server_info);
+
+	// Ahora vamos a crear el socket.
+	socket_cliente = socket(server_info->ai_family,
+                            server_info->ai_socktype,
+                            server_info->ai_protocol);
+ 
+	// Ahora que tenemos el socket, vamos a conectarlo
+	err = connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen);
+
+
+	freeaddrinfo(server_info);
+
+	return socket_cliente;
+}
+
 void terminar_programa(int conexion, t_log* logger, t_config* config)
 {
     log_destroy(logger);
     config_destroy(config);
-    // liberar_conexion(conexion);
+    terminar_conexion(conexion);
 }
