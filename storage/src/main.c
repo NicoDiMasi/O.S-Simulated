@@ -1,30 +1,46 @@
-#include <storage.h>
+#include <include/storage.h>
 
 t_log *storageDebugger_logger;
 t_log *storage_logger;
 t_config *config;
+t_config* superblock_config;
 
 int main(int argc, char* argv[]) {
     
     //inicializo los loggers
-    storage_logger = log_create("storage.log", "STORAGE_LOGGER", true, LOG_LEVEL_INFO);
-    storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", false, LOG_LEVEL_DEBUG);
+    storage_logger = log_create("storage.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
+    storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
     //inicializo el config
     config = config_create("storage.config");
     if(config == NULL){
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
-     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
-   
-   //pongo a escuchar al servidor
-    int socket_servidor = iniciar_servidor_storage(puertoEscucha,storage_logger);
-    log_info(storage_logger,"Servidor escuchando en puerto %d", puertoEscucha);
+    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
+    superblock_config = config_create(concatenate(directorio_raiz, "/superblock.config"));
+    //Inicializo estructuras
+    char* fresh_start = config_get_string_value(config, "FRESH_START");
+    if(strcmp(fresh_start, "TRUE") == 0){
+        borrar_estructuras(directorio_raiz);
+        log_debug(storage_logger,"FRESH_START = TRUE, se borran las estructuras anteriores");
+    }
+    inicializar_estructuras(directorio_raiz);
+
+    char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
+    //pongo a escuchar al servidor
+    int socket_servidor = iniciar_servidor_storage(puertoEscucha);
+    log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
     //espero a que lleguen mensajes de worker
+    crear_file("prueba", "tag");
+    truncado_file("prueba", "tag", 129);
      while (1) {
-        int cliente_fd = esperar_worker(socket_servidor,storage_logger);
-        int* fd_ptr = malloc(sizeof(int));
+         int cliente_fd = esperar_worker(socket_servidor);
+         int* fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
+        if(recibir_handshake(cliente_fd) == HANDSHAKE_WORKER){
+        log_info(storage_logger,"Se recibio el saludo del cliente WORKER");
+        }
+        enviar_handshake(cliente_fd,HANDSHAKE_STORAGE);
 
         pthread_t thread;
         pthread_create(&thread, NULL, manejar_worker, fd_ptr);
@@ -32,7 +48,6 @@ int main(int argc, char* argv[]) {
     }
 
     //libero todo cuando termino
-    free(puertoEscucha);
     storage_destroy(config,storage_logger,storage_logger);
     return 0;
 }

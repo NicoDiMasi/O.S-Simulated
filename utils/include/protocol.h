@@ -9,9 +9,32 @@ typedef enum {
     HANDSHAKE_QUERYMASTER,
 	HANDSHAKE_STORAGE,
 
+	//Query & Master
+    RECIBIR_PATH,
+	OK,
+	MENSAJE,
 
 	//Master & Worker
-	EJECUTAR_QUERY
+	EJECUTAR_QUERY,
+
+	//Worker & Storage
+	//Protocolos de funciones/ordenes
+	CREATE_FILE,
+	TRUNCATE_FILE,
+	TAG_FILE,
+	COMMIT_TAG,
+	WRITE_BLOCK,
+	READ_BLOCK,
+	DELETE_TAG,
+	//Protocolos de respuestas/errores
+	NO_FILE,
+	NO_TAG,
+	FILE_EXIST,
+	TAG_EXIST,
+	NO_STORAGE,
+	BLOCKED_WRITE,
+	NO_TAG_STORAGE,
+	ALL_OK //ESTE ES CUANDO SE REALIZO CON EXITO LA COMUNICACION POR PARTE DE STORAGE
 
 } op_code;
 
