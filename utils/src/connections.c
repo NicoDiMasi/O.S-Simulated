@@ -204,11 +204,13 @@ void eliminar_paquete(t_paquete* paquete)
 
 int recibir_operacion(int socket_cliente)
 {
-	int cod_op;
-	if(recv(socket_cliente, &cod_op, sizeof(int), MSG_WAITALL) != 0)
-		return cod_op;
-	else
-	{
+	uint32_t recibido_net;
+	if(recv(socket_cliente, &recibido_net, sizeof(int), MSG_WAITALL) != 0){
+        int cod_op = (int)ntohl(recibido_net); 
+	    return cod_op;
+    }
+	else{
+        printf("No entendi la operacion");
 		close(socket_cliente);
 		return -1;
 	}

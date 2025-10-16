@@ -11,7 +11,7 @@
 [INFO] 03:07:56:434 LOGGER/(18262:18262): holee
 [INFO] 03:08:06:941 LOGGER/(18363:18363): holee
 [INFO] 03:08:06:941 LOGGER/(18363:18363): 127.0.0.1
-[INFO] 03:08:06:941 LOGGER/(18363:18363): ÐÒè½U
+[INFO] 03:08:06:941 LOGGER/(18363:18363): ï¿½ï¿½ï¿½ï¿½U
 [INFO] 03:08:06:941 LOGGER/(18363:18363): Worker tanto logro conectarse a Master
 [INFO] 03:08:24:840 LOGGER/(18463:18463): holee
 [INFO] 03:08:24:840 LOGGER/(18463:18463): 127.0.0.1
@@ -212,6 +212,9 @@
 [INFO] 02:52:21:688 LOGGER/(209439:209439): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 02:52:21:689 LOGGER/(209439:209439): Se recibio el saludo del servidor Master
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> f840fb5284dfb585439ddec1760e6fd962bcf82f
 [ERROR] 04:03:14:701 LOGGER/(3308:3308): Parametros insuficientes.
 [INFO] 04:03:16:026 LOGGER/(3315:3315): Worker iniciado (ID: 2)
 [INFO] 04:03:16:027 LOGGER/(3315:3315): Worker (ID: 2) logro conectarse al servidor Master.
@@ -283,6 +286,7 @@
 [INFO] 04:57:32:816 LOGGER/(9572:9572): Worker iniciado (ID: 2)
 [INFO] 04:57:32:817 LOGGER/(9572:9572): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 04:57:32:817 LOGGER/(9572:9572): Se recibio el saludo del servidor Master
+<<<<<<< HEAD
 =======
 [INFO] 16:44:35:357 LOGGER/(2736:2736): Worker iniciado (ID: 2)
 [INFO] 17:08:47:171 LOGGER/(5422:5422): Worker iniciado (ID: 2)
@@ -296,3 +300,121 @@
 [INFO] 18:47:21:642 LOGGER/(3531:3531): Worker iniciado (ID: 2)
 [INFO] 18:47:21:643 LOGGER/(3531:3531): Worker (ID: 2) logro conectarse al servidor Master.
 >>>>>>> test-master
+=======
+<<<<<<< HEAD
+[ERROR] 17:23:21:214 LOGGER/(4104:4104): Parametros insuficientes.
+[INFO] 17:23:22:525 LOGGER/(4105:4105): Worker iniciado (ID: 2)
+[ERROR] 17:23:22:534 LOGGER/(4105:4105): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 17:23:22:534 LOGGER/(4105:4105): No se logro realizar la conexion con el servidor Master.
+[ERROR] 02:16:48:238 LOGGER/(2338:2338): Parametros insuficientes.
+[INFO] 02:16:50:375 LOGGER/(2357:2357): Worker iniciado (ID: 2)
+[INFO] 02:16:50:376 LOGGER/(2357:2357): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:16:50:376 LOGGER/(2357:2357): Se recibio el saludo del servidor Master
+[INFO] 02:24:34:803 LOGGER/(2709:2709): Worker iniciado (ID: 2)
+[ERROR] 02:24:34:803 LOGGER/(2709:2709): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 02:24:34:803 LOGGER/(2709:2709): No se logro realizar la conexion con el servidor Master.
+[INFO] 02:24:40:230 LOGGER/(2789:2789): Worker iniciado (ID: 2)
+[INFO] 02:24:40:231 LOGGER/(2789:2789): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:24:40:231 LOGGER/(2789:2789): Se recibio el saludo del servidor Master
+=======
+[ERROR] 21:44:40:414 LOGGER/(5414:5414): Parametros insuficientes.
+[ERROR] 19:48:09:295 LOGGER/(4198:4198): Parametros insuficientes.
+[ERROR] 19:49:38:423 LOGGER/(5040:5040): Parametros insuficientes.
+[ERROR] 20:03:41:391 LOGGER/(6002:6002): Parametros insuficientes.
+[ERROR] 20:03:55:907 LOGGER/(6810:6810): Parametros insuficientes.
+[ERROR] 20:05:39:212 LOGGER/(7769:7769): Parametros insuficientes.
+[ERROR] 20:07:35:480 LOGGER/(8700:8700): Parametros insuficientes.
+[ERROR] 20:07:59:853 LOGGER/(9512:9512): Parametros insuficientes.
+[ERROR] 20:28:31:202 LOGGER/(10484:10484): Parametros insuficientes.
+[ERROR] 20:31:55:887 LOGGER/(11413:11413): Parametros insuficientes.
+[ERROR] 20:32:58:461 LOGGER/(12343:12343): Parametros insuficientes.
+[ERROR] 20:34:52:245 LOGGER/(13671:13671): Parametros insuficientes.
+[ERROR] 20:35:04:972 LOGGER/(14454:14454): Parametros insuficientes.
+[ERROR] 20:36:11:298 LOGGER/(15307:15307): Parametros insuficientes.
+[ERROR] 20:44:42:241 LOGGER/(16703:16703): Parametros insuficientes.
+[ERROR] 20:44:55:606 LOGGER/(17491:17491): Parametros insuficientes.
+[ERROR] 20:45:12:958 LOGGER/(18311:18311): Parametros insuficientes.
+[ERROR] 20:54:01:762 LOGGER/(19447:19447): Parametros insuficientes.
+[ERROR] 20:56:03:847 LOGGER/(20295:20295): Parametros insuficientes.
+[ERROR] 00:23:25:480 LOGGER/(4664:4664): Parametros insuficientes.
+[ERROR] 00:23:58:466 LOGGER/(5484:5484): Parametros insuficientes.
+[ERROR] 00:48:48:600 LOGGER/(9385:9385): Parametros insuficientes.
+[ERROR] 00:49:00:471 LOGGER/(10187:10187): Parametros insuficientes.
+[ERROR] 00:50:09:810 LOGGER/(11011:11011): Parametros insuficientes.
+[ERROR] 00:50:47:727 LOGGER/(11833:11833): Parametros insuficientes.
+[ERROR] 00:51:43:772 LOGGER/(12644:12644): Parametros insuficientes.
+[ERROR] 00:52:06:998 LOGGER/(13443:13443): Parametros insuficientes.
+[ERROR] 00:54:18:685 LOGGER/(14770:14770): Parametros insuficientes.
+[ERROR] 00:54:32:823 LOGGER/(15561:15561): Parametros insuficientes.
+[ERROR] 00:58:01:610 LOGGER/(16939:16939): Parametros insuficientes.
+[ERROR] 00:59:05:249 LOGGER/(17739:17739): Parametros insuficientes.
+[ERROR] 00:59:46:084 LOGGER/(18543:18543): Parametros insuficientes.
+[ERROR] 13:26:02:454 LOGGER/(3533:3533): Parametros insuficientes.
+[ERROR] 13:27:11:241 LOGGER/(4351:4351): Parametros insuficientes.
+[ERROR] 13:28:37:592 LOGGER/(5153:5153): Parametros insuficientes.
+[ERROR] 13:29:17:733 LOGGER/(5980:5980): Parametros insuficientes.
+[ERROR] 13:31:09:434 LOGGER/(6810:6810): Parametros insuficientes.
+[ERROR] 13:33:20:738 LOGGER/(7693:7693): Parametros insuficientes.
+[ERROR] 13:37:37:775 LOGGER/(8654:8654): Parametros insuficientes.
+[ERROR] 13:39:18:606 LOGGER/(9469:9469): Parametros insuficientes.
+[ERROR] 13:42:00:735 LOGGER/(10345:10345): Parametros insuficientes.
+[ERROR] 13:47:26:622 LOGGER/(11257:11257): Parametros insuficientes.
+[ERROR] 13:49:28:969 LOGGER/(12074:12074): Parametros insuficientes.
+[ERROR] 13:49:46:520 LOGGER/(12880:12880): Parametros insuficientes.
+[ERROR] 14:01:16:149 LOGGER/(13949:13949): Parametros insuficientes.
+[ERROR] 14:02:14:752 LOGGER/(14766:14766): Parametros insuficientes.
+[ERROR] 14:03:58:606 LOGGER/(15913:15913): Parametros insuficientes.
+[ERROR] 14:04:57:930 LOGGER/(16825:16825): Parametros insuficientes.
+[ERROR] 14:05:27:591 LOGGER/(17630:17630): Parametros insuficientes.
+[ERROR] 14:05:47:975 LOGGER/(18440:18440): Parametros insuficientes.
+[ERROR] 18:17:33:881 LOGGER/(8232:8232): Parametros insuficientes.
+[ERROR] 18:17:42:050 LOGGER/(9030:9030): Parametros insuficientes.
+[ERROR] 18:19:05:673 LOGGER/(10075:10075): Parametros insuficientes.
+[ERROR] 18:20:14:669 LOGGER/(10999:10999): Parametros insuficientes.
+[ERROR] 18:20:22:723 LOGGER/(11795:11795): Parametros insuficientes.
+[ERROR] 18:21:42:839 LOGGER/(12756:12756): Parametros insuficientes.
+[ERROR] 18:27:55:861 LOGGER/(13681:13681): Parametros insuficientes.
+[ERROR] 18:28:30:592 LOGGER/(14497:14497): Parametros insuficientes.
+[ERROR] 18:29:19:583 LOGGER/(15460:15460): Parametros insuficientes.
+[ERROR] 18:30:31:777 LOGGER/(16398:16398): Parametros insuficientes.
+[ERROR] 18:34:27:925 LOGGER/(17770:17770): Parametros insuficientes.
+[ERROR] 18:34:37:611 LOGGER/(18561:18561): Parametros insuficientes.
+[ERROR] 18:37:14:122 LOGGER/(19406:19406): Parametros insuficientes.
+[ERROR] 18:38:26:502 LOGGER/(20216:20216): Parametros insuficientes.
+[ERROR] 18:38:44:489 LOGGER/(21034:21034): Parametros insuficientes.
+[ERROR] 18:55:19:898 LOGGER/(24670:24670): Parametros insuficientes.
+[ERROR] 18:56:34:545 LOGGER/(25510:25510): Parametros insuficientes.
+[ERROR] 18:56:58:489 LOGGER/(26305:26305): Parametros insuficientes.
+[ERROR] 18:59:51:962 LOGGER/(27166:27166): Parametros insuficientes.
+[ERROR] 19:03:13:138 LOGGER/(28022:28022): Parametros insuficientes.
+[ERROR] 19:04:00:834 LOGGER/(28856:28856): Parametros insuficientes.
+[ERROR] 19:16:04:483 LOGGER/(29957:29957): Parametros insuficientes.
+[ERROR] 19:17:38:135 LOGGER/(30793:30793): Parametros insuficientes.
+[ERROR] 19:19:58:177 LOGGER/(31591:31591): Parametros insuficientes.
+[ERROR] 19:27:54:025 LOGGER/(33497:33497): Parametros insuficientes.
+[ERROR] 19:32:05:314 LOGGER/(34342:34342): Parametros insuficientes.
+[ERROR] 19:33:46:054 LOGGER/(35173:35173): Parametros insuficientes.
+[ERROR] 19:34:24:664 LOGGER/(35981:35981): Parametros insuficientes.
+[ERROR] 19:35:18:153 LOGGER/(36795:36795): Parametros insuficientes.
+[ERROR] 19:39:06:502 LOGGER/(37613:37613): Parametros insuficientes.
+[ERROR] 19:42:38:172 LOGGER/(38449:38449): Parametros insuficientes.
+[INFO] 01:12:31:892 LOGGER/(18746:18746): Worker iniciado (ID: 2)
+[ERROR] 01:12:32:535 LOGGER/(18746:18746): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 01:12:32:535 LOGGER/(18746:18746): No se logro realizar la conexion con el servidor Master.
+[INFO] 01:13:15:416 LOGGER/(18876:18876): Worker iniciado (ID: 2)
+[INFO] 01:13:16:134 LOGGER/(18876:18876): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:18:42:830 LOGGER/(2811:2811): Worker iniciado (ID: 2)
+[INFO] 02:18:46:363 LOGGER/(2811:2811): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:27:53:659 LOGGER/(4658:4658): Worker iniciado (ID: 2)
+[INFO] 02:27:54:490 LOGGER/(4658:4658): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:40:19:225 LOGGER/(7311:7311): Worker iniciado (ID: 2)
+[INFO] 02:40:19:225 LOGGER/(7311:7311): Worker (ID: 2) logro conectarse al servidor Master.
+>>>>>>> 7297e1d2862900d65683e1231ab6b11b5596474c
+[INFO] 03:39:55:335 LOGGER/(5285:5285): Worker iniciado (ID: 2)
+[INFO] 03:39:55:335 LOGGER/(5285:5285): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:39:55:335 LOGGER/(5285:5285): Se recibio el saludo del servidor Master
+[INFO] 03:40:37:172 LOGGER/(5679:5679): Worker iniciado (ID: 2)
+[INFO] 03:40:37:172 LOGGER/(5679:5679): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:56:51:211 LOGGER/(6265:6265): Worker iniciado (ID: 2)
+[INFO] 03:56:51:211 LOGGER/(6265:6265): Worker (ID: 2) logro conectarse al servidor Master.
+>>>>>>> f840fb5284dfb585439ddec1760e6fd962bcf82f

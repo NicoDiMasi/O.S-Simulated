@@ -10,29 +10,30 @@ t_config *config;
 int conexion;
 
 char* ip;
-char* puerto;
-char* mensaje_inicial;
+int puerto;
+char* log_level;
 
 
 int main(int argc, char* argv[]) {
 
     //inicializar y verificacion
-    
     query_logger = iniciar_logger();
     config = iniciar_config();
-
+    if(argc != 2){
+        log_error(query_logger, "Parametros insuficientes.([nombre archivo query],[Prioridad])");
+        return 0;
+    }
+    char* archivo_query = argv[0];
+    int prioridad = atoi(argv[1]);
     ip = config_get_string_value(config, "IP_MASTER");
-    puerto = config_get_string_value(config, "PUERTO_MASTER");
-    mensaje_inicial = config_get_string_value(config, "MENSAJE_INICIAL");
+    puerto = config_get_int_value(config, "PUERTO_MASTER");
+    log_level = config_get_string_value(config, "LOG_LEVEL");
 
-    log_info(query_logger, "Query levantado correctamente");
-    log_info(query_logger, "IP: %s - Puerto: %s", ip, puerto);
+    log_info(query_logger, "Query levantado correctamente ip");
     
     
     // //conexion
-
-    // conexion = crear_conexion(ip, puerto);
-    // log_info(query_logger, "Conectado al servidor de query");
+    conectar_master(ip,puerto,archivo_query,prioridad,query_logger);
 
     // // envio de msj
 
@@ -45,7 +46,7 @@ int main(int argc, char* argv[]) {
 
     // //finalizar
 
-    // terminar_programa(conexion, logger, config);
+    terminar_programa(conexion, query_logger, config);
 
     // printf("\n[QUERY] CERRADO CORRECTAMENTE\n");
     // return 0;
@@ -69,7 +70,7 @@ int main(int argc, char* argv[]) {
 
 t_log* iniciar_logger(void)
 {
-    t_log* nuevo_logger = log_create("query.log", "QUERY", 1, LOG_LEVEL_INFO);
+    t_log* nuevo_logger = log_create("query.log", "QUERY_LOGGER", 1, LOG_LEVEL_INFO);
 
     if (nuevo_logger == NULL) {
         perror("No se pudo crear el logger");
@@ -89,29 +90,35 @@ t_config* iniciar_config(void)
     return nuevo_config;
 }
 
-// void paquete(int conexion)
-// {
-//     char* leido;
-//     t_paquete* paquete = crear_paquete();
 
-//     log_info(NULL, "Ingrese las líneas que quiera agregar al paquete (ENTER vacío para terminar)");
+void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger){
+    int socket_master;
+    t_paquete* paquete;
+    socket_master = conectar_a_servidor(ip,puerto,query_logger);
+    if(socket_master == -1){
+         log_error(query_logger,"No se logro realizar la conexion con el servidor Master.");
+    }
+    enviar_handshake(socket_master,HANDSHAKE_QUERYMASTER);
+    if(recibir_handshake(socket_master)==HANDSHAKE_MASTER){
+         log_info(query_logger, "## Conexión al Master exitosa. IP: %s Puerto: %i", ip, puerto);
+         paquete = crear_paquete(RECIBIR_PATH);
+         agregar_a_paquete(paquete,archivo_query,sizeof(archivo_query));
+         agregar_entero_a_paquete(paquete,prioridad);
+         enviar_paquete(paquete,socket_master);
+         log_info(query_logger,"## Solicitud de ejecución de Query: <%s>, prioridad: <%i>",archivo_query,prioridad);
+         eliminar_paquete(paquete);
+         return;
+    }
+    else{
+         log_error(query_logger,"Master no responde.");
+    }
+    
+}
 
-//     leido = readline("> ");
-//     while (strcmp(leido, "") != 0) {
-//         agregar_a_paquete(paquete, leido, strlen(leido) + 1);
-//         free(leido);
-//         leido = readline("> ");
-//     }
-
-//     enviar_paquete(paquete, conexion);
-
-//     free(leido);
-//     eliminar_paquete(paquete);
-// }
 
 void terminar_programa(int conexion, t_log* logger, t_config* config)
 {
     log_destroy(logger);
     config_destroy(config);
-    // liberar_conexion(conexion);
+    terminar_conexion(conexion);
 }

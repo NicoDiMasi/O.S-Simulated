@@ -8,6 +8,8 @@ typedef enum {
 	HANDSHAKE_WORKER,
     HANDSHAKE_QUERYMASTER,
 	HANDSHAKE_STORAGE,
+
+	//Query & Master
     RECIBIR_PATH,
 	OK,
 	MENSAJE,

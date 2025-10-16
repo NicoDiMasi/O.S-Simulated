@@ -13,8 +13,9 @@ void inicializar_worker(){
     cargar_configuracion_worker();
     
     //conexiones
-     conectar_a_master(config_global->ip_master,config_global->puerto_master);
     // conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
+    conectar_a_master(config_global->ip_master,config_global->puerto_master);
+    
 
     
 }
