@@ -282,3 +282,17 @@
 [INFO] 04:57:32:816 LOGGER/(9572:9572): Worker iniciado (ID: 2)
 [INFO] 04:57:32:817 LOGGER/(9572:9572): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 04:57:32:817 LOGGER/(9572:9572): Se recibio el saludo del servidor Master
+[ERROR] 17:23:21:214 LOGGER/(4104:4104): Parametros insuficientes.
+[INFO] 17:23:22:525 LOGGER/(4105:4105): Worker iniciado (ID: 2)
+[ERROR] 17:23:22:534 LOGGER/(4105:4105): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 17:23:22:534 LOGGER/(4105:4105): No se logro realizar la conexion con el servidor Master.
+[ERROR] 02:16:48:238 LOGGER/(2338:2338): Parametros insuficientes.
+[INFO] 02:16:50:375 LOGGER/(2357:2357): Worker iniciado (ID: 2)
+[INFO] 02:16:50:376 LOGGER/(2357:2357): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:16:50:376 LOGGER/(2357:2357): Se recibio el saludo del servidor Master
+[INFO] 02:24:34:803 LOGGER/(2709:2709): Worker iniciado (ID: 2)
+[ERROR] 02:24:34:803 LOGGER/(2709:2709): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 02:24:34:803 LOGGER/(2709:2709): No se logro realizar la conexion con el servidor Master.
+[INFO] 02:24:40:230 LOGGER/(2789:2789): Worker iniciado (ID: 2)
+[INFO] 02:24:40:231 LOGGER/(2789:2789): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:24:40:231 LOGGER/(2789:2789): Se recibio el saludo del servidor Master
