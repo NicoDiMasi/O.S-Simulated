@@ -16,6 +16,9 @@ typedef enum {
 
 	//Master & Worker
 	EJECUTAR_QUERY,
+	RECIBIR_PATH,
+	ENVIAR_PATH,
+	ENVIAR_QUERY,
 
 	//Worker & Storage
 	//Protocolos de funciones/ordenes

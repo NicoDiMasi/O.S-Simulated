@@ -1,80 +1,237 @@
 #include <master.h>
+#include <time.h>
+#include <pthread.h>
+#include <../include/utils.h>
 // ------------ VARIABLES GLOBALES ------------
-Nodo* frente_ready = NULL;
-Nodo* final_ready  = NULL;
-
-
-// ------------ FUNCIONES DE COLA ------------
-Nodo* crearNodo(t_pcb* pcb) {
-    Nodo* nuevoNodo = malloc(sizeof(Nodo));
-    nuevoNodo->pcb = pcb;
-    nuevoNodo->siguiente = NULL;
-    return nuevoNodo;
+char *path_recibido;
+// ------------ TIMESTAMP ------------
+uint64_t obtener_timestamp()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
-void encolar(Nodo** frente, Nodo** final, t_pcb* pcb) {
-    Nodo* nuevoNodo = crearNodo(pcb);
-    if (*final == NULL) {
-        *frente = *final = nuevoNodo;
-    } else {
-        (*final)->siguiente = nuevoNodo;
-        *final = nuevoNodo;
-    }
+// ------------ CREACIÓN DE QUERY ------------
+void asignar_pid_unico(t_query *query)
+{
+    static uint32_t contador = 0;
+    query->pid = ++contador;
 }
 
-t_pcb* desencolar(Nodo** frente, Nodo** final) {
-    if (*frente == NULL) {
-        log_warning(logger, "La cola está vacía.");
+t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, double estimacion_inicial)
+{
+    if (!path || !estado)
+        return NULL;
+
+    t_query *query = malloc(sizeof(t_query));
+    if (!query)
+        return NULL;
+
+    asignar_pid_unico(query);
+
+    query->path = strdup(path);
+    query->path_length = strlen(path) + 1;
+
+    query->estado = strdup(estado);
+    query->estado_length = strlen(estado) + 1;
+
+    query->pc = 0;
+    query->prioridad = prioridad;
+    query->prioridad_inicial = prioridad;
+    query->estimacion = estimacion_inicial;
+    query->timestamp_llegada = obtener_timestamp();
+
+    return query;
+}
+
+// ------------ SERIALIZACIÓN ------------
+void *serializar_query(t_query *query, uint32_t *size_out)
+{
+    uint32_t total =
+        sizeof(uint32_t) * 7 + sizeof(double) + sizeof(uint64_t) +
+        query->path_length + query->estado_length;
+
+    void *buffer = malloc(total);
+    if (!buffer)
+        return NULL;
+
+    uint32_t offset = 0;
+    memcpy(buffer + offset, &query->pid, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(buffer + offset, &query->path_length, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(buffer + offset, query->path, query->path_length);
+    offset += query->path_length;
+    memcpy(buffer + offset, &query->estado_length, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(buffer + offset, query->estado, query->estado_length);
+    offset += query->estado_length;
+    memcpy(buffer + offset, &query->pc, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(buffer + offset, &query->prioridad, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(buffer + offset, &query->prioridad_inicial, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(buffer + offset, &query->estimacion, sizeof(double));
+    offset += sizeof(double);
+    memcpy(buffer + offset, &query->timestamp_llegada, sizeof(uint64_t));
+    offset += sizeof(uint64_t);
+
+    *size_out = total;
+    return buffer;
+}
+
+t_query *deserializar_query(void *buffer)
+{
+    t_query *query = malloc(sizeof(t_query));
+    if (!query)
+        return NULL;
+
+    uint32_t offset = 0;
+    memcpy(&query->pid, buffer + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+
+    memcpy(&query->path_length, buffer + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    query->path = malloc(query->path_length);
+    memcpy(query->path, buffer + offset, query->path_length);
+    offset += query->path_length;
+
+    memcpy(&query->estado_length, buffer + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    query->estado = malloc(query->estado_length);
+    memcpy(query->estado, buffer + offset, query->estado_length);
+    offset += query->estado_length;
+
+    memcpy(&query->pc, buffer + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(&query->prioridad, buffer + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(&query->prioridad_inicial, buffer + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+    memcpy(&query->estimacion, buffer + offset, sizeof(double));
+    offset += sizeof(double);
+    memcpy(&query->timestamp_llegada, buffer + offset, sizeof(uint64_t));
+    offset += sizeof(uint64_t);
+
+    return query;
+}
+
+// ------------ ENVÍO / RECEPCIÓN ------------
+void enviar_query(int socket_fd, t_query *query)
+{
+    uint32_t size;
+    void *paquete = serializar_query(query, &size);
+    if (!paquete)
+        return;
+
+    send(socket_fd, &size, sizeof(uint32_t), 0);
+    send(socket_fd, paquete, size, 0);
+    free(paquete);
+}
+
+t_query *recibir_query(int socket_fd)
+{
+    uint32_t size;
+    if (recv(socket_fd, &size, sizeof(uint32_t), MSG_WAITALL) != sizeof(uint32_t))
+        return NULL;
+
+    void *buffer = malloc(size);
+    if (!buffer)
+        return NULL;
+
+    if (recv(socket_fd, buffer, size, MSG_WAITALL) != size)
+    {
+        free(buffer);
         return NULL;
     }
-    Nodo* temp = *frente;
-    t_pcb* valor = temp->pcb;
-    *frente = (*frente)->siguiente;
-    if (*frente == NULL)
-        *final = NULL;
-    free(temp);
-    return valor;
+
+    t_query *query = deserializar_query(buffer);
+    free(buffer);
+    return query;
 }
 
-// ------------ CREACIÓN DE PCB Y QUERY ------------
-void asignar_pid_unico(t_pcb* pcb) {
-    static uint32_t contador = 0;
-    pcb->pid = ++contador;
+// ------------ LIBERAR QUERY ------------
+void liberar_query(t_query *query)
+{
+    if (!query)
+        return;
+    free(query->path);
+    free(query->estado);
+    free(query);
 }
 
-t_query* crear_query(const char* path) {
-    if (path == NULL) return NULL;
-    t_query* query_new = malloc(sizeof(t_query));
-    query_new->path_length = strlen(path);
-    query_new->path = strdup(path);
-    return query_new;
+// Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
+t_query* algoritmo_FIFO(int op, char *path_recibido)
+{  t_queue* cola_ready;
+    switch (op)
+    {
+    case 1: // Crear y encolar
+    {
+        if (!path_recibido)
+            return NULL;
+
+        if (cola_ready == NULL)
+            cola_ready = queue_create();  // ✅ inicializa la cola si no existe
+
+        t_query* query = crear_query(path_recibido, "READY", 1, 0.0);
+        if (!query)
+            return NULL;
+
+        queue_push(cola_ready, query);    // ✅ encola el proceso
+        free(path_recibido);              // liberamos el path recibido
+
+        return NULL;
+    }
+    case 2: // Desencolar (siguiente a ejecutar)
+    {
+        if (cola_ready == NULL || queue_is_empty(cola_ready))
+            return NULL;
+
+        t_query* query = queue_pop(cola_ready);  // ✅ saca el primero (FIFO)
+        return query;
+    }
+
+    default:
+        return NULL;
+    }
 }
 
-t_pcb* crear_pcb(const char* estado, const char* path) {
-    t_pcb* pcb_new = malloc(sizeof(t_pcb));
-    asignar_pid_unico(pcb_new);
-    pcb_new->estado_length = strlen(estado);
-    pcb_new->estado = strdup(estado);
-    pcb_new->query = crear_query(path);
-    return pcb_new;
-}
+
 
 // ------------ MANEJO DE CLIENTES ------------
-void* manejar_cliente_worker(void* socket_cliente_ptr) {
-    int socket_worker= *(int*)socket_cliente_ptr;
+void *manejar_cliente_worker(void *socket_cliente_ptr)
+{
+    int socket_worker = *(int *)socket_cliente_ptr;
     free(socket_cliente_ptr);
-    char *path_recibido;
-    log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
 
-    switch (recibir_operacion(socket_worker)) {
-        case HANDSHAKE_WORKER:
-            enviar_handshake(socket_worker, HANDSHAKE_MASTER);
-            break;
-        case OK: 
-             enviar_mensaje(*path_recibido, socket_worker);
-        default:
-            log_warning(logger, "Operación desconocida en worker.");
-            break;
+    switch (recibir_operacion(socket_worker))
+    {
+    case HANDSHAKE_WORKER:
+        enviar_handshake(socket_worker, HANDSHAKE_MASTER);
+        log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
+        break;
+
+    case ENVIAR_PATH:
+    {   enviar_handshake(socket_worker,RECIBIR_PATH);
+        enviar_mensaje(*path_recibido,socket_worker);
+        log_info(logger, "Path enviado a Worker: %s", path_recibido);
+        break;
+    }
+
+    case ENVIAR_QUERY:
+    {
+        t_query *query_desencolada = algoritmo_FIFO(2, NULL);
+        enviar_handshake(socket_worker,ENVIAR_PATH);
+        enviar_query(socket_worker, query_desencolada);
+        liberar_query(query_desencolada);
+        break;
+    }
+
+    default:
+        log_warning(logger, "Operación desconocida en worker.");
+        break;
     }
 
     log_info(logger, "Worker desconectado.");
@@ -87,7 +244,12 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
     enviar_handshake(socket_query, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
 
-    log_info(logger, "Nuevo query conectado (socket %d)", socket_query);
+    switch (recibir_operacion(socket_query))
+    {
+    case HANDSHAKE_QUERYMASTER:
+        enviar_handshake(socket_query, HANDSHAKE_MASTER);
+        log_info(logger, "Nuevo query conectado (socket %d)", socket_query);
+        break;
 
     
     switch (recibir_operacion(socket_query)) {
@@ -98,15 +260,21 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
             free(path_recibido);
             break;
         }
-        default:
-            log_warning(logger, "Operación desconocida en query.");
-            break;
+        else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
+        {
+            //algoritmo_prioridades(path_recibido); // Debe recibir el path también
+        }
+        else
+        {
+            log_warning(logger, "Algoritmo de planificación desconocido: %s", alg_planificacion);
+            free(path_recibido);
+        }
+        break;
+    }
+
+    default:
+        log_warning(logger, "Operación desconocida en query.");
+        break;
     }
     return NULL;
 }
-
-void cola_ready(t_pcb* pcb) {
-    encolar(&frente_ready, &final_ready, pcb);
-    log_info(logger, "PCB %d encolado en READY", pcb->pid);
-}
-

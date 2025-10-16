@@ -1,7 +1,7 @@
 #ifndef MASTER_H
 #define MASTER_H
 
-/* requisito para que hints no tire error */
+/* Requisito para que hints no tire error */
 #define _POSIX_C_SOURCE 200112L
 
 #include <stdint.h>
@@ -16,50 +16,74 @@
 #include <commons/config.h>
 #include <commons/log.h>
 #include <commons/collections/list.h>
+#include <commons/collections/queue.h>
 
 #include <utils.h>
 #include <connections.h>
 
 #define BACKLOG SOMAXCONN
+
+/* Logger global */
+extern char *alg_planificacion;
+extern int puerto_escucha;
+extern int tiempo_aging;
+extern char *log_level_;
 extern t_log *logger;
-/* Estructuras */
+
+/* =========================
+   ESTRUCTURAS
+   ========================= */
+
+/* query de un proceso/query */
 typedef struct {
-    uint32_t path_length;
-    char* path;
+    uint32_t pid;                   // Identificador único
+    char* path;                     // Ruta del archivo/query a ejecutar
+    uint32_t path_length;           // Longitud del path
+    char* estado;                   // Estado del proceso (N, R, E, B, X)
+    uint32_t estado_length;         // Longitud del estado
+    uint32_t pc;                    // Program Counter
+    uint32_t prioridad;             // Prioridad actual
+    uint32_t prioridad_inicial;     // Prioridad inicial (para aging)
+    double estimacion;              // Estimación de ráfaga (para SJF, HRRN, etc.)
+    uint64_t timestamp_llegada;     // Tiempo de llegada al sistema
 } t_query;
 
-typedef struct t_pcb {
-    uint32_t pid;
-    uint32_t estado_length;
-    char* estado;
-    t_query* query;
-} t_pcb;
-
-/* Declaración adelantada para Nodo */
+/* Nodo de lista para colas */
 typedef struct Nodo {
-    t_pcb* pcb;
+    t_query* query;
     struct Nodo* siguiente;
 } Nodo;
-  
 
-/* Prototipos (asegurate que coincidan con las definiciones en el .c) */
+/* =========================
+   PROTOTIPOS DE FUNCIONES
+   ========================= */
+t_query* algoritmo_FIFO(int op, char *path_recibido);
+/* Manejo de clientes */
 void* manejar_cliente_worker(void* socket_cliente_ptr);
 void* manejar_cliente_query(void* socket_cliente_ptr);
 
-t_query* crear_query(const char* path);
-/* Si generar PID internamente, no pasar pid como parámetro */
-t_pcb* crear_pcb(const char* estado, const char* path);
+/* Envío/recepción de query por socket */
+void enviar_query(int socket_fd, t_query* query);
+t_query* recibir_query(int socket_fd);
 
-/* Funciones de cola (si son usadas desde otros .c) */
-Nodo* crearNodo(t_pcb* pcb);
-void encolar(Nodo** frente, Nodo** final, t_pcb* pcb);
-t_pcb* desencolar(Nodo** frente, Nodo** final);
-void cola_ready(t_pcb* pcb);
+/* Serialización */
+void* serializar_query(t_query* query, uint32_t *size_out);
+t_query* deserializar_query(void* buffer);
 
-/* Otros prototipos relacionados con comunicaciones (mantener si existen) */
-void cargo_buffer(void);
-void armar_paquete(t_buffer* buffer, op_code codigo, int socket_fd);
-void deserializamiento(int socket);
-t_query* query_serializar(t_buffer* buffer);
+/* Gestión de PID */
+void asignar_pid_unico(t_query *query);
 
-#endif /* CONNECTIONS_H */
+/* Timestamp */
+uint64_t obtener_timestamp();
+
+/* Creación y liberación de query */
+t_query* crear_query(const char *path, const char *estado, uint32_t prioridad, double estimacion_inicial);
+void liberar_query(t_query* query);
+
+/* Funciones de cola */
+Nodo* crearNodo(t_query* query);
+void encolar(Nodo** frente, Nodo** final, t_query* query);
+t_query* desencolar(Nodo** frente, Nodo** final);
+void cola_ready(t_query* query);
+
+#endif /* MASTER_H */
