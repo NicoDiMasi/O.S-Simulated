@@ -10,7 +10,9 @@ typedef enum {
 	HANDSHAKE_STORAGE,
 
 	//Query & Master
-	ENVIO_QUERY,
+    RECIBIR_PATH,
+	OK,
+	MENSAJE,
 
 	//Master & Worker
 	EJECUTAR_QUERY,
