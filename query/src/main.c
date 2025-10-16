@@ -6,6 +6,8 @@ t_log *query_logger;
 t_log *queryDebugger_logger;
 t_config *config;
 
+t_paquete* paquete;
+
 //variables q podrian ir en el .h
 int conexion;
 
@@ -15,11 +17,27 @@ char* log_level;
 
 
 int main(int argc, char* argv[]) {
-
-    //inicializar y verificacion
     
-    query_logger = iniciar_logger();
-    config = iniciar_config();
+    // Creo Log
+    query_logger = log_create("query.log", "LOGGER", 1, LOG_LEVEL_INFO);
+    log_info(query_logger, "Hola, soy un log de query!");
+
+    // Verificacion de argumentos----------------------------------------------------
+    if (argc != 4) {
+        // los parametros deben ser [archivo_config] [archivo_query] [prioridad]
+        log_error(query_logger, "Parametros insuficientes.");
+        return EXIT_FAILURE;
+    }
+    
+    char* path_config = argv[1];    //despues este config por parametro es el que voy a usar
+    char* archivo_query = argv[2];
+    int prioridad = atoi(argv[3]);
+
+
+    //Inicializacion---------------------------------------------------------------
+    
+    config = config_create(path_config); 
+    // antes estaba "query.config"
 
     ip = config_get_string_value(config, "IP_MASTER");
     puerto = config_get_string_value(config, "PUERTO_MASTER");
@@ -27,45 +45,85 @@ int main(int argc, char* argv[]) {
 
     log_info(query_logger, "Query levantado correctamente");
     log_info(query_logger, "IP: %s - Puerto: %s", ip, puerto);
-    
-    
-    // //conexion
 
-    conexion = crear_conexion(ip, puerto);
+    
+    
+    // Creo el socket de Conexion y verifico--------------------------------------------
+
+    conexion = crear_conexion(ip, puerto); //fijarme la de utils conectar_a_servidor( const char* ip, int puerto, t_log* logger)
+    if (conexion < 0) {
+        log_error(query_logger, "No se pudo conectar al Master.");
+        terminar_programa(-1, query_logger, config);
+        return EXIT_FAILURE;
+    }
     log_info(query_logger, "## Conexión al Master exitosa. IP: %s Puerto: %s", ip, puerto);
 
-    // // envio de msj
 
-    // enviar_mensaje(mensaje_inicial, conexion);
-    // log_info(logger, "Se envió mensaje inicial: %s", mensaje_inicial);
+    // Envio de msj y paquete a master---------------------------------------------------
 
-    // //envio de paquete
+     // Creo el paquete con el codigo de operacion que va a entender Master
+    paquete = crear_paquete(EJECUTAR_QUERY);
+    // Agrego el archivo query
+    agregar_a_paquete(paquete, archivo_query, strlen(archivo_query) + 1);
+    // Agrego la prioridad
+    agregar_entero_a_paquete(paquete, prioridad);
 
-    // paquete(conexion);
+    enviar_paquete(paquete, conexion);
+    log_info(query_logger, "## Solicitud de ejecución de Query: %s, prioridad: %d", archivo_query, prioridad);
+    
+    eliminar_paquete(paquete);
 
-    // //finalizar
 
+    // Espero la respuesta de Master y actuo -------------------------------------
+    int size;
+    while(1) {
+        int op_code = recibir_operacion(conexion);
+        
+        switch (op_code) {
+            // Acordar codigos de operacion con master para saber si es una lectura o fin de query
+            
+            case 1: //  Lectura realizada
+                //int size;
+                void* buffer = recibir_buffer(&size, conexion);
+                // TODO: Deserializar el buffer para obtener File:Tag y contenido
+                log_info(query_logger, "## Lectura realizada: File <File:Tag>, contenido: <CONTENIDO>");
+                free(buffer);
+                break;
+
+            case 2:  // Fin de query
+                //int size;
+                char* motivo = recibir_buffer(&size, conexion);
+                log_info(query_logger, "## Query Finalizada - %s", motivo);
+                free(motivo);
+                goto end_program; // Salta al final para terminar
+
+            case -1:
+            log_error(query_logger, "El Master se desconectó. Terminando programa.");
+			return EXIT_FAILURE;
+
+            default:
+                log_warning(query_logger, "Operación desconocida (%d) recibida.", op_code);
+                break;
+        }
+    }
+
+
+    // Finalizar programa---------------------------------------------------------
+    end_program:
     terminar_programa(conexion, query_logger, config);
+    printf("\n[QUERY] CERRADO CORRECTAMENTE\n");
+    return 0;
+}
 
-    // printf("\n[QUERY] CERRADO CORRECTAMENTE\n");
-    // return 0;
-//}
-    
-    
-    
+
     
     //saludar("query_control");
 
 
 
 
-
-    
-    return 0;
-}
-
-
-// FUNCIONES
+//---------------------------------------------------------------------------
+// FUNCIONES 
 
 t_log* iniciar_logger(void)
 {
@@ -89,25 +147,6 @@ t_config* iniciar_config(void)
     return nuevo_config;
 }
 
-// void paquete(int conexion)
-// {
-//     char* leido;
-//     t_paquete* paquete = crear_paquete();
-
-//     log_info(NULL, "Ingrese las líneas que quiera agregar al paquete (ENTER vacío para terminar)");
-
-//     leido = readline("> ");
-//     while (strcmp(leido, "") != 0) {
-//         agregar_a_paquete(paquete, leido, strlen(leido) + 1);
-//         free(leido);
-//         leido = readline("> ");
-//     }
-
-//     enviar_paquete(paquete, conexion);
-
-//     free(leido);
-//     eliminar_paquete(paquete);
-// }
 
 int crear_conexion(char *ip, char* puerto)
 {
@@ -132,7 +171,6 @@ int crear_conexion(char *ip, char* puerto)
  
 	// Ahora que tenemos el socket, vamos a conectarlo
 	err = connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen);
-
 
 	freeaddrinfo(server_info);
 

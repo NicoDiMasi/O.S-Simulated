@@ -24,7 +24,7 @@ t_config* iniciar_config(void);
 int crear_conexion(char *ip, char* puerto);
 void terminar_programa(int conexion, t_log* logger, t_config* config);
 
-void paquete(int conexion);
+//void paquete(int conexion);
 void terminar_programa(int conexion, t_log* logger, t_config* config);
 
 
