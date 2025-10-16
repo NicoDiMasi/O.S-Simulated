@@ -363,3 +363,8 @@
 [ERROR] 19:35:18:153 LOGGER/(36795:36795): Parametros insuficientes.
 [ERROR] 19:39:06:502 LOGGER/(37613:37613): Parametros insuficientes.
 [ERROR] 19:42:38:172 LOGGER/(38449:38449): Parametros insuficientes.
+[INFO] 01:12:31:892 LOGGER/(18746:18746): Worker iniciado (ID: 2)
+[ERROR] 01:12:32:535 LOGGER/(18746:18746): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 01:12:32:535 LOGGER/(18746:18746): No se logro realizar la conexion con el servidor Master.
+[INFO] 01:13:15:416 LOGGER/(18876:18876): Worker iniciado (ID: 2)
+[INFO] 01:13:16:134 LOGGER/(18876:18876): Worker (ID: 2) logro conectarse al servidor Master.

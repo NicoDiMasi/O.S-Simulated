@@ -16,7 +16,7 @@ int main(int argc, char *argv[])
     char *path_config = argv[1];
     // Crear log
     logger = log_create("master.log", "MASTER_LOGGER", 1, LOG_LEVEL_INFO);
-    log_info(logger, "Hola, soy un log!");
+    log_info(logger, path_config);
 
     // Cargar config
     t_config *config = config_create(path_config);

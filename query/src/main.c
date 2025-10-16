@@ -10,7 +10,7 @@ t_config *config;
 int conexion;
 
 char* ip;
-char* puerto;
+int puerto;
 char* log_level;
 
 
@@ -26,10 +26,10 @@ int main(int argc, char* argv[]) {
     char* archivo_query = argv[0];
     int prioridad = atoi(argv[1]);
     ip = config_get_string_value(config, "IP_MASTER");
-    puerto = config_get_string_value(config, "PUERTO_MASTER");
+    puerto = config_get_int_value(config, "PUERTO_MASTER");
     log_level = config_get_string_value(config, "LOG_LEVEL");
 
-    log_info(query_logger, "Query levantado correctamente");
+    log_info(query_logger, "Query levantado correctamente ip");
     
     
     // //conexion
@@ -92,14 +92,16 @@ t_config* iniciar_config(void)
 
 
 void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger){
-    int socket_master = conectar_a_servidor(ip,puerto,query_logger);
+    int socket_master;
+    t_paquete* paquete;
+    socket_master = conectar_a_servidor(ip,puerto,query_logger);
     if(socket_master == -1){
          log_error(query_logger,"No se logro realizar la conexion con el servidor Master.");
     }
     enviar_handshake(socket_master,HANDSHAKE_QUERYMASTER);
     if(recibir_handshake(socket_master)==HANDSHAKE_MASTER){
          log_info(query_logger, "## Conexión al Master exitosa. IP: %s Puerto: %i", ip, puerto);
-         t_paquete* paquete = crear_paquete(ENVIO_QUERY);
+         paquete = crear_paquete(RECIBIR_PATH);
          agregar_a_paquete(paquete,archivo_query,sizeof(archivo_query));
          agregar_entero_a_paquete(paquete,prioridad);
          enviar_paquete(paquete,socket_master);
