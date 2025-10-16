@@ -33,76 +33,14 @@ int main(int argc, char* argv[]) {
 
     log_info(query_logger, "Query levantado correctamente ip");
     
-    
     // //conexion
     conectar_master(ip,puerto,archivo_query,prioridad,query_logger);
 
-
-    // Envio de msj y paquete a master---------------------------------------------------
-
-     // Creo el paquete con el codigo de operacion que va a entender Master
-    paquete = crear_paquete(EJECUTAR_QUERY);
-    // Agrego el archivo query
-    agregar_a_paquete(paquete, archivo_query, strlen(archivo_query) + 1);
-    // Agrego la prioridad
-    agregar_entero_a_paquete(paquete, prioridad);
-
-    enviar_paquete(paquete, conexion);
-    log_info(query_logger, "## Solicitud de ejecución de Query: %s, prioridad: %d", archivo_query, prioridad);
-    
-    eliminar_paquete(paquete);
-
-
-    // Espero la respuesta de Master y actuo -------------------------------------
-    int size;
-    while(1) {
-        int op_code = recibir_operacion(conexion);
-        
-        switch (op_code) {
-            // Acordar codigos de operacion con master para saber si es una lectura o fin de query
-            
-            case 1: //  Lectura realizada
-                //int size;
-                void* buffer = recibir_buffer(&size, conexion);
-                // TODO: Deserializar el buffer para obtener File:Tag y contenido
-                log_info(query_logger, "## Lectura realizada: File <File:Tag>, contenido: <CONTENIDO>");
-                free(buffer);
-                break;
-
-            case 2:  // Fin de query
-                //int size;
-                char* motivo = recibir_buffer(&size, conexion);
-                log_info(query_logger, "## Query Finalizada - %s", motivo);
-                free(motivo);
-                goto end_program; // Salta al final para terminar
-
-            case -1:
-            log_error(query_logger, "El Master se desconectó. Terminando programa.");
-			return EXIT_FAILURE;
-
-            default:
-                log_warning(query_logger, "Operación desconocida (%d) recibida.", op_code);
-                break;
-        }
-    }
-
-
-    // Finalizar programa---------------------------------------------------------
-    end_program:
     terminar_programa(conexion, query_logger, config);
     printf("\n[QUERY] CERRADO CORRECTAMENTE\n");
     return 0;
 }
 
-
-    
-    //saludar("query_control");
-
-
-
-
-//---------------------------------------------------------------------------
-// FUNCIONES 
 
 t_log* iniciar_logger(void)
 {
@@ -126,6 +64,23 @@ t_config* iniciar_config(void)
     return nuevo_config;
 }
 
+t_mensaje* mensaje_deserializar(t_buffer* buffer){
+    t_mensaje* mensaje = malloc(sizeof(t_mensaje));
+
+    void* stream = buffer -> stream;
+
+    memcpy(&(mensaje->file_tag_length), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    mensaje->file_tag = malloc(mensaje->file_tag_length);
+    memcpy(mensaje->file_tag, stream, mensaje->file_tag_length);
+    
+    memcpy(&(mensaje->contenido_length), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    mensaje->contenido = malloc(mensaje->contenido_length);
+    memcpy(mensaje->contenido, stream, mensaje->contenido_length);
+
+    return mensaje;
+}
 
 void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger){
     int socket_master;
@@ -143,12 +98,48 @@ void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log
          enviar_paquete(paquete,socket_master);
          log_info(query_logger,"## Solicitud de ejecución de Query: <%s>, prioridad: <%i>",archivo_query,prioridad);
          eliminar_paquete(paquete);
+         esperar_master(socket_master);
          return;
     }
     else{
          log_error(query_logger,"Master no responde.");
     }
     
+}
+
+void esperar_master(int socket_master){
+    int size;
+    while(1) {
+        int op_code = recibir_operacion(socket_master);
+        
+        switch (op_code) {
+            // Acordar codigos de operacion con master para saber si es una lectura o fin de query
+            
+            case MENSAJE: //  Lectura realizada
+                t_buffer* buffer = recibir_buffer(&size, socket_master);
+                t_mensaje* mensaje = mensaje_deserializar(buffer);
+                char* File_tag = mensaje->file_tag;
+                char* contenido = mensaje->contenido;
+                log_info(query_logger, "## Lectura realizada: File <%s>, contenido: <%s>",File_tag,contenido);
+                free(buffer);
+                break;
+
+            case EXIT_QUERY:  // Fin de query
+                
+                char* motivo = recibir_buffer(&size, socket_master);
+                log_info(query_logger, "## Query Finalizada - %s", motivo);
+                free(motivo);
+                return; // Salta al final para terminar
+
+            case -1:
+            log_error(query_logger, "El Master se desconectó. Terminando programa.");
+			return EXIT_FAILURE;
+
+            default:
+                log_warning(query_logger, "Operación desconocida (%d) recibida.", op_code);
+                break;
+        }
+    }
 }
 
 

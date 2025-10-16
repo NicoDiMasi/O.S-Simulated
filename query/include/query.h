@@ -21,6 +21,14 @@
 t_log* iniciar_logger(void);
 t_config* iniciar_config(void);
 
+typedef struct{
+    uint32_t file_tag_length;
+    char* file_tag;
+    uint32_t contenido_length;
+    char* contenido;
+} t_mensaje;
+
+
 int crear_conexion(char *ip, char* puerto);
 void terminar_programa(int conexion, t_log* logger, t_config* config);
 
