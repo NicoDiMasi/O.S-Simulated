@@ -197,29 +197,22 @@ t_query* algoritmo_FIFO(int op, char *path_recibido)
         return NULL;
     }
 }
-
-
-
 // ------------ MANEJO DE CLIENTES ------------
 void *manejar_cliente_worker(void *socket_cliente_ptr)
 {
     int socket_worker = *(int *)socket_cliente_ptr;
+    enviar_handshake(socket_worker, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
+    log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
 
     switch (recibir_operacion(socket_worker))
     {
-    case HANDSHAKE_WORKER:
-        enviar_handshake(socket_worker, HANDSHAKE_MASTER);
-        log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
-        break;
-
     case ENVIAR_PATH:
     {   enviar_handshake(socket_worker,RECIBIR_PATH);
         enviar_mensaje(*path_recibido,socket_worker);
         log_info(logger, "Path enviado a Worker: %s", path_recibido);
         break;
     }
-
     case ENVIAR_QUERY:
     {
         t_query *query_desencolada = algoritmo_FIFO(2, NULL);
@@ -244,21 +237,13 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
     enviar_handshake(socket_query, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
 
-    switch (recibir_operacion(socket_query))
-    {
-    case HANDSHAKE_QUERYMASTER:
-        enviar_handshake(socket_query, HANDSHAKE_MASTER);
-        log_info(logger, "Nuevo query conectado (socket %d)", socket_query);
-        break;
-
-    
     switch (recibir_operacion(socket_query)) {
-        case RECIBIR_PATH: {
+        case RECIBIR_PATH: 
             char* path_recibido = recibir_mensaje(socket_query);
-            t_pcb* pcb = crear_pcb("READY", path_recibido);
-            cola_ready(pcb);
-            free(path_recibido);
-            break;
+       // Comparación de strings correcta
+        if (strcmp(alg_planificacion, "FIFO") == 0)
+        {
+            algoritmo_FIFO(1, path_recibido);
         }
         else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
         {
@@ -266,13 +251,11 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
         }
         else
         {
-            log_warning(logger, "Algoritmo de planificación desconocido: %s", alg_planificacion);
+            log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
             free(path_recibido);
+            break;
         }
-        break;
-    }
-
-    default:
+        default:
         log_warning(logger, "Operación desconocida en query.");
         break;
     }
