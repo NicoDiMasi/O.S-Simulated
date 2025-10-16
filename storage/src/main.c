@@ -12,14 +12,12 @@ int main(int argc, char* argv[]) {
     storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
     //inicializo el config
     config = config_create("storage.config");
-    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
-    char* ruta_superblock = concatenate(directorio_raiz, "/superblock.config");
-    superblock_config = config_create(ruta_superblock);
-    free(ruta_superblock);
     if(config == NULL){
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
+    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
+    superblock_config = config_create(concatenate(directorio_raiz, "/superblock.config"));
     //Inicializo estructuras
     char* fresh_start = config_get_string_value(config, "FRESH_START");
     if(strcmp(fresh_start, "TRUE") == 0){
@@ -28,11 +26,13 @@ int main(int argc, char* argv[]) {
     }
     inicializar_estructuras(directorio_raiz);
 
-     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
-   //pongo a escuchar al servidor
+    char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
+    //pongo a escuchar al servidor
     int socket_servidor = iniciar_servidor_storage(puertoEscucha);
     log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
     //espero a que lleguen mensajes de worker
+    crear_file("prueba", "tag");
+    truncado_file("prueba", "tag", 129);
      while (1) {
          int cliente_fd = esperar_worker(socket_servidor);
          int* fd_ptr = malloc(sizeof(int));

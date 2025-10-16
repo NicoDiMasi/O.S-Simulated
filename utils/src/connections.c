@@ -204,11 +204,13 @@ void eliminar_paquete(t_paquete* paquete)
 
 int recibir_operacion(int socket_cliente)
 {
-	int cod_op;
-	if(recv(socket_cliente, &cod_op, sizeof(int), MSG_WAITALL) != 0)
-		return cod_op;
-	else
-	{
+	uint32_t recibido_net;
+	if(recv(socket_cliente, &recibido_net, sizeof(int), MSG_WAITALL) != 0){
+        int cod_op = (int)ntohl(recibido_net); 
+	    return cod_op;
+    }
+	else{
+        printf("No entendi la operacion");
 		close(socket_cliente);
 		return -1;
 	}
@@ -240,4 +242,32 @@ void* serializar_paquete(t_paquete* paquete, int bytes)
 
 	return magic;
 
+}
+
+
+void enviar_mensaje(char* mensaje, int socket_cliente)
+{
+	t_paquete* paquete = malloc(sizeof(t_paquete));
+
+	paquete->codigo_operacion = MENSAJE;
+	paquete->buffer = malloc(sizeof(t_buffer));
+	paquete->buffer->size = strlen(mensaje) + 1;
+	paquete->buffer->stream = malloc(paquete->buffer->size);
+	memcpy(paquete->buffer->stream, mensaje, paquete->buffer->size);
+
+	int bytes = paquete->buffer->size + 2*sizeof(int);
+
+	void* a_enviar = serializar_paquete(paquete, bytes);
+
+	send(socket_cliente, a_enviar, bytes, 0);
+
+	free(a_enviar);
+	eliminar_paquete(paquete);
+}
+
+void recibir_mensaje(int socket_cliente)
+{   
+	int size;
+	char* buffer = recibir_buffer(&size, socket_cliente);
+	free(buffer);
 }

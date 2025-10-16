@@ -15,8 +15,14 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/socket.h>
+#include <math.h>
+#include <sys/mman.h>
+#include <fcntl.h>
 // Defines connections
 #define BACKLOG SOMAXCONN
+
+// Defines operaciones
+#define DEF_METADATA "TAMANIO=0\nBLOCKS=[]\nESTADO=WORK_IN_PROGRESS"
 
 // Variables globales
 extern t_log *storageDebugger_logger;
@@ -27,6 +33,17 @@ extern t_config* superblock_config;
 // =========================================================================================================================================
 
 // Prototipos
+
+// storage_operaciones.c
+
+// Crea un nuevo file, un nuevo tag
+int crear_file(char* nombre, char* nombre_tag);
+
+// Trunca un archivo, asignandole o sacandole bloques
+int truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
+
+// Busca los bloques libres y los asigna a un tag de un archivo
+t_list* asignar_bloques(char* path_file, char* path_tag, int block_q);
 
 // storage_conexiones.c
 /**
@@ -51,13 +68,24 @@ int esperar_worker(int socket_servidor);
 // Manejar conexion con worker
 void* manejar_worker(void* socket_cliente_ptr);
 
+// Formatea una lista a string con el siguiente formato [<val 1>, <val 2>, ..., <val n>]
+char* formatear_lista_config(t_list* lista, char* lista_asignados);
+
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 // storage_estructuras.c
 
-//estructura basica bloque (no es la version final)
+int punto_montaje(char* directorio_raiz);
 
+int crear_superblock(char* ruta_superblock);
 
+int crear_bitmap(char* ruta_bitmap,int cantidad_bloques);
+
+int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]);
+
+int crear_physical_blocks(char* ruta_physical_blocks,int cantidad_bloques,int tam_bloque);
+
+int crear_files(char* ruta_files);
 
 // Inicializa las estructuras de almacenamiento
 void inicializar_estructuras(char *directorio_raiz);
@@ -67,6 +95,8 @@ char* concatenate(const char* str1, const char* str2);
 
 // Borra las estructuras de almacenamiento
 void borrar_estructuras(char *directorio_raiz);
+
+int esta_ocupado(int posicion_bloque,int cantidad_bloques);
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 

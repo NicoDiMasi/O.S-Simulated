@@ -21,34 +21,79 @@ void borrar_estructuras(char *directorio_raiz){
 }
 
 void inicializar_estructuras(char *directorio_raiz){
-    char *ruta_bitmap, *ruta_blocks_hash, *ruta_physical_blocks, *ruta_files;
+    char *ruta_superblock,*ruta_bitmap, *ruta_blocks_hash, *ruta_physical_blocks, *ruta_files;
     //creo los directorios
+    if(punto_montaje(directorio_raiz)){
+        log_error(storage_logger,"Error al crear/encontrar el directorio raiz");
+        exit(EXIT_FAILURE);
+    }
+    ruta_superblock = concatenate(directorio_raiz,"/superblock.config");
     ruta_bitmap = concatenate(directorio_raiz, "/bitmap.bin");
     ruta_blocks_hash = concatenate(directorio_raiz, "/blocks_hash_index.config");
     ruta_physical_blocks = concatenate(directorio_raiz, "/physical_blocks");
     ruta_files = concatenate(directorio_raiz, "/files");
 
+    if(crear_superblock(ruta_superblock)){
+        log_error(storage_logger,"Error al crear el superblock.config");
+        exit(EXIT_FAILURE);
+    }
+   
     int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
-    int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque ;
+    int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque;
 
     char bloques[cantidad_bloques][tam_bloque];
 
     if(crear_bitmap(ruta_bitmap,cantidad_bloques)){
         log_error(storage_logger,"Error al crear el bitmap.bin");
         exit(EXIT_FAILURE);
-    };
+    }
     if(crear_block_hash(ruta_blocks_hash,cantidad_bloques,tam_bloque,bloques)){
         log_error(storage_logger,"Error al crear el blocks_hash_index.config");
         exit(EXIT_FAILURE);
-    };
+    }
     if(crear_physical_blocks(ruta_physical_blocks,cantidad_bloques,tam_bloque)){
         log_error(storage_logger,"Error al crear el directorio physical_blocks");
         exit(EXIT_FAILURE);
-    };
+    }
     if(crear_files(ruta_files)){
         log_error(storage_logger,"Error al crear el directorio files");
         exit(EXIT_FAILURE);
-    };
+    }
+}
+
+int punto_montaje(char* directorio_raiz){
+
+    if(access(directorio_raiz, F_OK) != -1) {
+        log_debug(storage_logger,"El directorio ya existe: %s\n", directorio_raiz);
+    } else{
+            if (mkdir(directorio_raiz, 0777) == 0) {
+            log_debug(storage_logger,"Directorio creado exitosamente: %s\n", directorio_raiz);
+        } else {
+            log_error(storage_logger,"Error al crear el directorio");
+            return -1;
+        }
+    }
+    return 0;
+}
+
+int crear_superblock(char* ruta_superblock){
+    FILE* ptr_f;
+    ptr_f = fopen(ruta_superblock,"a+");
+    if (ptr_f == NULL) {
+        log_error(storage_logger,"Error al abrir o crear el archivo!\n");
+        fclose(ptr_f);
+        return -1; // Indica un error
+    }
+    fseek(ptr_f, 0, SEEK_END);
+    long size = ftell(ptr_f);
+
+    if (size == 0) {
+        // Archivo vacío → escribimos lo que queremos
+        fputs("FS_SIZE=4096\n", ptr_f);
+        fputs("BLOCK_SIZE=128\n", ptr_f);
+    }
+    fclose(ptr_f);
+    return EXIT_SUCCESS;
 }
 
 int crear_bitmap(char* ruta_bitmap,int cantidad_bloques){
