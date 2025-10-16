@@ -9,6 +9,8 @@ typedef enum {
     HANDSHAKE_QUERYMASTER,
 	HANDSHAKE_STORAGE,
 
+	//Query & Master
+	ENVIO_QUERY,
 
 	//Master & Worker
 	EJECUTAR_QUERY,
