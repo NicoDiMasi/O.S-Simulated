@@ -36,8 +36,7 @@ int main(int argc, char *argv[])
         int cliente_fd = esperar_cliente(server_fd,logger);
         int *fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
-        int op_code = recibir_handshake(cliente_fd);
-        switch (op_code)
+       if (recibir_operacion(cliente_fd) == HANDSHAKE_WORKER)
         {
         case HANDSHAKE_WORKER:
             log_info(logger, "Se conecto Worker");
