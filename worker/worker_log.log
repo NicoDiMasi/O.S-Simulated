@@ -391,3 +391,10 @@
 [INFO] 02:40:19:225 LOGGER/(7311:7311): Worker iniciado (ID: 2)
 [INFO] 02:40:19:225 LOGGER/(7311:7311): Worker (ID: 2) logro conectarse al servidor Master.
 >>>>>>> 7297e1d2862900d65683e1231ab6b11b5596474c
+[INFO] 03:39:55:335 LOGGER/(5285:5285): Worker iniciado (ID: 2)
+[INFO] 03:39:55:335 LOGGER/(5285:5285): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:39:55:335 LOGGER/(5285:5285): Se recibio el saludo del servidor Master
+[INFO] 03:40:37:172 LOGGER/(5679:5679): Worker iniciado (ID: 2)
+[INFO] 03:40:37:172 LOGGER/(5679:5679): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:56:51:211 LOGGER/(6265:6265): Worker iniciado (ID: 2)
+[INFO] 03:56:51:211 LOGGER/(6265:6265): Worker (ID: 2) logro conectarse al servidor Master.
