@@ -368,3 +368,9 @@
 [ERROR] 01:12:32:535 LOGGER/(18746:18746): No se logro realizar la conexion con el servidor Master.
 [INFO] 01:13:15:416 LOGGER/(18876:18876): Worker iniciado (ID: 2)
 [INFO] 01:13:16:134 LOGGER/(18876:18876): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:18:42:830 LOGGER/(2811:2811): Worker iniciado (ID: 2)
+[INFO] 02:18:46:363 LOGGER/(2811:2811): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:27:53:659 LOGGER/(4658:4658): Worker iniciado (ID: 2)
+[INFO] 02:27:54:490 LOGGER/(4658:4658): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:40:19:225 LOGGER/(7311:7311): Worker iniciado (ID: 2)
+[INFO] 02:40:19:225 LOGGER/(7311:7311): Worker (ID: 2) logro conectarse al servidor Master.

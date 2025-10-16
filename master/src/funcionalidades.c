@@ -84,14 +84,13 @@ void* manejar_cliente_worker(void* socket_cliente_ptr) {
 
 void* manejar_cliente_query(void* socket_cliente_ptr) {
     int socket_query = *(int*)socket_cliente_ptr;
+    enviar_handshake(socket_query, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
 
     log_info(logger, "Nuevo query conectado (socket %d)", socket_query);
 
+    
     switch (recibir_operacion(socket_query)) {
-        case HANDSHAKE_QUERYMASTER:
-            enviar_handshake(socket_query, HANDSHAKE_MASTER);
-            break;
         case RECIBIR_PATH: {
             char* path_recibido = recibir_mensaje(socket_query);
             t_pcb* pcb = crear_pcb("READY", path_recibido);
@@ -103,9 +102,6 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
             log_warning(logger, "Operación desconocida en query.");
             break;
     }
-
-    log_info(logger, "Query desconectado.");
-    close(socket_query);
     return NULL;
 }
 

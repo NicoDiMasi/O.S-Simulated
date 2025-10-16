@@ -34,21 +34,24 @@ int main(int argc, char *argv[])
         int cliente_fd = esperar_cliente(server_fd,logger);
         int *fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
-       if (recibir_operacion(cliente_fd) == HANDSHAKE_WORKER)
+        int op_code = recibir_handshake(cliente_fd);
+        switch (op_code)
         {
+        case HANDSHAKE_WORKER:
             log_info(logger, "Se conecto Worker");
             pthread_t thread_master;
             pthread_create(&thread_master, NULL, manejar_cliente_worker, fd_ptr);
             pthread_detach(thread_master);
-        }
-        if (recibir_operacion(cliente_fd) == HANDSHAKE_QUERYMASTER)
-        {
+            break;
+        case HANDSHAKE_QUERYMASTER:
             log_info(logger, "Se conecto Query");
             pthread_t thread_query;
             pthread_create(&thread_query, NULL, manejar_cliente_query, fd_ptr);
             pthread_detach(thread_query);
-        }
-
+            break;
+        default:
+            break;
+        }      
     }
 
     return 0;
