@@ -51,6 +51,7 @@ void agregar_entero_a_paquete(t_paquete* paquete, int x);
 void agregar_uint32_a_paquete(t_paquete* paquete, uint32_t x); 
 void agregar_uintptr_a_paquete(t_paquete* paquete, uintptr_t x); 
 void enviar_paquete(t_paquete* paquete, int socket_cliente);
+void enviar_mensaje(char* mensaje, int socket_cliente);
 void eliminar_paquete(t_paquete* paquete);
 int recibir_operacion(int socket_cliente);
 void* recibir_buffer(int* size, int socket_cliente);

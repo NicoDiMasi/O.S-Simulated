@@ -1,12 +1,14 @@
 #include <master.h>
-char *alg_planificacion;
-int puerto_escucha;
-int tiempo_aging;
-char *log_level_;
-t_log *logger;
-
+t_algoritmo_planificacion alg_planificacion;
+t_log* logger;
 int main(int argc, char *argv[])
-{   // Verificar que se haya pasado el archivo de configuración
+{   
+  char *alg_planificacion;
+  int puerto_escucha;
+  int tiempo_aging;
+  char *log_level_;
+  t_log *logger;
+    // Verificar que se haya pasado el archivo de configuración
     if (argc < 2)
     {
         fprintf(stderr, "Uso: %s <ruta_config>\n", argv[0]);
