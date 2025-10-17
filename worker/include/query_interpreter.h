@@ -40,5 +40,6 @@ typedef struct {
 
 void query_interpreter();
 instruccion* procesar_linea(char* );
+void obtener_archivo(char* ,char* archivo[2]);
 tipo_instruccion obtener_tipo_instruccion(char* );
 void recorrer_array(char*[]);

@@ -51,17 +51,18 @@ void query_interpreter(){
 instruccion* procesar_linea(char* linea){
 
     char *token = strtok(linea, " ");
-    char* array_tokens[5] = {0};
+    char* palabras[5] = {0};
+    char* archivo[2]= {0};
     int i=0;
 
  
-
+    //armo el array con las palabras
     while (token != NULL) {
         if(token[strlen(token) - 1] == '\n'){
             printf("modifique el salto de %s",token); 
             token[strlen(token) - 1] = '\0';
         }
-        array_tokens[i] = token;
+        palabras[i] = token;
         token = strtok(NULL, " \n");
         i++;
     }   
@@ -69,51 +70,62 @@ instruccion* procesar_linea(char* linea){
     instruccion *inst = NULL;
     inst = malloc((sizeof(instruccion)));
 
-    inst->tipo_inst = obtener_tipo_instruccion(array_tokens[0]);
-    //recorrer_array(array_tokens);
- 
+    inst->tipo_inst = obtener_tipo_instruccion(palabras[0]);
+    //recorrer_array(palabras);
+    //armo el archivo con un espacio para su nombre y el otro para su tag
+    obtener_archivo(palabras[1],archivo);
     //y bueno dsp ir completando la inst, y mas adelante hacer cosas con esa inst
 
-    switch (obtener_tipo_instruccion(array_tokens[0])) {
+    switch (obtener_tipo_instruccion(palabras[0])) {
 
     case CREATE:
-        printf("%s\n",array_tokens[0]);
+            printf("%s\n",palabras[0]);
+            printf("%s\n",archivo[0]);
+            printf("%s\n",archivo[1]);
         return inst;
         break;
     case TRUNCATE:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case WRITE:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case READ:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case TAG:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case COMMIT:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case FLUSH:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case DELETE:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case END:
-        printf("%s\n",array_tokens[0]);
-
+        printf("%s\n",palabras[0]);
+        printf("%s\n",archivo[0]);
+        printf("%s\n",archivo[1]);
         break;
     case INVALID:
-        printf("No se reconoce operacion: %s\n", array_tokens[0]);
+        printf("No se reconoce operacion: %s\n", palabras[0]);
     default:
         break;
     } 
@@ -147,7 +159,21 @@ tipo_instruccion obtener_tipo_instruccion(char* token) {
     return INVALID;
 }
 
+void obtener_archivo(char* linea,char* archivo[2]){
+    char* token = strtok(linea,":");
+    int i=0;
 
+    while (token != NULL) {
+        if(token[strlen(token) - 1] == '\n'){
+            printf("modifique el salto de %s",token); 
+            token[strlen(token) - 1] = '\0';
+        }
+        archivo[i] = token;
+        token = strtok(NULL, " \n");
+        i++;
+    }
+    return archivo;
+}
 
 void recorrer_array(char* array[]){
     for (int j = 0; j < 5; j++) {

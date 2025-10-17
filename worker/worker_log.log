@@ -420,3 +420,17 @@
 >>>>>>> main
 =======
 >>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
+[INFO] 20:33:01:778 LOGGER/(3545:3545): Worker iniciado (ID: 2)
+[INFO] 20:33:01:907 LOGGER/(3545:3545): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 20:56:22:405 LOGGER/(4665:4665): Worker iniciado (ID: 2)
+[INFO] 20:56:48:261 LOGGER/(4896:4896): Worker iniciado (ID: 2)
+[INFO] 21:08:54:260 LOGGER/(5367:5367): Worker iniciado (ID: 2)
+[INFO] 21:09:52:246 LOGGER/(5524:5524): Worker iniciado (ID: 2)
+[INFO] 21:10:46:733 LOGGER/(5757:5757): Worker iniciado (ID: 2)
+[INFO] 21:12:03:672 LOGGER/(5903:5903): Worker iniciado (ID: 2)
+[INFO] 21:12:54:077 LOGGER/(6177:6177): Worker iniciado (ID: 2)
+[INFO] 21:35:23:797 LOGGER/(7471:7471): Worker iniciado (ID: 2)
+[INFO] 21:38:22:640 LOGGER/(7641:7641): Worker iniciado (ID: 2)
+[INFO] 21:38:48:258 LOGGER/(7764:7764): Worker iniciado (ID: 2)
+[INFO] 21:40:24:323 LOGGER/(7943:7943): Worker iniciado (ID: 2)
+[INFO] 21:47:24:114 LOGGER/(8559:8559): Worker iniciado (ID: 2)
