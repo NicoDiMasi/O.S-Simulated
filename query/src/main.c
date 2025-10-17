@@ -9,7 +9,7 @@ t_config *config;
 t_paquete* paquete;
 
 //variables q podrian ir en el .h
-int conexion;
+int conexion; //puede no ir
 
 char* ip;
 int puerto;
@@ -20,30 +20,43 @@ int main(int argc, char* argv[]) {
 
     //inicializar y verificacion
     query_logger = iniciar_logger();
-    config = iniciar_config();
-    if(argc != 2){
-        log_error(query_logger, "Parametros insuficientes.([nombre archivo query],[Prioridad])");
-        return 0;
+
+    if(argc != 4){
+        // los parametros deben ser [archivo_config] [archivo_query] [prioridad]
+        log_error(query_logger, "Parametros insuficientes. Debe ingresar [archivo_config] [archivo_query] [prioridad]");
+        return 0; //return exit?
     }
-    char* archivo_query = argv[0];
-    int prioridad = atoi(argv[1]);
+
+    char* path_config = argv[1];    //despues este config por parametro es el que voy a usar
+    char* archivo_query = argv[2];
+    int prioridad = atoi(argv[3]);
+
+    config = config_create(path_config);
+    if (config == NULL) {
+        perror("No se pudo crear el config");
+        abort();
+    }
+
     ip = config_get_string_value(config, "IP_MASTER");
     puerto = config_get_int_value(config, "PUERTO_MASTER");
     log_level = config_get_string_value(config, "LOG_LEVEL");
 
-    log_info(query_logger, "Query levantado correctamente ip");
+    log_info(query_logger, "Query levantado correctamente. IP: %s - Puerto: %d", ip, puerto);
     
-    // //conexion
+    // //conexion a master --------------------------
     conectar_master(ip,puerto,archivo_query,prioridad,query_logger);
-
-    terminar_programa(conexion, query_logger, config);
+    //hacer que conectar con master retorne un valor y si conecta hago algo y sino hago otra cosa
+    
+    // log_info(query_logger,"[QUERY] CERRADO CORRECTAMENTE");
+    terminar_programa(conexion, query_logger, config); 
     printf("\n[QUERY] CERRADO CORRECTAMENTE\n");
+    //podria hacer la funcion sin el parametro conexion, ese socket se destruye dentro de conexion a master
+    
     return 0;
 }
 
 
-t_log* iniciar_logger(void)
-{
+t_log* iniciar_logger(void){
     t_log* nuevo_logger = log_create("query.log", "QUERY_LOGGER", 1, LOG_LEVEL_INFO);
 
     if (nuevo_logger == NULL) {
@@ -53,8 +66,7 @@ t_log* iniciar_logger(void)
     return nuevo_logger;
 }
 
-t_config* iniciar_config(void)
-{
+t_config* iniciar_config(void){
     t_config* nuevo_config = config_create("query.config");
 
     if (nuevo_config == NULL) {
@@ -87,7 +99,8 @@ void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log
     t_paquete* paquete;
     socket_master = conectar_a_servidor(ip,puerto,query_logger);
     if(socket_master == -1){
-         log_error(query_logger,"No se logro realizar la conexion con el servidor Master.");
+        log_error(query_logger,"No se logro realizar la conexion con el servidor Master.");
+        abort();
     }
     enviar_handshake(socket_master,HANDSHAKE_QUERYMASTER);
     if(recibir_handshake(socket_master)==HANDSHAKE_MASTER){
@@ -133,7 +146,7 @@ void esperar_master(int socket_master){
 
             case -1:
             log_error(query_logger, "El Master se desconectó. Terminando programa.");
-			return EXIT_FAILURE;
+			abort();
 
             default:
                 log_warning(query_logger, "Operación desconocida (%d) recibida.", op_code);

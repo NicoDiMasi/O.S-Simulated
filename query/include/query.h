@@ -29,11 +29,12 @@ typedef struct{
 } t_mensaje;
 
 
-int crear_conexion(char *ip, char* puerto);
+void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger);
+void esperar_master(int socket_master);
+// int crear_conexion(char *ip, char* puerto);
 void terminar_programa(int conexion, t_log* logger, t_config* config);
 
-//void paquete(int conexion);
-void terminar_programa(int conexion, t_log* logger, t_config* config);
+
 
 
 
