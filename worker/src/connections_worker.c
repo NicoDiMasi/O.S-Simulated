@@ -8,17 +8,16 @@ void conectar_a_master(char *ip, int puerto){
         log_error(logger,"No se logro realizar la conexion con el servidor Master.");  
     else
         log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
-    size_t bytes;
+    
     
     enviar_handshake(socket_master,HANDSHAKE_WORKER);
     
+
     if(recibir_handshake(socket_master) == HANDSHAKE_MASTER){
         log_info(logger,"Se recibio el saludo del servidor Master");
     }
 
-    while (1) {
-    }
-    
+    return;
     
 }
 
@@ -43,9 +42,31 @@ void conectar_a_storage(char *ip, int puerto){
     bytes = recv(socket_storage, &handshake, sizeof(uint32_t), 0);
     if (bytes > 0) 
         log_info(logger, "Se recibio el saludo de Storage.");
+       
     
-    while (1) {
+}
+
+
+void obtener_query(t_query_path* query_path){
+    int size;
+    enviar_handshake(socket_master,ENVIAR_PATH);
+    if(recibir_handshake(socket_master)== RECIBIR_PATH){
+        t_buffer* buffer = recibir_buffer(&size, socket_master);
+        query_path = query_path_deserializar(buffer);
     }
-    close(socket_storage);
-    
+    return;
+}
+
+
+t_query_path* query_path_deserializar(t_buffer* buffer){
+    t_query_path* query_path = malloc(sizeof(t_query_path));
+
+    void* stream = buffer -> stream;
+    memcpy(&(query_path->query_length), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    query_path->query = malloc(query_path->query_length);
+    memcpy(query_path->query, stream, query_path->query_length);
+    stream += (query_path->query_length);
+    memcpy(&(query_path->query_id),stream,sizeof(uint32_t));
+    return query_path;
 }
