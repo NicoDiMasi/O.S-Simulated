@@ -367,9 +367,8 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
                 log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
                 free(query->query_path);
             }
-        
-    }
-    free(query);
+            free(query);
+        }
     free(paquete_del_query->buffer->stream);
     free(paquete_del_query->buffer);
     free(paquete_del_query);

@@ -26,10 +26,10 @@ int main(int argc, char* argv[]) {
         log_error(query_logger, "Parametros insuficientes. Debe ingresar [archivo_config] [archivo_query] [prioridad]");
         return 0; //return exit?
     }
-
+  
     char* path_config = argv[1];    //despues este config por parametro es el que voy a usar
     char* archivo_query = argv[2];
-    int prioridad = atoi(argv[3]);
+    uint32_t prioridad = (uint32_t)(atoi(argv[3]));
 
     config = config_create(path_config);
     if (config == NULL) {
@@ -107,7 +107,8 @@ void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log
          log_info(query_logger, "## Conexión al Master exitosa. IP: %s Puerto: %i", ip, puerto);
          paquete = crear_paquete(RECIBIR_PATH);
          agregar_a_paquete(paquete,archivo_query,sizeof(archivo_query));
-         agregar_entero_a_paquete(paquete,prioridad);
+         agregar_uint32_a_paquete(paquete,prioridad);
+         serializar_paquete(paquete,sizeof(paquete));
          enviar_paquete(paquete,socket_master);
          log_info(query_logger,"## Solicitud de ejecución de Query: <%s>, prioridad: <%i>",archivo_query,prioridad);
          eliminar_paquete(paquete);

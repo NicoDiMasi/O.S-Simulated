@@ -50,6 +50,7 @@ typedef struct {
     uint32_t pc;                    // Program Counter
     uint32_t prioridad;             // Prioridad actual
     uint32_t prioridad_inicial;     // Prioridad inicial (para aging)
+    double estimacion;              // Estimación de ráfaga (para SJF, HRRN, etc.)
     uint64_t timestamp_llegada;     // Tiempo de llegada al sistema
     t_temporal *tiempo_ready;       // Tiempo que se encuentra la query en Ready
 } t_query;
