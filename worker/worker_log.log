@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 [INFO] 03:07:08:826 LOGGER/(17970:17970): holee
 [INFO] 03:07:08:827 LOGGER/(17970:17970): 127.0.0.1
 [INFO] 03:07:08:827 LOGGER/(17970:17970): 9001
@@ -377,11 +378,6 @@
 [INFO] 02:27:54:490 LOGGER/(4658:4658): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 02:40:19:225 LOGGER/(7311:7311): Worker iniciado (ID: 2)
 [INFO] 02:40:19:225 LOGGER/(7311:7311): Worker (ID: 2) logro conectarse al servidor Master.
-=======
->>>>>>> main
-=======
-=======
->>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
 [INFO] 16:44:35:357 LOGGER/(2736:2736): Worker iniciado (ID: 2)
 [INFO] 17:08:47:171 LOGGER/(5422:5422): Worker iniciado (ID: 2)
 [INFO] 17:17:10:871 LOGGER/(5774:5774): Worker iniciado (ID: 2)
@@ -393,10 +389,6 @@
 [INFO] 18:43:05:115 LOGGER/(2758:2758): Se recibio el saludo del servidor Master
 [INFO] 18:47:21:642 LOGGER/(3531:3531): Worker iniciado (ID: 2)
 [INFO] 18:47:21:643 LOGGER/(3531:3531): Worker (ID: 2) logro conectarse al servidor Master.
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
 [INFO] 16:41:11:330 LOGGER/(5209:5209): Worker iniciado (ID: 0)
 [INFO] 16:41:11:334 LOGGER/(5209:5209): Worker (ID: 0) logro conectarse al servidor Master.
 [INFO] 16:50:27:137 LOGGER/(8761:8761): Worker iniciado (ID: 0)
@@ -411,15 +403,8 @@
 [INFO] 16:52:50:315 LOGGER/(9209:9209): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 17:15:22:990 LOGGER/(10411:10411): Worker iniciado (ID: 2)
 [INFO] 17:15:22:996 LOGGER/(10411:10411): Worker (ID: 2) logro conectarse al servidor Master.
-                                                                                                                                                                [INFO] 02:28:04:204 LOGGER/(2871:2871): Worker iniciado (ID: 2)
+[INFO] 02:28:04:204 LOGGER/(2871:2871): Worker iniciado (ID: 2)
 [INFO] 02:28:04:216 LOGGER/(2871:2871): Worker (ID: 2) logro conectarse al servidor Master.
-<<<<<<< HEAD
->>>>>>> 9261e77 (asdwe)
-=======
->>>>>>> test-master
->>>>>>> main
-=======
->>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
 [INFO] 03:44:48:388 LOGGER/(32803:32803): Worker iniciado (ID: 2)
 [INFO] 03:44:48:392 LOGGER/(32803:32803): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 03:44:48:394 LOGGER/(32803:32803): Se recibio el saludo del servidor Master
