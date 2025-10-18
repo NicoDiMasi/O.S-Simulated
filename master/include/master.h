@@ -35,6 +35,12 @@ extern t_log *logger;
    ========================= */
 
 /* query de un proceso/query */
+
+typedef struct{
+    uint32_t query_size;
+    char*query_path;
+    uint32_t prioridad;
+}t_query_path;
 typedef struct {
     uint32_t pid;                   // Identificador único
     char* path;                     // Ruta del archivo/query a ejecutar

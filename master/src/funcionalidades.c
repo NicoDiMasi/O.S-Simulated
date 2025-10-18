@@ -118,6 +118,21 @@ t_query *deserializar_query(void *buffer)
     return query;
 }
 
+
+t_query_path* deserializar_query_path(t_buffer* buffer){
+    t_query_path* query = malloc(sizeof(t_query_path));
+
+    void* stream = buffer->stream;
+
+    memcpy(&(query->query_size), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    query->query_path = malloc(query->query_size);
+    memcpy(query->query_path, stream, query->query_size);
+
+    memcpy(&(query->prioridad), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    return query;
+}
 // ------------ ENVÍO / RECEPCIÓN ------------
 void enviar_query(int socket_fd, t_query *query)
 {
@@ -233,31 +248,41 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 }
 
 void* manejar_cliente_query(void* socket_cliente_ptr) {
+    int size;
     int socket_query = *(int*)socket_cliente_ptr;
+    t_paquete* paquete_del_query = malloc(sizeof(t_paquete));
+    paquete_del_query->buffer = malloc(sizeof(t_buffer));
+    
+    
     enviar_handshake(socket_query, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
 
-    switch (recibir_operacion(socket_query)) {
-        case RECIBIR_PATH: 
-            char* path_recibido = recibir_mensaje(socket_query);
-       // Comparación de strings correcta
+    recv(socket_query, &(paquete_del_query->codigo_operacion), sizeof(uint8_t), 0);
+    recv(socket_query, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
+    paquete_del_query->buffer->stream = malloc(paquete_del_query->buffer->size);
+    recv(socket_query, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);
+    
+        if(paquete_del_query->codigo_operacion == RECIBIR_PATH){
+            //importante despues liberar query y paquete_del_query
+            t_query_path* query = deserializar_query_path(paquete_del_query->buffer); 
+            log_info(logger,"se recibio el querypath:%s,con la prioridad:%d",query->query_path,query->prioridad);
+
+    
+        // Comparación de strings correcta
         if (strcmp(alg_planificacion, "FIFO") == 0)
         {
             algoritmo_FIFO(1, path_recibido);
         }
         else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
         {
-            //algoritmo_prioridades(path_recibido); // Debe recibir el path también
+        //algoritmo_prioridades(path_recibido); // Debe recibir el path también
         }
         else
         {
             log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
             free(path_recibido);
-            break;
         }
-        default:
-        log_warning(logger, "Operación desconocida en query.");
-        break;
-    }
+        
+    }   
     return NULL;
 }
