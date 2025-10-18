@@ -420,3 +420,6 @@
 >>>>>>> main
 =======
 >>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
+[INFO] 03:44:48:388 LOGGER/(32803:32803): Worker iniciado (ID: 2)
+[INFO] 03:44:48:392 LOGGER/(32803:32803): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:44:48:394 LOGGER/(32803:32803): Se recibio el saludo del servidor Master

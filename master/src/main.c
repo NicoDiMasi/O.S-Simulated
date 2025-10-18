@@ -2,7 +2,7 @@
 
 char *alg_planificacion;
 int puerto_escucha;
-int tiempo_aging;
+int64_t tiempo_aging;
 char *log_level_;
 t_log *logger; // Definición solo aquí
 
