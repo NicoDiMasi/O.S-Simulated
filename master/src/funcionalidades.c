@@ -40,8 +40,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, d
     query->pc = 0;
     query->prioridad = prioridad;
     query->prioridad_inicial = prioridad;
-    query->estimacion = estimacion_inicial;
-    query->timestamp_llegada = obtener_timestamp();
+    query->tiempo_ready = temporal_create();
 
     return query;
 }
@@ -173,6 +172,7 @@ void liberar_query(t_query *query)
         return;
     free(query->path);
     free(query->estado);
+    temporal_destroy(query->tiempo_ready);
     free(query);
 }
 
@@ -342,8 +342,8 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
         {
             log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
             free(path_recibido);
-            break;
         }
+        break;
     default:
         log_warning(logger, "Operación desconocida en query.");
         break;
