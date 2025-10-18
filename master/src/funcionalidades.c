@@ -242,8 +242,6 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         if (lista_ready == NULL || list_is_empty(lista_ready))
             return NULL;
 
-        int64_t umbral_ms = 5000; // 5 segundos
-
         for (int i = 0; i < list_size(lista_ready); i++) {
             t_query* query = list_get(lista_ready, i);
             int64_t tiempo_ready = temporal_gettime(query->tiempo_ready);
