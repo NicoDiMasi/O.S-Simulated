@@ -213,8 +213,11 @@
 [INFO] 02:52:21:689 LOGGER/(209439:209439): Se recibio el saludo del servidor Master
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> f840fb5284dfb585439ddec1760e6fd962bcf82f
+=======
+>>>>>>> 2e99481e99fdc8b4073ac00c281cad1fde81c626
 [ERROR] 04:03:14:701 LOGGER/(3308:3308): Parametros insuficientes.
 [INFO] 04:03:16:026 LOGGER/(3315:3315): Worker iniciado (ID: 2)
 [INFO] 04:03:16:027 LOGGER/(3315:3315): Worker (ID: 2) logro conectarse al servidor Master.
@@ -287,6 +290,7 @@
 [INFO] 04:57:32:817 LOGGER/(9572:9572): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 04:57:32:817 LOGGER/(9572:9572): Se recibio el saludo del servidor Master
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 [INFO] 16:44:35:357 LOGGER/(2736:2736): Worker iniciado (ID: 2)
 [INFO] 17:08:47:171 LOGGER/(5422:5422): Worker iniciado (ID: 2)
@@ -317,6 +321,8 @@
 [INFO] 02:24:40:231 LOGGER/(2789:2789): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 02:24:40:231 LOGGER/(2789:2789): Se recibio el saludo del servidor Master
 =======
+=======
+>>>>>>> 2e99481e99fdc8b4073ac00c281cad1fde81c626
 [ERROR] 21:44:40:414 LOGGER/(5414:5414): Parametros insuficientes.
 [ERROR] 19:48:09:295 LOGGER/(4198:4198): Parametros insuficientes.
 [ERROR] 19:49:38:423 LOGGER/(5040:5040): Parametros insuficientes.
@@ -409,6 +415,7 @@
 [INFO] 02:27:54:490 LOGGER/(4658:4658): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 02:40:19:225 LOGGER/(7311:7311): Worker iniciado (ID: 2)
 [INFO] 02:40:19:225 LOGGER/(7311:7311): Worker (ID: 2) logro conectarse al servidor Master.
+<<<<<<< HEAD
 >>>>>>> 7297e1d2862900d65683e1231ab6b11b5596474c
 [INFO] 03:39:55:335 LOGGER/(5285:5285): Worker iniciado (ID: 2)
 [INFO] 03:39:55:335 LOGGER/(5285:5285): Worker (ID: 2) logro conectarse al servidor Master.
@@ -418,3 +425,48 @@
 [INFO] 03:56:51:211 LOGGER/(6265:6265): Worker iniciado (ID: 2)
 [INFO] 03:56:51:211 LOGGER/(6265:6265): Worker (ID: 2) logro conectarse al servidor Master.
 >>>>>>> f840fb5284dfb585439ddec1760e6fd962bcf82f
+=======
+=======
+>>>>>>> main
+=======
+=======
+>>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
+[INFO] 16:44:35:357 LOGGER/(2736:2736): Worker iniciado (ID: 2)
+[INFO] 17:08:47:171 LOGGER/(5422:5422): Worker iniciado (ID: 2)
+[INFO] 17:17:10:871 LOGGER/(5774:5774): Worker iniciado (ID: 2)
+[INFO] 17:19:49:119 LOGGER/(6164:6164): Worker iniciado (ID: 2)
+[INFO] 17:19:49:125 LOGGER/(6164:6164): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:19:49:127 LOGGER/(6164:6164): Se recibio el saludo del servidor Master
+[INFO] 18:43:05:113 LOGGER/(2758:2758): Worker iniciado (ID: 2)
+[INFO] 18:43:05:114 LOGGER/(2758:2758): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 18:43:05:115 LOGGER/(2758:2758): Se recibio el saludo del servidor Master
+[INFO] 18:47:21:642 LOGGER/(3531:3531): Worker iniciado (ID: 2)
+[INFO] 18:47:21:643 LOGGER/(3531:3531): Worker (ID: 2) logro conectarse al servidor Master.
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
+[INFO] 16:41:11:330 LOGGER/(5209:5209): Worker iniciado (ID: 0)
+[INFO] 16:41:11:334 LOGGER/(5209:5209): Worker (ID: 0) logro conectarse al servidor Master.
+[INFO] 16:50:27:137 LOGGER/(8761:8761): Worker iniciado (ID: 0)
+[INFO] 16:50:27:138 LOGGER/(8761:8761): Worker (ID: 0) logro conectarse al servidor Master.
+[ERROR] 16:50:39:205 LOGGER/(8797:8797): Parametros insuficientes.
+[INFO] 16:50:46:998 LOGGER/(8828:8828): Worker iniciado (ID: 2)
+[INFO] 16:50:47:000 LOGGER/(8828:8828): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 16:52:35:240 LOGGER/(9140:9140): Worker iniciado (ID: 0)
+[INFO] 16:52:35:241 LOGGER/(9140:9140): Worker (ID: 0) logro conectarse al servidor Master.
+[ERROR] 16:52:45:862 LOGGER/(9181:9181): Parametros insuficientes.
+[INFO] 16:52:50:314 LOGGER/(9209:9209): Worker iniciado (ID: 2)
+[INFO] 16:52:50:315 LOGGER/(9209:9209): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:15:22:990 LOGGER/(10411:10411): Worker iniciado (ID: 2)
+[INFO] 17:15:22:996 LOGGER/(10411:10411): Worker (ID: 2) logro conectarse al servidor Master.
+                                                                                                                                                                [INFO] 02:28:04:204 LOGGER/(2871:2871): Worker iniciado (ID: 2)
+[INFO] 02:28:04:216 LOGGER/(2871:2871): Worker (ID: 2) logro conectarse al servidor Master.
+<<<<<<< HEAD
+>>>>>>> 9261e77 (asdwe)
+=======
+>>>>>>> test-master
+>>>>>>> main
+=======
+>>>>>>> 9261e773dcfc038f38a811e178341c3d86e46675
+>>>>>>> 2e99481e99fdc8b4073ac00c281cad1fde81c626
