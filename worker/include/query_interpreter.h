@@ -17,13 +17,15 @@ typedef enum {
 typedef struct{
     int query_number;
 
-    tipo_instruccion tipo_inst;
+    char* tipo_inst;
     int pc;
     char* file_name;
     int tag;
     int tamanio;
     int direccion_base;
-
+    char* contenido;
+    char* file_destino;
+    int tag_destino;
 }instruccion;
 
 typedef struct {
@@ -38,7 +40,7 @@ typedef struct {
 
 
 
-void query_interpreter();
+void query_interpreter(char*);
 instruccion* procesar_linea(char* );
 void obtener_archivo(char* ,char* archivo[2]);
 tipo_instruccion obtener_tipo_instruccion(char* );

@@ -9,9 +9,11 @@ int Worker_ID;
 worker_config *config_global;
 int socket_master;
 int socket_storage;
+int query_id;
 
 
 int main(int argc, char* argv[]) {
+    t_query_path* query_path;
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
 
     if(argc != 2){
@@ -27,8 +29,9 @@ int main(int argc, char* argv[]) {
     //Inicializo config y conexiones
     inicializar_worker();
 
-
-    query_interpreter();
+    obtener_query(query_path);
+    query_id = query_path->query_id;
+    query_interpreter(query_path->query);
 
 
 
