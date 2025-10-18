@@ -4,6 +4,7 @@
 #include <../include/utils.h>
 // ------------ VARIABLES GLOBALES ------------
 char *path_recibido;
+t_list *lista_ready = NULL;
 // ------------ TIMESTAMP ------------
 uint64_t obtener_timestamp()
 {
@@ -39,8 +40,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, d
     query->pc = 0;
     query->prioridad = prioridad;
     query->prioridad_inicial = prioridad;
-    query->estimacion = estimacion_inicial;
-    query->timestamp_llegada = obtener_timestamp();
+    query->tiempo_ready = temporal_create();
 
     return query;
 }
@@ -166,7 +166,20 @@ t_query *recibir_query(int socket_fd)
     free(buffer);
     return query;
 }
+t_query *gestiona_envios(char *alg_planificacion)
+{
 
+    if (strcmp(alg_planificacion, "FIFO") == 0)
+    {
+        t_query *query_desencolada = algoritmo_FIFO(2, NULL);
+        return query_desencolada;
+    }
+    else
+    {
+        t_query *query_desencolada1 = algoritmo_prioridades(2, NULL, NULL);
+        return query_desencolada1;
+    }
+}
 // ------------ LIBERAR QUERY ------------
 void liberar_query(t_query *query)
 {
@@ -174,12 +187,14 @@ void liberar_query(t_query *query)
         return;
     free(query->path);
     free(query->estado);
+    temporal_destroy(query->tiempo_ready);
     free(query);
 }
 
 // Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
-t_query* algoritmo_FIFO(int op, char *path_recibido)
-{  t_queue* cola_ready;
+t_query *algoritmo_FIFO(int op, char *path_recibido)
+{
+    t_queue *cola_ready;
     switch (op)
     {
     case 1: // Crear y encolar
@@ -188,14 +203,14 @@ t_query* algoritmo_FIFO(int op, char *path_recibido)
             return NULL;
 
         if (cola_ready == NULL)
-            cola_ready = queue_create();  // ✅ inicializa la cola si no existe
+            cola_ready = queue_create(); // inicializa la cola si no existe
 
-        t_query* query = crear_query(path_recibido, "READY", 1, 0.0);
+        t_query *query = crear_query(path_recibido, "READY", 1, 0.0);
         if (!query)
             return NULL;
 
-        queue_push(cola_ready, query);    // ✅ encola el proceso
-        free(path_recibido);              // liberamos el path recibido
+        queue_push(cola_ready, query); // ✅ encola el proceso
+        free(path_recibido);           // liberamos el path recibido
 
         return NULL;
     }
@@ -204,8 +219,78 @@ t_query* algoritmo_FIFO(int op, char *path_recibido)
         if (cola_ready == NULL || queue_is_empty(cola_ready))
             return NULL;
 
-        t_query* query = queue_pop(cola_ready);  // ✅ saca el primero (FIFO)
+        t_query *query = queue_pop(cola_ready); // ✅ saca el primero (FIFO)
         return query;
+    }
+
+    default:
+        return NULL;
+    }
+}
+//Algoritmo de planificación con prioridades y aging
+t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida) {
+    switch (op) {
+    case 1: { // Encolar
+        if (lista_ready == NULL)
+            lista_ready = list_create();
+
+        t_query* query = crear_query(path_recibido, "READY", prioridad_recibida, 0.0);
+
+        // Insertar ordenado por prioridad inicial
+        int i;
+        for (i = 0; i < list_size(lista_ready); i++) {
+            t_query* otro = list_get(lista_ready, i);
+            if (otro->prioridad_inicial > query->prioridad_inicial) {
+                list_add_in_index(lista_ready, query, i);
+                break;
+            }
+        }
+        if (i == list_size(lista_ready))
+            list_add(lista_ready, query);
+
+        free(path_recibido);
+        return NULL;
+    }
+
+    case 2: { 
+        // Desencolar con aging
+        if (lista_ready == NULL || list_is_empty(lista_ready))
+            return NULL;
+
+        for (int i = 0; i < list_size(lista_ready); i++) {
+            t_query* query = list_get(lista_ready, i);
+            int64_t tiempo_ready = temporal_gettime(query->tiempo_ready);
+
+            if (tiempo_ready >= tiempo_aging && query->prioridad_inicial > 0) {
+                // Aging: mejorar prioridad
+                query->prioridad_inicial--;
+
+                list_remove(lista_ready, i);
+
+                // Reinsertar ordenado
+                bool insertado = false;
+                for (int j = 0; j < list_size(lista_ready); j++) {
+                    t_query* otro = list_get(lista_ready, j);
+                    if (otro->prioridad_inicial > query->prioridad_inicial) {
+                        list_add_in_index(lista_ready, query, j);
+                        insertado = true;
+                        break;
+                    }
+                }
+                if (!insertado)
+                    list_add(lista_ready, query);
+
+                log_info(logger, "Proceso %u mejoró prioridad por aging. Nueva: %u",
+                         query->pid, query->prioridad_inicial);
+                break; // Solo un cambio por iteración
+            }
+        }
+
+        t_query* seleccionado = list_remove(lista_ready, 0);
+        temporal_stop(seleccionado->tiempo_ready);
+        int64_t ms = temporal_gettime(seleccionado->tiempo_ready);
+        log_info(logger, "Proceso %u estuvo %ld ms en READY", seleccionado->pid, ms);
+        return seleccionado;
     }
 
     default:
@@ -223,20 +308,20 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     switch (recibir_operacion(socket_worker))
     {
     case ENVIAR_PATH:
-    {   enviar_handshake(socket_worker,RECIBIR_PATH);
-        enviar_mensaje(*path_recibido,socket_worker);
+    {
+        enviar_handshake(socket_worker, RECIBIR_PATH);
+        enviar_mensaje(*path_recibido, socket_worker);
         log_info(logger, "Path enviado a Worker: %s", path_recibido);
         break;
     }
     case ENVIAR_QUERY:
     {
-        t_query *query_desencolada = algoritmo_FIFO(2, NULL);
-        enviar_handshake(socket_worker,ENVIAR_PATH);
+        enviar_handshake(socket_worker, RECIBIR_QUERY);
+        t_query *query_desencolada = gestiona_envios(alg_planificacion);
         enviar_query(socket_worker, query_desencolada);
         liberar_query(query_desencolada);
         break;
     }
-
     default:
         log_warning(logger, "Operación desconocida en worker.");
         break;
@@ -268,21 +353,25 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
             log_info(logger,"se recibio el querypath:%s,con la prioridad:%d",query->query_path,query->prioridad);
 
     
-        // Comparación de strings correcta
-        if (strcmp(alg_planificacion, "FIFO") == 0)
-        {
-            algoritmo_FIFO(1, path_recibido);
-        }
-        else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
-        {
-        //algoritmo_prioridades(path_recibido); // Debe recibir el path también
-        }
-        else
-        {
-            log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
-            free(path_recibido);
-        }
+            // Comparación de strings correcta
+            if (strcmp(alg_planificacion, "FIFO") == 0)
+            {
+                algoritmo_FIFO(1, query->query_path);
+            }
+            else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
+            {
+                algoritmo_prioridades(1, query->query_path, query->prioridad); // Debe recibir el path también
+            }
+            else
+            {
+                log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
+                free(query->query_path);
+            }
         
-    }   
+    }
+    free(query);
+    free(paquete_del_query->buffer->stream);
+    free(paquete_del_query->buffer);
+    free(paquete_del_query);
     return NULL;
 }

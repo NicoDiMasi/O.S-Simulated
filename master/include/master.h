@@ -26,7 +26,7 @@
 /* Logger global */
 extern char *alg_planificacion;
 extern int puerto_escucha;
-extern int tiempo_aging;
+extern int64_t tiempo_aging;
 extern char *log_level_;
 extern t_log *logger;
 
@@ -45,13 +45,13 @@ typedef struct {
     uint32_t pid;                   // Identificador único
     char* path;                     // Ruta del archivo/query a ejecutar
     uint32_t path_length;           // Longitud del path
-    char* estado;                   // Estado del proceso (N, R, E, B, X)
+    char* estado;                   // Estado del proceso
     uint32_t estado_length;         // Longitud del estado
     uint32_t pc;                    // Program Counter
     uint32_t prioridad;             // Prioridad actual
     uint32_t prioridad_inicial;     // Prioridad inicial (para aging)
-    double estimacion;              // Estimación de ráfaga (para SJF, HRRN, etc.)
     uint64_t timestamp_llegada;     // Tiempo de llegada al sistema
+    t_temporal *tiempo_ready;       // Tiempo que se encuentra la query en Ready
 } t_query;
 
 /* Nodo de lista para colas */
@@ -60,10 +60,10 @@ typedef struct Nodo {
     struct Nodo* siguiente;
 } Nodo;
 
-/* =========================
-   PROTOTIPOS DE FUNCIONES
-   ========================= */
+
+// Algoritmos de planificacion
 t_query* algoritmo_FIFO(int op, char *path_recibido);
+t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida);
 /* Manejo de clientes */
 void* manejar_cliente_worker(void* socket_cliente_ptr);
 void* manejar_cliente_query(void* socket_cliente_ptr);
@@ -71,7 +71,7 @@ void* manejar_cliente_query(void* socket_cliente_ptr);
 /* Envío/recepción de query por socket */
 void enviar_query(int socket_fd, t_query* query);
 t_query* recibir_query(int socket_fd);
-
+t_query* gestiona_envios(char *alg_planificacion);
 /* Serialización */
 void* serializar_query(t_query* query, uint32_t *size_out);
 t_query* deserializar_query(void* buffer);
