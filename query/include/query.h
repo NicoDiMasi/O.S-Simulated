@@ -21,11 +21,20 @@
 t_log* iniciar_logger(void);
 t_config* iniciar_config(void);
 
-int crear_conexion(char *ip, char* puerto);
+typedef struct{
+    uint32_t file_tag_length;
+    char* file_tag;
+    uint32_t contenido_length;
+    char* contenido;
+} t_mensaje;
+
+
+void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger);
+void esperar_master(int socket_master);
+// int crear_conexion(char *ip, char* puerto);
 void terminar_programa(int conexion, t_log* logger, t_config* config);
 
-void paquete(int conexion);
-void terminar_programa(int conexion, t_log* logger, t_config* config);
+
 
 
 
