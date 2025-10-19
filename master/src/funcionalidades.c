@@ -1,10 +1,11 @@
 #include <master.h>
 #include <time.h>
 #include <pthread.h>
-#include <../include/utils.h>
+#include <string.h>
 // ------------ VARIABLES GLOBALES ------------
 char *path_recibido;
 t_list *lista_ready = NULL;
+
 // ------------ TIMESTAMP ------------
 uint64_t obtener_timestamp()
 {
@@ -119,18 +120,20 @@ t_query *deserializar_query(void *buffer)
 }
 
 
-t_query_path* deserializar_query_path(t_buffer* buffer){
+t_query_path* deserializar_query_path(t_buffer* buffer) {
     t_query_path* query = malloc(sizeof(t_query_path));
-
     void* stream = buffer->stream;
 
     memcpy(&(query->query_size), stream, sizeof(uint32_t));
     stream += sizeof(uint32_t);
-    query->query_path = malloc(query->query_size);
+
+    query->query_path = malloc(query->query_size); 
     memcpy(query->query_path, stream, query->query_size);
+    //query->query_path[query->query_size] = '\0';  // null-terminator
+    stream += query->query_size;
 
     memcpy(&(query->prioridad), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
+
     return query;
 }
 // ------------ ENVÍO / RECEPCIÓN ------------
@@ -176,10 +179,12 @@ t_query *gestiona_envios(char *alg_planificacion)
     }
     else
     {
-        t_query *query_desencolada1 = algoritmo_prioridades(2, NULL, NULL);
+        t_query *query_desencolada1 = algoritmo_prioridades(2, NULL, 0);
         return query_desencolada1;
     }
 }
+
+
 // ------------ LIBERAR QUERY ------------
 void liberar_query(t_query *query)
 {
@@ -194,7 +199,7 @@ void liberar_query(t_query *query)
 // Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
 t_query *algoritmo_FIFO(int op, char *path_recibido)
 {
-    t_queue *cola_ready;
+    t_queue *cola_ready = NULL;
     switch (op)
     {
     case 1: // Crear y encolar
@@ -241,7 +246,7 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         for (i = 0; i < list_size(lista_ready); i++) {
             t_query* otro = list_get(lista_ready, i);
             if (otro->prioridad_inicial > query->prioridad_inicial) {
-                list_add_in_index(lista_ready, query, i);
+                list_add_in_index(lista_ready, i, query);
                 break;
             }
         }
@@ -272,7 +277,7 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
                 for (int j = 0; j < list_size(lista_ready); j++) {
                     t_query* otro = list_get(lista_ready, j);
                     if (otro->prioridad_inicial > query->prioridad_inicial) {
-                        list_add_in_index(lista_ready, query, j);
+                        list_add_in_index(lista_ready, j, query);
                         insertado = true;
                         break;
                     }
@@ -305,12 +310,12 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     free(socket_cliente_ptr);
     log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
 
-    switch (recibir_operacion(socket_worker))
+    switch (recibir_handshake(socket_worker))
     {
     case ENVIAR_PATH:
     {
-        enviar_handshake(socket_worker, RECIBIR_PATH);
-        enviar_mensaje(*path_recibido, socket_worker);
+        //enviar_handshake(socket_worker, RECIBIR_PATH);
+        enviar_mensaje(path_recibido, socket_worker);
         log_info(logger, "Path enviado a Worker: %s", path_recibido);
         break;
     }
@@ -346,31 +351,60 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
     recv(socket_query, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
     paquete_del_query->buffer->stream = malloc(paquete_del_query->buffer->size);
     recv(socket_query, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);
-    
-        if(paquete_del_query->codigo_operacion == RECIBIR_PATH){
+
+    if(paquete_del_query->codigo_operacion == RECIBIR_PATH){
             //importante despues liberar query y paquete_del_query
-            t_query_path* query = deserializar_query_path(paquete_del_query->buffer); 
+           t_query_path* query = deserializar_query_path(paquete_del_query->buffer); 
             log_info(logger,"se recibio el querypath:%s,con la prioridad:%d",query->query_path,query->prioridad);
 
-    
-            // Comparación de strings correcta
+            //Comparación de strings correcta
             if (strcmp(alg_planificacion, "FIFO") == 0)
             {
-                algoritmo_FIFO(1, query->query_path);
-            }
+               algoritmo_FIFO(1, query->query_path);
+           }
             else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
             {
-                algoritmo_prioridades(1, query->query_path, query->prioridad); // Debe recibir el path también
+               algoritmo_prioridades(1, query->query_path, query->prioridad); // Debe recibir el path también
             }
-            else
+           else
             {
-                log_warning(logger, "Algoritmo de planificación desconocido: %s", *alg_planificacion);
-                free(query->query_path);
+               log_warning(logger, "Algoritmo de planificación desconocido: %s", alg_planificacion);
+               free(query->query_path);
             }
-            free(query);
+           free(query);
         }
     free(paquete_del_query->buffer->stream);
     free(paquete_del_query->buffer);
     free(paquete_del_query);
     return NULL;
 }
+
+
+
+
+
+    
+   
+    // switch (recibir_operacion(socket_query))
+    // {
+    // case RECIBIR_PATH:
+    //     char *path_recibido = recibir_mensaje(socket_query);
+    //     // Comparación de strings correcta
+    //     if (strcmp(alg_planificacion, "FIFO") == 0)
+    //     {
+    //         algoritmo_FIFO(1, path_recibido);
+    //     }
+    //     else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
+    //     {
+    //         algoritmo_prioridades(1, path_recibido, prioridad_recibida); // Debe recibir el path también
+    //     }
+    //     else
+    //     {
+    //         log_warning(logger, "Algoritmo de planificación desconocido: %s", alg_planificacion);
+    //         free(path_recibido);
+    //     }
+    //     break;
+    // default:
+    //     log_warning(logger, "Operación desconocida en query.");
+    //     break;
+    // }

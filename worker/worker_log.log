@@ -408,3 +408,53 @@
 [INFO] 03:44:48:388 LOGGER/(32803:32803): Worker iniciado (ID: 2)
 [INFO] 03:44:48:392 LOGGER/(32803:32803): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 03:44:48:394 LOGGER/(32803:32803): Se recibio el saludo del servidor Master
+[ERROR] 05:16:56:641 LOGGER/(15576:15576): Parametros insuficientes.
+[ERROR] 05:17:07:026 LOGGER/(15637:15637): Parametros insuficientes.
+[INFO] 05:18:06:882 LOGGER/(15867:15867): Worker iniciado (ID: 2)
+[INFO] 05:19:01:482 LOGGER/(15867:15867): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:19:16:754 LOGGER/(15867:15867): Se recibio el saludo del servidor Master
+[ERROR] 05:24:45:022 LOGGER/(16799:16799): Parametros insuficientes.
+[INFO] 05:25:02:842 LOGGER/(16889:16889): Worker iniciado (ID: 2)
+[INFO] 05:25:17:319 LOGGER/(16889:16889): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:25:17:323 LOGGER/(16889:16889): Se recibio el saludo del servidor Master
+[INFO] 05:38:41:448 LOGGER/(17681:17681): Worker iniciado (ID: 2)
+[INFO] 05:39:57:014 LOGGER/(17969:17969): Worker iniciado (ID: 2)
+[INFO] 05:40:03:478 LOGGER/(17969:17969): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:40:03:483 LOGGER/(17969:17969): Se recibio el saludo del servidor Master
+[INFO] 05:40:21:764 LOGGER/(18155:18155): Worker iniciado (ID: 2)
+[ERROR] 05:43:04:903 LOGGER/(18521:18521): Parametros insuficientes.
+[INFO] 05:43:12:944 LOGGER/(18604:18604): Worker iniciado (ID: 2)
+[INFO] 05:43:43:244 LOGGER/(18806:18806): Worker iniciado (ID: 2)
+[INFO] 05:43:46:691 LOGGER/(18806:18806): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:43:46:695 LOGGER/(18806:18806): Se recibio el saludo del servidor Master
+[INFO] 05:44:52:587 LOGGER/(19043:19043): Worker iniciado (ID: 2)
+[INFO] 05:46:02:615 LOGGER/(19388:19388): Worker iniciado (ID: 2)
+[INFO] 05:46:16:766 LOGGER/(19388:19388): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:46:21:733 LOGGER/(19388:19388): Se recibio el saludo del servidor Master
+[INFO] 05:47:51:530 LOGGER/(19854:19854): Worker iniciado (ID: 2)
+[INFO] 05:47:51:531 LOGGER/(19854:19854): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:47:51:542 LOGGER/(19854:19854): Se recibio el saludo del servidor Master
+[INFO] 05:50:19:356 LOGGER/(20398:20398): Worker iniciado (ID: 2)
+[ERROR] 05:50:19:356 LOGGER/(20398:20398): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 05:50:19:357 LOGGER/(20398:20398): No se logro realizar la conexion con el servidor Master.
+[INFO] 05:51:02:209 LOGGER/(20769:20769): Worker iniciado (ID: 2)
+[INFO] 05:51:02:210 LOGGER/(20769:20769): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 05:51:02:222 LOGGER/(20769:20769): Se recibio el saludo del servidor Master
+[INFO] 06:00:36:060 LOGGER/(21721:21721): Worker iniciado (ID: 2)
+[INFO] 06:00:36:061 LOGGER/(21721:21721): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 06:00:36:079 LOGGER/(21721:21721): Se recibio el saludo del servidor Master
+[INFO] 06:00:49:457 LOGGER/(21870:21870): Worker iniciado (ID: 2)
+[ERROR] 06:00:49:459 LOGGER/(21870:21870): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 06:00:49:461 LOGGER/(21870:21870): No se logro realizar la conexion con el servidor Master.
+[INFO] 06:03:44:455 LOGGER/(22402:22402): Worker iniciado (ID: 2)
+[INFO] 06:03:44:459 LOGGER/(22402:22402): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 06:04:10:939 LOGGER/(22402:22402): Se recibio el saludo del servidor Master
+[INFO] 06:06:32:143 LOGGER/(22999:22999): Worker iniciado (ID: 2)
+[INFO] 06:06:32:144 LOGGER/(22999:22999): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 06:06:57:013 LOGGER/(22999:22999): Se recibio el saludo del servidor Master
+[INFO] 06:09:53:459 LOGGER/(23569:23569): Worker iniciado (ID: 2)
+[INFO] 06:09:53:460 LOGGER/(23569:23569): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 06:10:13:889 LOGGER/(23569:23569): Se recibio el saludo del servidor Master
+[INFO] 06:15:06:150 LOGGER/(24098:24098): Worker iniciado (ID: 2)
+[ERROR] 06:15:06:150 LOGGER/(24098:24098): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 06:15:06:150 LOGGER/(24098:24098): No se logro realizar la conexion con el servidor Master.

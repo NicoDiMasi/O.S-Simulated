@@ -35,7 +35,6 @@ extern t_log *logger;
    ========================= */
 
 /* query de un proceso/query */
-
 typedef struct{
     uint32_t query_size;
     char*query_path;

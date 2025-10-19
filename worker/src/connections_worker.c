@@ -47,14 +47,33 @@ void conectar_a_storage(char *ip, int puerto){
 }
 
 
+// void obtener_query(t_query_path* query_path){
+//     int size;
+//     enviar_handshake(socket_master,ENVIAR_PATH);
+//     if(recibir_handshake(socket_master)== RECIBIR_PATH){
+//         t_buffer* buffer = recibir_buffer(&size, socket_master);
+//         query_path = query_path_deserializar(buffer);
+//     }
+//     return;
+// }
+
 void obtener_query(t_query_path* query_path){
-    int size;
-    enviar_handshake(socket_master,ENVIAR_PATH);
-    if(recibir_handshake(socket_master)== RECIBIR_PATH){
-        t_buffer* buffer = recibir_buffer(&size, socket_master);
-        query_path = query_path_deserializar(buffer);
+    t_paquete* paquete_del_query = malloc(sizeof(t_paquete));
+    paquete_del_query->buffer = malloc(sizeof(t_buffer));
+    
+    enviar_handshake(socket_master, ENVIAR_PATH);
+   
+    recv(socket_master, &(paquete_del_query->codigo_operacion), sizeof(uint8_t), 0);
+    recv(socket_master, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
+    paquete_del_query->buffer->stream = malloc(paquete_del_query->buffer->size);
+    recv(socket_master, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);
+
+
+    if(paquete_del_query->codigo_operacion == RECIBIR_PATH){
+        //importante despues liberar query y paquete_del_query
+        query_path = query_path_deserializar(paquete_del_query->buffer); 
+        log_info(logger, "PATH: %s",query_path->query);
     }
-    return;
 }
 
 
@@ -67,6 +86,6 @@ t_query_path* query_path_deserializar(t_buffer* buffer){
     query_path->query = malloc(query_path->query_length);
     memcpy(query_path->query, stream, query_path->query_length);
     stream += (query_path->query_length);
-    memcpy(&(query_path->query_id),stream,sizeof(uint32_t));
+    //memcpy(&(query_path->query_id),stream,sizeof(uint32_t));
     return query_path;
 }
