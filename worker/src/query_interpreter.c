@@ -13,7 +13,7 @@ void query_interpreter(char* query_path,int pc){
     (void)inst;
     inst = malloc((sizeof(instruccion)));
 
-    FILE* fp = fopen("query_mock.txt","r+");
+    FILE* fp = fopen(query_path,"r+");
     char *line = NULL;
     size_t size = 0;
     ssize_t read;
@@ -65,6 +65,8 @@ instruccion* procesar_linea(char* linea,int pc){
     //armo el archivo con un espacio para su nombre y el otro para su tag
     separar_segun_delimitador(palabras[1],archivo,":");
     inst->tipo_inst = palabras[0];
+     log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query_id,pc,inst->tipo_inst);
+    
     //separo el caso end ya que es el unico que no usa nombre de archivo y tag
     if(obtener_tipo_instruccion(palabras[0])==END){
         enviar_handshake(socket_master,FINALIZAR_QUERY);
@@ -75,7 +77,6 @@ instruccion* procesar_linea(char* linea,int pc){
     inst->tag = atoi(archivo[1]);
     //y bueno dsp ir completando la inst, y mas adelante hacer cosas con esa inst
 
-    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query_id,pc,inst->tipo_inst);
     switch (obtener_tipo_instruccion(palabras[0])) {
 
     case CREATE:
@@ -119,10 +120,10 @@ instruccion* procesar_linea(char* linea,int pc){
         return inst;
         break;
     case TAG:
-        char* archivo_destino;
+        char* archivo_destino[2]= {0};
         separar_segun_delimitador(palabras[2],archivo_destino,":");
         inst->file_destino = archivo_destino[0];
-        inst->tag_destino = archivo_destino[1];
+        inst->tag_destino = atoi(archivo_destino[1]);
         paquete_instruccion = crear_paquete(TAG_FILE);
         agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
         agregar_uint32_a_paquete(paquete_instruccion,inst->tag);

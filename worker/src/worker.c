@@ -8,25 +8,25 @@
 
 
 
-void inicializar_worker(){
+void inicializar_worker(char* archivo_config){
 
-    cargar_configuracion_worker();
+    cargar_configuracion_worker(archivo_config);
     
     //conexiones
-    conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
-    //conectar_a_master(config_global->ip_master,config_global->puerto_master);
+    //conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
+    conectar_a_master(config_global->ip_master,config_global->puerto_master);
 
     
 }
 
 
-void cargar_configuracion_worker(){
+void cargar_configuracion_worker(char* archivo_config){
     
     char* ipStorage, *ipMaster;
     int puertoStorage, puertoMaster;
     t_config *config_temp;
 
-	config_temp = config_create("worker_conf.config");
+	config_temp = config_create(archivo_config);
 
     if(config_temp == NULL){
         log_error(logger,"El archivo de configuracion no fue creado exitosamente.");

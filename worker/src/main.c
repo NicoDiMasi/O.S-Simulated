@@ -13,42 +13,42 @@ int query_id = 0;
 
 
 int main(int argc, char* argv[]) {
-    t_query_path* query_path;
+    t_query_path* query_path = malloc(sizeof(t_query_path));
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
 
-    if(argc != 2){
+    if(argc != 3){
         log_error(logger, "Parametros insuficientes.");
         return 0;
     }
     
     config_global = malloc(sizeof(worker_config));
     char* endptr;
-    Worker_ID = (int) strtol(argv[1], &endptr, 10);
+    Worker_ID = (int) strtol(argv[2], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
 
     //Inicializo config y conexiones
-    inicializar_worker();
+    inicializar_worker(argv[1]);
 
     //espero a que master mande un query (con su path y id)
-    //obtener_query(query_path);
+     obtener_query(&query_path);
 
     //almaceno el id en una variable id 
     
-    //query_id = query_path->query_id;
+    query_id = query_path->query_id;
 
     //armo la ruta absoluta con el directorio de queries y el path recibido
     
-    //char* ruta_absoluta = concatenate(config_global->path_queries,"/");
-    //ruta_absoluta = concatenate(ruta_absoluta,query_path->query);
+    char* ruta_absoluta = concatenate(config_global->path_queries,"/");
+    ruta_absoluta = concatenate(ruta_absoluta,query_path->query);
 
     //linea para probar la funcion sacar cuando funcione comunicacion master_worker
-    char* ruta_absoluta = "query_mock.txt";
+    //char* ruta_absoluta = "query_mock.txt";
 
 
     query_interpreter(ruta_absoluta,0);
 
 
-
+    free(ruta_absoluta);
     log_destroy(logger);
     destruir_config(config_global);
     close(socket_master);

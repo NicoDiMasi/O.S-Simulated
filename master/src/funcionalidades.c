@@ -215,7 +215,7 @@ t_query *algoritmo_FIFO(int op, char *path_recibido)
             return NULL;
 
         queue_push(cola_ready, query); // ✅ encola el proceso
-        free(path_recibido);           // liberamos el path recibido
+        //free(path_recibido);           // liberamos el path recibido
 
         return NULL;
     }
@@ -253,7 +253,7 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         if (i == list_size(lista_ready))
             list_add(lista_ready, query);
 
-        free(path_recibido);
+        //free(path_recibido);
         return NULL;
     }
 
@@ -314,21 +314,21 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     {
     case ENVIAR_PATH:
     {   
-        path_recibido="hola.txt";
+        int query_id = 3;
         //enviar_handshake(socket_worker, RECIBIR_PATH);
         //enviar_mensaje(path_recibido, socket_worker);
         t_paquete* paquete = crear_paquete(RECIBIR_PATH);
         log_info(logger, "Codigo operacion enviado: %u", RECIBIR_PATH);
-         agregar_a_paquete(paquete,path_recibido,strlen(path_recibido));
-       //agregar_uint32_a_paquete(paquete,query->query_id);
-         enviar_paquete(paquete,socket_worker);
-         log_info(logger, "Path enviado a Worker: %s", path_recibido);
-         eliminar_paquete(paquete);
+        agregar_a_paquete(paquete,path_recibido,strlen(path_recibido));
+        agregar_uint32_a_paquete(paquete,query_id);
+        enviar_paquete(paquete,socket_worker);
+        log_info(logger, "Path enviado a Worker: %s", path_recibido);
+        eliminar_paquete(paquete);
         break;
     }
     case ENVIAR_QUERY:
     {
-        enviar_handshake(socket_worker, RECIBIR_QUERY);
+        enviar_handshake(socket_worker, RECIBIR_PATH);
         t_query *query_desencolada = gestiona_envios(alg_planificacion);
         enviar_query(socket_worker, query_desencolada);
         liberar_query(query_desencolada);

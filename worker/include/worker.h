@@ -34,6 +34,6 @@ uint32_t query_id;
 
 void inicializar_worker();
 void cargar_configuracion_worker();
-void obtener_query(t_query_path*);
+void obtener_query(t_query_path**);
 void destruir_config();
 char* concatenate(const char* , const char* );
