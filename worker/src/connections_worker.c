@@ -23,26 +23,17 @@ void conectar_a_master(char *ip, int puerto){
 
 void conectar_a_storage(char *ip, int puerto){
 
-    int socket_storage;
+   
 
 
     socket_storage = conectar_a_servidor(ip,puerto,logger);
     if(socket_storage == -1)
         log_error(logger,"No se logro realizar la conexion con el servidor Storage.");
-    else
-        log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
-    size_t bytes;
 
-    uint32_t handshake = HANDSHAKE_WORKER;
-    bytes = send(socket_storage, &handshake, sizeof(uint32_t), 0);
-    if (bytes <= 0) 
-        log_error(logger, "Fallo el envío del handshake");
-
-    handshake = HANDSHAKE_STORAGE;
-    bytes = recv(socket_storage, &handshake, sizeof(uint32_t), 0);
-    if (bytes > 0) 
-        log_info(logger, "Se recibio el saludo de Storage.");
-       
+    enviar_handshake(socket_storage,HANDSHAKE_WORKER);
+    if(recibir_handshake(socket_storage)==HANDSHAKE_STORAGE){
+        log_info(logger, "Worker (ID: %d) logro conectarse al servidor Storage.", Worker_ID);
+    }   
     
 }
 
@@ -53,6 +44,7 @@ void obtener_query(t_query_path* query_path){
     if(recibir_handshake(socket_master)== RECIBIR_PATH){
         t_buffer* buffer = recibir_buffer(&size, socket_master);
         query_path = query_path_deserializar(buffer);
+      //log_info(logger,"## Query %d: Se recibe la Query. El path de operaciones es: %s",query_path->query_id,query_path->query);
     }
     return;
 }

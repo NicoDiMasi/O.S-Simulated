@@ -9,7 +9,7 @@ int Worker_ID;
 worker_config *config_global;
 int socket_master;
 int socket_storage;
-int query_id;
+int query_id = 0;
 
 
 int main(int argc, char* argv[]) {

@@ -455,3 +455,127 @@
 [INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <8> - <WRITE>
 [INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <9> - <COMMIT>
 [INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <10> - <END>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): Worker iniciado (ID: 2)
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <0> - <CREATE>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <1> - <TRUNCATE>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <2> - <WRITE>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <3> - <FLUSH>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <4> - <COMMIT>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <5> - <READ>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <6> - <TAG>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <7> - <DELETE>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <8> - <WRITE>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <9> - <COMMIT>
+[INFO] 14:45:12:568 LOGGER/(4646:4646): ## Query <0>: FETCH - Program Counter: <10> - <END>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): Worker iniciado (ID: 2)
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <0> - <CREATE>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <1> - <TRUNCATE>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <2> - <WRITE>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <3> - <FLUSH>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <4> - <COMMIT>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <5> - <READ>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <6> - <TAG>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <7> - <DELETE>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <8> - <WRITE>
+[INFO] 14:45:58:835 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <9> - <COMMIT>
+[INFO] 14:45:58:836 LOGGER/(4748:4748): ## Query <0>: FETCH - Program Counter: <10> - <END>
+[INFO] 14:46:09:523 LOGGER/(4893:4893): Worker iniciado (ID: 2)
+[INFO] 14:46:09:523 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 14:46:09:524 LOGGER/(4893:4893): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 15:52:28:084 LOGGER/(7363:7363): Worker iniciado (ID: 2)
+[INFO] 15:52:28:085 LOGGER/(7363:7363): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 15:52:28:085 LOGGER/(7363:7363): Se recibio el saludo de Storage.
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 15:52:28:085 LOGGER/(7363:7363): no se pudo ejecutar la instruccion
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[ERROR] 15:52:28:085 LOGGER/(7363:7363): no se pudo ejecutar la instruccion
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[ERROR] 15:52:28:085 LOGGER/(7363:7363): no se pudo ejecutar la instruccion
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 15:52:28:085 LOGGER/(7363:7363): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 16:03:55:701 LOGGER/(8132:8132): Worker iniciado (ID: 2)
+[INFO] 16:03:55:703 LOGGER/(8132:8132): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:03:55:703 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 16:03:55:703 LOGGER/(8132:8132): no se pudo ejecutar la instruccion
+[INFO] 16:03:55:703 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[ERROR] 16:03:55:703 LOGGER/(8132:8132): no se pudo ejecutar la instruccion
+[INFO] 16:03:55:704 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 16:03:55:704 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 16:03:55:704 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[ERROR] 16:03:55:704 LOGGER/(8132:8132): no se pudo ejecutar la instruccion
+[INFO] 16:03:55:704 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 16:03:55:704 LOGGER/(8132:8132): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 16:08:16:545 LOGGER/(8602:8602): Worker iniciado (ID: 2)
+[INFO] 16:08:16:546 LOGGER/(8602:8602): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 16:08:16:546 LOGGER/(8602:8602): no se pudo ejecutar la instruccion
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[ERROR] 16:08:16:546 LOGGER/(8602:8602): no se pudo ejecutar la instruccion
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[ERROR] 16:08:16:546 LOGGER/(8602:8602): no se pudo ejecutar la instruccion
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 16:08:16:546 LOGGER/(8602:8602): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 16:08:47:464 LOGGER/(8757:8757): Worker iniciado (ID: 2)
+[INFO] 16:08:47:471 LOGGER/(8757:8757): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 16:08:47:471 LOGGER/(8757:8757): no se pudo ejecutar la instruccion
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[ERROR] 16:08:47:471 LOGGER/(8757:8757): no se pudo ejecutar la instruccion
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[ERROR] 16:08:47:471 LOGGER/(8757:8757): no se pudo ejecutar la instruccion
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 16:08:47:471 LOGGER/(8757:8757): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 16:13:28:965 LOGGER/(9229:9229): Worker iniciado (ID: 2)
+[INFO] 16:13:28:966 LOGGER/(9229:9229): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:13:28:966 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 16:13:28:966 LOGGER/(9229:9229): no se pudo ejecutar la instruccion
+[INFO] 16:13:28:966 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[ERROR] 16:13:28:966 LOGGER/(9229:9229): no se pudo ejecutar la instruccion
+[INFO] 16:13:28:966 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 16:13:28:966 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 16:13:28:966 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[ERROR] 16:13:28:966 LOGGER/(9229:9229): no se pudo ejecutar la instruccion
+[INFO] 16:13:28:966 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 16:13:28:967 LOGGER/(9229:9229): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 16:16:37:607 LOGGER/(9432:9432): Worker iniciado (ID: 2)
+[INFO] 16:17:11:633 LOGGER/(9742:9742): Worker iniciado (ID: 2)
+[INFO] 16:17:11:633 LOGGER/(9742:9742): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:17:35:062 LOGGER/(9742:9742): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 16:25:21:536 LOGGER/(10152:10152): Worker iniciado (ID: 2)
+[INFO] 16:25:21:537 LOGGER/(10152:10152): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:27:30:062 LOGGER/(10582:10582): Worker iniciado (ID: 2)
+[INFO] 16:27:30:062 LOGGER/(10582:10582): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:27:43:041 LOGGER/(10582:10582): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 16:29:07:998 LOGGER/(10979:10979): Worker iniciado (ID: 2)
+[INFO] 16:29:07:998 LOGGER/(10979:10979): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:29:15:464 LOGGER/(10979:10979): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 16:35:33:287 LOGGER/(11690:11690): Worker iniciado (ID: 2)
+[INFO] 16:35:33:287 LOGGER/(11690:11690): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:35:36:041 LOGGER/(11690:11690): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 16:35:43:760 LOGGER/(11690:11690): no se pudo ejecutar la instruccion
+[INFO] 16:36:18:238 LOGGER/(11975:11975): Worker iniciado (ID: 2)
+[INFO] 16:36:18:239 LOGGER/(11975:11975): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:36:19:504 LOGGER/(11975:11975): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[ERROR] 16:37:53:935 LOGGER/(11975:11975): no se pudo ejecutar la instruccion
+[INFO] 16:38:00:767 LOGGER/(12455:12455): Worker iniciado (ID: 2)
+[INFO] 16:38:00:767 LOGGER/(12455:12455): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 16:38:02:274 LOGGER/(12455:12455): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 16:38:02:274 LOGGER/(12455:12455): ## Query 0: - Instrucción realizada: CREATE
+[INFO] 16:38:08:963 LOGGER/(12455:12455): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 16:38:08:964 LOGGER/(12455:12455): ## Query 0: - Instrucción realizada: TRUNCATE
+[INFO] 16:38:13:227 LOGGER/(12455:12455): ## Query 0: FETCH - Program Counter: 2 - WRITE
