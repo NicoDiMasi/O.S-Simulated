@@ -434,3 +434,24 @@
 [INFO] 21:38:48:258 LOGGER/(7764:7764): Worker iniciado (ID: 2)
 [INFO] 21:40:24:323 LOGGER/(7943:7943): Worker iniciado (ID: 2)
 [INFO] 21:47:24:114 LOGGER/(8559:8559): Worker iniciado (ID: 2)
+[INFO] 14:37:10:990 LOGGER/(3837:3837): Worker iniciado (ID: 2)
+[INFO] 14:37:11:016 LOGGER/(3837:3837): ## Query <0>: FETCH - Program Counter: <0> - <CREATE>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): Worker iniciado (ID: 2)
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <0> - <CREATE>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <1> - <TRUNCATE>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <2> - <WRITE>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <3> - <FLUSH>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <4> - <COMMIT>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <5> - <READ>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <6> - <TAG>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <7> - <DELETE>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <8> - <WRITE>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <9> - <COMMIT>
+[INFO] 14:38:16:756 LOGGER/(4007:4007): ## Query <0>: FETCH - Program Counter: <10> - <END>
+[INFO] 14:38:48:353 LOGGER/(4182:4182): Worker iniciado (ID: 2)
+[INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <5> - <READ>
+[INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <6> - <TAG>
+[INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <7> - <DELETE>
+[INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <8> - <WRITE>
+[INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <9> - <COMMIT>
+[INFO] 14:38:48:353 LOGGER/(4182:4182): ## Query <0>: FETCH - Program Counter: <10> - <END>

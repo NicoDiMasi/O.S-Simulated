@@ -5,14 +5,14 @@
 
 
 
-void query_interpreter(char* query_path){
+void query_interpreter(char* query_path,int pc){
         
     //int erratas;
+    int valor_para_sincronizar_pc = 0;
     instruccion *inst = NULL;
     (void)inst;
     inst = malloc((sizeof(instruccion)));
 
-    int pc = obtener_program_counter(query_path);
     FILE* fp = fopen("query_mock.txt","r+");
     char *line = NULL;
     size_t size = 0;
@@ -38,11 +38,13 @@ void query_interpreter(char* query_path){
     //proceso linea x linea de la query y tomo la instruccion
     while ((read = getline(&line, &size, fp)) != -1) {
 
-        if(line[0] != '\n')
+        if(line[0] != '\n' && valor_para_sincronizar_pc == pc){
             inst = procesar_linea(line);
             log_info(logger,"## Query <%i>: FETCH - Program Counter: <%i> - <%s>",query_id,pc,inst->tipo_inst);
+            pc++;
+        }
         //printf("%d",inst->tipo_inst);
-
+        valor_para_sincronizar_pc++;
     }
 
     free(line);   // liberar el buffer al final
@@ -167,32 +169,4 @@ void recorrer_array(char* array[]){
         }
     }
 }
-
-int obtener_program_counter(query_path){
-    int pc = -1;
-    char linea[256];
-    FILE* ptr_f = fopen(config_global->path_queries,"a+");
-    if (ptr_f == NULL) {
-        printf("No se pudo abrir el archivo");
-        return 1;
-    }
-    while (fgets(linea, sizeof(linea), ptr_f)) {
-        if (strstr(linea, query_path)) {
-            // Extraer el número al final de la línea
-            char *numeroStr = strrchr(linea, ' ');
-            if (numeroStr != NULL) {
-                pc = atoi(numeroStr + 1);
-            }
-            break; 
-        }
-    }
-    //si no se encontro el query 
-    if(pc == -1){
-        fseek(ptr_f, 0, SEEK_END);
-        fprintf(ptr_f, "%s 0\n", query_path);
-    }
-    fclose(ptr_f);
-    return pc;
-}
-
 

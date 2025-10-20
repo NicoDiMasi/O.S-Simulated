@@ -40,7 +40,7 @@ typedef struct {
 
 
 
-void query_interpreter(char*);
+void query_interpreter(char*,int);
 instruccion* procesar_linea(char* );
 void obtener_archivo(char* ,char* archivo[2]);
 tipo_instruccion obtener_tipo_instruccion(char* );
