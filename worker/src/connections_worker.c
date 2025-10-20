@@ -63,11 +63,10 @@ void obtener_query(t_query_path* query_path){
     
     enviar_handshake(socket_master, ENVIAR_PATH);
    
-    recv(socket_master, &(paquete_del_query->codigo_operacion), sizeof(uint8_t), 0);
-    recv(socket_master, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
+    recibir_exactamente(socket_master, &(paquete_del_query->codigo_operacion), sizeof(uint8_t));
+    recibir_exactamente(socket_master, &(paquete_del_query->buffer->size), sizeof(uint32_t));
     paquete_del_query->buffer->stream = malloc(paquete_del_query->buffer->size);
-    recv(socket_master, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);
-
+    recibir_exactamente(socket_master, paquete_del_query->buffer->stream, paquete_del_query->buffer->size);
 
     if(paquete_del_query->codigo_operacion == RECIBIR_PATH){
         //importante despues liberar query y paquete_del_query

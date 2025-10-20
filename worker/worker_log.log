@@ -458,3 +458,99 @@
 [INFO] 06:15:06:150 LOGGER/(24098:24098): Worker iniciado (ID: 2)
 [ERROR] 06:15:06:150 LOGGER/(24098:24098): No se pudo conectar a 127.0.0.1:9001
 [ERROR] 06:15:06:150 LOGGER/(24098:24098): No se logro realizar la conexion con el servidor Master.
+[INFO] 01:06:50:653 LOGGER/(3326:3326): Worker iniciado (ID: 2)
+[INFO] 01:06:50:653 LOGGER/(3326:3326): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:06:50:656 LOGGER/(3326:3326): Se recibio el saludo del servidor Master
+[INFO] 01:23:55:658 LOGGER/(2854:2854): Worker iniciado (ID: 2)
+[INFO] 01:23:55:771 LOGGER/(2854:2854): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:23:55:772 LOGGER/(2854:2854): Se recibio el saludo del servidor Master
+[INFO] 01:25:04:600 LOGGER/(3277:3277): Worker iniciado (ID: 2)
+[INFO] 01:25:04:600 LOGGER/(3277:3277): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:25:04:601 LOGGER/(3277:3277): Se recibio el saludo del servidor Master
+[INFO] 01:29:15:483 LOGGER/(3951:3951): Worker iniciado (ID: 2)
+[INFO] 01:29:15:483 LOGGER/(3951:3951): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:29:15:493 LOGGER/(3951:3951): Se recibio el saludo del servidor Master
+[INFO] 01:30:12:450 LOGGER/(4310:4310): Worker iniciado (ID: 2)
+[INFO] 01:30:12:450 LOGGER/(4310:4310): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:30:21:367 LOGGER/(4310:4310): Se recibio el saludo del servidor Master
+[INFO] 01:32:19:523 LOGGER/(4928:4928): Worker iniciado (ID: 2)
+[INFO] 01:32:19:524 LOGGER/(4928:4928): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:32:22:820 LOGGER/(4928:4928): Se recibio el saludo del servidor Master
+[INFO] 01:34:04:372 LOGGER/(5402:5402): Worker iniciado (ID: 2)
+[INFO] 01:34:04:373 LOGGER/(5402:5402): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:34:07:059 LOGGER/(5402:5402): Se recibio el saludo del servidor Master
+[INFO] 01:37:38:677 LOGGER/(5908:5908): Worker iniciado (ID: 2)
+[INFO] 01:37:38:677 LOGGER/(5908:5908): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:37:42:579 LOGGER/(5908:5908): Se recibio el saludo del servidor Master
+[INFO] 01:41:21:446 LOGGER/(6645:6645): Worker iniciado (ID: 2)
+[INFO] 01:41:21:447 LOGGER/(6645:6645): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:41:24:628 LOGGER/(6645:6645): Se recibio el saludo del servidor Master
+[INFO] 01:42:40:697 LOGGER/(7095:7095): Worker iniciado (ID: 2)
+[INFO] 01:42:40:697 LOGGER/(7095:7095): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:42:44:495 LOGGER/(7095:7095): Se recibio el saludo del servidor Master
+[INFO] 01:45:22:143 LOGGER/(7761:7761): Worker iniciado (ID: 2)
+[INFO] 01:45:22:143 LOGGER/(7761:7761): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:45:24:143 LOGGER/(7761:7761): Se recibio el saludo del servidor Master
+[INFO] 01:50:28:406 LOGGER/(8328:8328): Worker iniciado (ID: 2)
+[INFO] 01:50:28:407 LOGGER/(8328:8328): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:50:32:764 LOGGER/(8328:8328): Se recibio el saludo del servidor Master
+[INFO] 01:54:33:615 LOGGER/(8919:8919): Worker iniciado (ID: 2)
+[INFO] 01:54:33:615 LOGGER/(8919:8919): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:54:35:492 LOGGER/(8919:8919): Se recibio el saludo del servidor Master
+[INFO] 01:57:20:891 LOGGER/(9512:9512): Worker iniciado (ID: 2)
+[INFO] 01:57:20:892 LOGGER/(9512:9512): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:57:20:893 LOGGER/(9512:9512): Se recibio el saludo del servidor Master
+[INFO] 02:05:00:147 LOGGER/(10009:10009): Worker iniciado (ID: 2)
+[INFO] 02:05:00:147 LOGGER/(10009:10009): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:05:00:149 LOGGER/(10009:10009): Se recibio el saludo del servidor Master
+[INFO] 02:05:30:514 LOGGER/(10375:10375): Worker iniciado (ID: 2)
+[INFO] 02:05:30:514 LOGGER/(10375:10375): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:05:30:515 LOGGER/(10375:10375): Se recibio el saludo del servidor Master
+[INFO] 02:07:08:838 LOGGER/(11086:11086): Worker iniciado (ID: 2)
+[INFO] 02:07:08:838 LOGGER/(11086:11086): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:07:08:839 LOGGER/(11086:11086): Se recibio el saludo del servidor Master
+[INFO] 02:17:18:878 LOGGER/(11801:11801): Worker iniciado (ID: 2)
+[INFO] 02:17:18:878 LOGGER/(11801:11801): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:17:18:880 LOGGER/(11801:11801): Se recibio el saludo del servidor Master
+[INFO] 02:17:18:881 LOGGER/(11801:11801): Codigo operacion recibido: 34564
+[INFO] 02:23:52:002 LOGGER/(12361:12361): Worker iniciado (ID: 2)
+[INFO] 02:23:52:002 LOGGER/(12361:12361): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:23:52:003 LOGGER/(12361:12361): Se recibio el saludo del servidor Master
+[INFO] 02:23:52:003 LOGGER/(12361:12361): Codigo operacion recibido: 34564
+[INFO] 02:27:03:735 LOGGER/(13011:13011): Worker iniciado (ID: 2)
+[INFO] 02:27:03:736 LOGGER/(13011:13011): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:27:03:737 LOGGER/(13011:13011): Se recibio el saludo del servidor Master
+[INFO] 02:27:03:742 LOGGER/(13011:13011): Codigo operacion recibido: 34564
+[INFO] 02:28:43:089 LOGGER/(13498:13498): Worker iniciado (ID: 2)
+[INFO] 02:28:43:090 LOGGER/(13498:13498): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:28:43:091 LOGGER/(13498:13498): Se recibio el saludo del servidor Master
+[INFO] 02:28:43:092 LOGGER/(13498:13498): Codigo operacion recibido: 34564
+[INFO] 02:30:04:286 LOGGER/(13988:13988): Worker iniciado (ID: 2)
+[INFO] 02:30:04:286 LOGGER/(13988:13988): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:30:04:286 LOGGER/(13988:13988): Se recibio el saludo del servidor Master
+[INFO] 02:30:04:287 LOGGER/(13988:13988): Codigo operacion recibido: 34564
+[INFO] 02:34:08:583 LOGGER/(14474:14474): Worker iniciado (ID: 2)
+[INFO] 02:34:08:584 LOGGER/(14474:14474): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:34:08:585 LOGGER/(14474:14474): Se recibio el saludo del servidor Master
+[INFO] 02:34:08:586 LOGGER/(14474:14474): Codigo operacion recibido: 34671
+[INFO] 02:39:35:919 LOGGER/(14936:14936): Worker iniciado (ID: 2)
+[INFO] 02:39:35:920 LOGGER/(14936:14936): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:39:35:920 LOGGER/(14936:14936): Se recibio el saludo del servidor Master
+[INFO] 02:39:35:920 LOGGER/(14936:14936): Codigo operacion recibido: 34671
+[INFO] 02:40:17:368 LOGGER/(15436:15436): Worker iniciado (ID: 2)
+[INFO] 02:40:17:368 LOGGER/(15436:15436): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:40:17:369 LOGGER/(15436:15436): Se recibio el saludo del servidor Master
+[INFO] 02:40:17:370 LOGGER/(15436:15436): Codigo operacion recibido: 4
+[INFO] 02:40:30:215 LOGGER/(15436:15436): PATH: hola.txt
+[INFO] 02:42:35:801 LOGGER/(16195:16195): Worker iniciado (ID: 2)
+[INFO] 02:42:35:801 LOGGER/(16195:16195): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:42:35:803 LOGGER/(16195:16195): Se recibio el saludo del servidor Master
+[INFO] 02:42:35:803 LOGGER/(16195:16195): Codigo operacion recibido: 4
+[INFO] 02:45:43:487 LOGGER/(16667:16667): Worker iniciado (ID: 2)
+[INFO] 02:45:43:487 LOGGER/(16667:16667): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:45:43:489 LOGGER/(16667:16667): Se recibio el saludo del servidor Master
+[INFO] 02:45:48:535 LOGGER/(16667:16667): Codigo operacion recibido: 4
+[INFO] 02:52:03:237 LOGGER/(17351:17351): Worker iniciado (ID: 2)
+[INFO] 02:52:03:237 LOGGER/(17351:17351): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:52:03:239 LOGGER/(17351:17351): Se recibio el saludo del servidor Master
+[INFO] 02:52:08:539 LOGGER/(17351:17351): Codigo operacion recibido: 4

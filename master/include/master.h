@@ -29,6 +29,7 @@ extern int puerto_escucha;
 extern int64_t tiempo_aging;
 extern char *log_level_;
 extern t_log *logger;
+extern char *path_recibido;
 
 /* =========================
    ESTRUCTURAS

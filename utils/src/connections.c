@@ -275,3 +275,15 @@ void recibir_mensaje(int socket_cliente)
 	char* buffer = recibir_buffer(&size, socket_cliente);
 	free(buffer);
 }
+
+void recibir_exactamente(int socket, void* destino, size_t tamanio) {
+    size_t total_recibido = 0;
+    while (total_recibido < tamanio) {
+        ssize_t recibido = recv(socket, destino + total_recibido, tamanio - total_recibido, 0);
+        if (recibido <= 0) {
+            // manejar error o desconexión
+            break;
+        }
+        total_recibido += recibido;
+    }
+}

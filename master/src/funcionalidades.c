@@ -309,14 +309,21 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     enviar_handshake(socket_worker, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
     log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
-
-    switch (recibir_handshake(socket_worker))
+    int op_code = recibir_handshake(socket_worker);
+    switch (op_code)
     {
     case ENVIAR_PATH:
-    {
+    {   
+        path_recibido="hola.txt";
         //enviar_handshake(socket_worker, RECIBIR_PATH);
-        enviar_mensaje(path_recibido, socket_worker);
-        log_info(logger, "Path enviado a Worker: %s", path_recibido);
+        //enviar_mensaje(path_recibido, socket_worker);
+        t_paquete* paquete = crear_paquete(RECIBIR_PATH);
+        log_info(logger, "Codigo operacion enviado: %u", RECIBIR_PATH);
+         agregar_a_paquete(paquete,path_recibido,strlen(path_recibido));
+       //agregar_uint32_a_paquete(paquete,query->query_id);
+         enviar_paquete(paquete,socket_worker);
+         log_info(logger, "Path enviado a Worker: %s", path_recibido);
+         eliminar_paquete(paquete);
         break;
     }
     case ENVIAR_QUERY:
@@ -338,7 +345,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 }
 
 void* manejar_cliente_query(void* socket_cliente_ptr) {
-    int size;
+    
     int socket_query = *(int*)socket_cliente_ptr;
     t_paquete* paquete_del_query = malloc(sizeof(t_paquete));
     paquete_del_query->buffer = malloc(sizeof(t_buffer));
@@ -356,7 +363,7 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
             //importante despues liberar query y paquete_del_query
            t_query_path* query = deserializar_query_path(paquete_del_query->buffer); 
             log_info(logger,"se recibio el querypath:%s,con la prioridad:%d",query->query_path,query->prioridad);
-
+            path_recibido = query->query_path;
             //Comparación de strings correcta
             if (strcmp(alg_planificacion, "FIFO") == 0)
             {

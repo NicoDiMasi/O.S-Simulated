@@ -108,7 +108,6 @@ void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log
          paquete = crear_paquete(RECIBIR_PATH);
          agregar_a_paquete(paquete,archivo_query,sizeof(archivo_query));
          agregar_uint32_a_paquete(paquete,prioridad);
-         serializar_paquete(paquete,sizeof(paquete));
          enviar_paquete(paquete,socket_master);
          log_info(query_logger,"## Solicitud de ejecución de Query: <%s>, prioridad: <%i>",archivo_query,prioridad);
          eliminar_paquete(paquete);
