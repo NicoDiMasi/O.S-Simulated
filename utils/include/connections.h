@@ -27,7 +27,7 @@ typedef struct
 
 typedef struct
 {
-	op_code codigo_operacion;
+	uint8_t codigo_operacion;
 	t_buffer* buffer;
     
 } t_paquete;
@@ -56,5 +56,5 @@ void eliminar_paquete(t_paquete* paquete);
 int recibir_operacion(int socket_cliente);
 void* recibir_buffer(int* size, int socket_cliente);
 void* serializar_paquete(t_paquete* paquete, int bytes);
-
+void recibir_exactamente(int socket, void* destino, size_t tamanio);
 #endif // CONNECTIONS_H

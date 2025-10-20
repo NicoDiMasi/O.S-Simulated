@@ -80,20 +80,24 @@ int esperar_cliente(int socket_servidor, t_log* logger) {
 
 int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
     struct addrinfo hints, *server_info;
+    int err=0;
     char puerto_str[6];
+
     snprintf(puerto_str, sizeof(puerto_str), "%d", puerto);
 
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;
 
-    if (getaddrinfo(ip, puerto_str, &hints, &server_info) != 0) {
+    err = getaddrinfo(ip, puerto_str, &hints, &server_info);
+    if (err != 0) {
         log_error(logger, "Error en getaddrinfo para conectar");
         return -1;
     }
 
     int socket_cliente = socket(server_info->ai_family, server_info->ai_socktype, server_info->ai_protocol);
-    if (connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen) == -1) {
+    err = connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen);
+    if ( err == -1) {
         log_error(logger, "No se pudo conectar a %s:%d", ip, puerto);
         freeaddrinfo(server_info);
         close(socket_cliente);
@@ -204,11 +208,13 @@ void eliminar_paquete(t_paquete* paquete)
 
 int recibir_operacion(int socket_cliente)
 {
-	int cod_op;
-	if(recv(socket_cliente, &cod_op, sizeof(int), MSG_WAITALL) != 0)
-		return cod_op;
-	else
-	{
+	uint32_t recibido_net;
+	if(recv(socket_cliente, &recibido_net, sizeof(int), MSG_WAITALL) != 0){
+        int cod_op = (int)ntohl(recibido_net); 
+	    return cod_op;
+    }
+	else{
+        printf("No entendi la operacion");
 		close(socket_cliente);
 		return -1;
 	}
@@ -247,7 +253,7 @@ void enviar_mensaje(char* mensaje, int socket_cliente)
 {
 	t_paquete* paquete = malloc(sizeof(t_paquete));
 
-	paquete->codigo_operacion = ENVIAR_PATH;
+	paquete->codigo_operacion = RECIBIR_PATH;
 	paquete->buffer = malloc(sizeof(t_buffer));
 	paquete->buffer->size = strlen(mensaje) + 1;
 	paquete->buffer->stream = malloc(paquete->buffer->size);
@@ -268,4 +274,16 @@ void recibir_mensaje(int socket_cliente)
 	int size;
 	char* buffer = recibir_buffer(&size, socket_cliente);
 	free(buffer);
+}
+
+void recibir_exactamente(int socket, void* destino, size_t tamanio) {
+    size_t total_recibido = 0;
+    while (total_recibido < tamanio) {
+        ssize_t recibido = recv(socket, destino + total_recibido, tamanio - total_recibido, 0);
+        if (recibido <= 0) {
+            // manejar error o desconexión
+            break;
+        }
+        total_recibido += recibido;
+    }
 }

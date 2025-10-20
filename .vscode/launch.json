@@ -69,7 +69,7 @@
         "type": "cppdbg",
         "request": "launch",
         "program": "${workspaceFolder}/query/bin/query",
-        "args": [3],
+        "args": ["query.config","hola.txt","3"],
         "stopAtEntry": false,
         "cwd": "${workspaceFolder}/query",
         "environment": [],

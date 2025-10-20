@@ -13,6 +13,7 @@ typedef enum {
     RECIBIR_PATH,
 	OK,
 	MENSAJE,
+	EXIT_QUERY,
 
 	//Master & Worker
 	EJECUTAR_QUERY,
