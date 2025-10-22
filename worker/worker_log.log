@@ -264,3 +264,28 @@
 [INFO] 19:51:23:359 LOGGER/(18014:18014): ## Query 3: FETCH - Program Counter: 9 - COMMIT
 [ERROR] 19:51:23:359 LOGGER/(18014:18014): no se pudo ejecutar la instruccion
 [INFO] 19:51:23:359 LOGGER/(18014:18014): ## Query 3: FETCH - Program Counter: 10 - END
+[INFO] 19:37:08:998 LOGGER/(2714:2714): Worker iniciado (ID: 2)
+[INFO] 19:37:08:998 LOGGER/(2714:2714): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 19:37:09:001 LOGGER/(2714:2714): Se recibio el saludo del servidor Master
+[INFO] 19:37:09:002 LOGGER/(2714:2714): ## Query 3: Se recibe la Query. El path de operaciones es: hola.txt
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 0 - CREATE
+[ERROR] 19:37:09:066 LOGGER/(2714:2714): no se pudo ejecutar la instruccion
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 1 - TRUNCATE
+[ERROR] 19:37:09:066 LOGGER/(2714:2714): no se pudo ejecutar la instruccion
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 2 - WRITE
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 3 - FLUSH
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 4 - COMMIT
+[ERROR] 19:37:09:066 LOGGER/(2714:2714): no se pudo ejecutar la instruccion
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 5 - READ
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 6 - TAG
+[ERROR] 19:37:09:066 LOGGER/(2714:2714): no se pudo ejecutar la instruccion
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 7 - DELETE
+[ERROR] 19:37:09:066 LOGGER/(2714:2714): no se pudo ejecutar la instruccion
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 8 - WRITE
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 9 - COMMIT
+[ERROR] 19:37:09:066 LOGGER/(2714:2714): no se pudo ejecutar la instruccion
+[INFO] 19:37:09:066 LOGGER/(2714:2714): ## Query 3: FETCH - Program Counter: 10 - END
+[INFO] 19:48:26:751 LOGGER/(4060:4060): Worker iniciado (ID: 2)
+[INFO] 19:48:26:751 LOGGER/(4060:4060): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 19:48:26:751 LOGGER/(4060:4060): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 19:48:26:754 LOGGER/(4060:4060): Se recibio el saludo del servidor Master
