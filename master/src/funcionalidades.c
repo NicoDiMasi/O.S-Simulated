@@ -6,14 +6,6 @@
 char *path_recibido;
 t_list *lista_ready = NULL;
 
-// ------------ TIMESTAMP ------------
-uint64_t obtener_timestamp()
-{
-    struct timespec ts;
-    clock_gettime(CLOCK_REALTIME, &ts);
-    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
-}
-
 // ------------ CREACIÓN DE QUERY ------------
 void asignar_pid_unico(t_query *query)
 {
@@ -21,7 +13,7 @@ void asignar_pid_unico(t_query *query)
     query->pid = ++contador;
 }
 
-t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, double estimacion_inicial)
+t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
 {
     if (!path || !estado)
         return NULL;
@@ -47,78 +39,46 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, d
 }
 
 // ------------ SERIALIZACIÓN ------------
-void *serializar_query(t_query *query, uint32_t *size_out)
-{
-    uint32_t total =
-        sizeof(uint32_t) * 7 + sizeof(double) + sizeof(uint64_t) +
-        query->path_length + query->estado_length;
-
-    void *buffer = malloc(total);
-    if (!buffer)
-        return NULL;
-
-    uint32_t offset = 0;
-    memcpy(buffer + offset, &query->pid, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(buffer + offset, &query->path_length, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(buffer + offset, query->path, query->path_length);
-    offset += query->path_length;
-    memcpy(buffer + offset, &query->estado_length, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(buffer + offset, query->estado, query->estado_length);
-    offset += query->estado_length;
-    memcpy(buffer + offset, &query->pc, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(buffer + offset, &query->prioridad, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(buffer + offset, &query->prioridad_inicial, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(buffer + offset, &query->estimacion, sizeof(double));
-    offset += sizeof(double);
-    memcpy(buffer + offset, &query->timestamp_llegada, sizeof(uint64_t));
-    offset += sizeof(uint64_t);
-
-    *size_out = total;
-    return buffer;
+void serializar_query(t_paquete* paquete, t_query* query)
+{   
+    //Cargo el PID 
+	paquete->buffer->stream = realloc(paquete->buffer->stream, paquete->buffer->size + sizeof(uint32_t));
+	memcpy(paquete->buffer->stream + paquete->buffer->size, &query->pid, sizeof(uint32_t));
+	paquete->buffer->size += sizeof(uint32_t);
+    //Cargo el PC
+    paquete->buffer->stream = realloc(paquete->buffer->stream, paquete->buffer->size + sizeof(uint32_t));
+	memcpy(paquete->buffer->stream + paquete->buffer->size, &query->pc, sizeof(uint32_t));
+	paquete->buffer->size += sizeof(uint32_t);
 }
 
-t_query *deserializar_query(void *buffer)
-{
-    t_query *query = malloc(sizeof(t_query));
-    if (!query)
-        return NULL;
+t_query* deserializar_query(t_buffer* buffer) {
+    t_query* query = malloc(sizeof(t_query));
+    int offset = 0;
 
-    uint32_t offset = 0;
-    memcpy(&query->pid, buffer + offset, sizeof(uint32_t));
+    memcpy(&(query->pid), buffer->stream + offset, sizeof(uint32_t));
     offset += sizeof(uint32_t);
 
-    memcpy(&query->path_length, buffer + offset, sizeof(uint32_t));
+    memcpy(&(query->pc), buffer->stream + offset, sizeof(uint32_t));
     offset += sizeof(uint32_t);
-    query->path = malloc(query->path_length);
-    memcpy(query->path, buffer + offset, query->path_length);
-    offset += query->path_length;
-
-    memcpy(&query->estado_length, buffer + offset, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    query->estado = malloc(query->estado_length);
-    memcpy(query->estado, buffer + offset, query->estado_length);
-    offset += query->estado_length;
-
-    memcpy(&query->pc, buffer + offset, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(&query->prioridad, buffer + offset, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(&query->prioridad_inicial, buffer + offset, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
-    memcpy(&query->estimacion, buffer + offset, sizeof(double));
-    offset += sizeof(double);
-    memcpy(&query->timestamp_llegada, buffer + offset, sizeof(uint64_t));
-    offset += sizeof(uint64_t);
 
     return query;
 }
+t_paquete* recibir_paquete(int socket_cliente) {
+    t_paquete* paquete = malloc(sizeof(t_paquete));
 
+    // Primero recibimos el código de operación
+    recv(socket_cliente, &(paquete->codigo_operacion), sizeof(int), MSG_WAITALL);
+
+    // Luego el tamaño del buffer
+    paquete->buffer = malloc(sizeof(t_buffer));
+    recv(socket_cliente, &(paquete->buffer->size), sizeof(int), MSG_WAITALL);
+
+    // Reservamos memoria para el stream y lo recibimos
+    paquete->buffer->stream = malloc(paquete->buffer->size);
+    recv(socket_cliente, paquete->buffer->stream, paquete->buffer->size, MSG_WAITALL);
+
+    return paquete;
+}
 
 t_query_path* deserializar_query_path(t_buffer* buffer) {
     t_query_path* query = malloc(sizeof(t_query_path));
@@ -129,7 +89,7 @@ t_query_path* deserializar_query_path(t_buffer* buffer) {
 
     query->query_path = malloc(query->query_size); 
     memcpy(query->query_path, stream, query->query_size);
-    //query->query_path[query->query_size] = '\0';  // null-terminator
+    query->query_path[query->query_size] = '\0';  // null-terminator
     stream += query->query_size;
 
     memcpy(&(query->prioridad), stream, sizeof(uint32_t));
@@ -225,6 +185,7 @@ t_query *algoritmo_FIFO(int op, char *path_recibido)
             return NULL;
 
         t_query *query = queue_pop(cola_ready); // ✅ saca el primero (FIFO)
+        set_estado(query,2);
         return query;
     }
 
@@ -253,7 +214,7 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         if (i == list_size(lista_ready))
             list_add(lista_ready, query);
 
-        //free(path_recibido);
+        free(path_recibido);
         return NULL;
     }
 
@@ -295,6 +256,7 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         temporal_stop(seleccionado->tiempo_ready);
         int64_t ms = temporal_gettime(seleccionado->tiempo_ready);
         log_info(logger, "Proceso %u estuvo %ld ms en READY", seleccionado->pid, ms);
+        set_estado(seleccionado,2);
         return seleccionado;
     }
 
@@ -302,6 +264,26 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         return NULL;
     }
 }
+
+void set_estado(t_query *query, int dato ){
+    free(query->estado);
+    switch (dato) {
+        case 1:
+            query->estado = strdup("READY");
+            break;
+        case 2:
+            query->estado = strdup("EXEC");
+            break;
+        case 3:
+            query->estado = strdup("EXIT");
+            break;
+        default:
+            log_info(logger, "El estado ingresado es invalido ");
+            break;
+    }
+    query->estado_length = strlen(query->estado) + 1;
+}
+
 // ------------ MANEJO DE CLIENTES ------------
 void *manejar_cliente_worker(void *socket_cliente_ptr)
 {
@@ -327,12 +309,19 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
         break;
     }
     case ENVIAR_QUERY:
-    {
-        enviar_handshake(socket_worker, RECIBIR_PATH);
+    {   
+        t_paquete* paquete1 = crear_paquete(RECIBIR_QUERY);
         t_query *query_desencolada = gestiona_envios(alg_planificacion);
-        enviar_query(socket_worker, query_desencolada);
-        liberar_query(query_desencolada);
+        serializar_query(paquete1,query_desencolada);
+        enviar_paquete(paquete1,socket_worker);
+        eliminar_paquete(paquete1);
+        log_info(logger, "Codigo operacion enviado: %u", RECIBIR_QUERY);
         break;
+    }
+    case DEVOLVER_QUERY:
+    { 
+         t_paquete* paquete_recibido = recibir_paquete(socket_worker);
+         t_query* query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
     }
     default:
         log_warning(logger, "Operación desconocida en worker.");

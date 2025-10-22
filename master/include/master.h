@@ -50,8 +50,6 @@ typedef struct {
     uint32_t pc;                    // Program Counter
     uint32_t prioridad;             // Prioridad actual
     uint32_t prioridad_inicial;     // Prioridad inicial (para aging)
-    double estimacion;              // Estimación de ráfaga (para SJF, HRRN, etc.)
-    uint64_t timestamp_llegada;     // Tiempo de llegada al sistema
     t_temporal *tiempo_ready;       // Tiempo que se encuentra la query en Ready
 } t_query;
 
@@ -61,6 +59,8 @@ typedef struct Nodo {
     struct Nodo* siguiente;
 } Nodo;
 
+//paquetes
+t_paquete* recibir_paquete(int socket_cliente);
 
 // Algoritmos de planificacion
 t_query* algoritmo_FIFO(int op, char *path_recibido);
@@ -74,17 +74,17 @@ void enviar_query(int socket_fd, t_query* query);
 t_query* recibir_query(int socket_fd);
 t_query* gestiona_envios(char *alg_planificacion);
 /* Serialización */
-void* serializar_query(t_query* query, uint32_t *size_out);
-t_query* deserializar_query(void* buffer);
+void serializar_query(t_paquete* paquete, t_query* query);
+t_query* deserializar_query(t_buffer* buffer);
 
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);
-
+void set_estado(t_query *query, int dato );
 /* Timestamp */
 uint64_t obtener_timestamp();
 
 /* Creación y liberación de query */
-t_query* crear_query(const char *path, const char *estado, uint32_t prioridad, double estimacion_inicial);
+t_query* crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 
 /* Funciones de cola */
