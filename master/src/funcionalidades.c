@@ -291,6 +291,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     enviar_handshake(socket_worker, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
     log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
+    int query_id = recibir_handshake(socket_worker);
     int op_code = recibir_handshake(socket_worker);
     switch (op_code)
     {
