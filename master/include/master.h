@@ -87,10 +87,4 @@ uint64_t obtener_timestamp();
 t_query* crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 
-/* Funciones de cola */
-Nodo* crearNodo(t_query* query);
-void encolar(Nodo** frente, Nodo** final, t_query* query);
-t_query* desencolar(Nodo** frente, Nodo** final);
-void cola_ready(t_query* query);
-
 #endif /* MASTER_H */
