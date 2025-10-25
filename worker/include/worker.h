@@ -25,6 +25,7 @@ extern worker_config *config_global;
 extern int socket_master;
 extern int socket_storage;
 extern int query_id;
+extern void* espacio_memoria;
 
 typedef struct{
 uint32_t query_length;

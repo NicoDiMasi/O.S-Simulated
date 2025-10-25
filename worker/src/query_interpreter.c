@@ -57,7 +57,7 @@ instruccion* procesar_linea(char* linea,int pc){
     char* archivo[2]= {0};
     instruccion *inst = NULL;
     inst = malloc((sizeof(instruccion)));
-
+    int respuesta;
     //armo el array con las palabras
     separar_segun_delimitador(linea,palabras," ");
     
@@ -85,12 +85,13 @@ instruccion* procesar_linea(char* linea,int pc){
            agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
            enviar_paquete(paquete_instruccion,socket_storage);
            eliminar_paquete(paquete_instruccion);
-           if(recibir_handshake(socket_storage)==ALL_OK){
+           respuesta = recibir_handshake(socket_storage);
+           if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-        }
-        else{
-            log_error(logger,"no se pudo ejecutar la instruccion");
-        } 
+           }
+           else{
+            interpretar_interrupcion(respuesta);
+           } 
         return inst;
         break;
     case TRUNCATE:
@@ -101,12 +102,13 @@ instruccion* procesar_linea(char* linea,int pc){
            agregar_uint32_a_paquete(paquete_instruccion,inst->tamanio);
            enviar_paquete(paquete_instruccion,socket_storage);
            eliminar_paquete(paquete_instruccion);
-           if(recibir_handshake(socket_storage)==ALL_OK){
+           respuesta = recibir_handshake(socket_storage);
+           if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-            }
-            else{
-                log_error(logger,"no se pudo ejecutar la instruccion");
-            } 
+           }
+           else{
+            interpretar_interrupcion(respuesta);
+           } 
         return inst;
         break;
     case WRITE:
@@ -131,11 +133,12 @@ instruccion* procesar_linea(char* linea,int pc){
         agregar_uint32_a_paquete(paquete_instruccion,inst->tag_destino);
         enviar_paquete(paquete_instruccion,socket_storage);
         eliminar_paquete(paquete_instruccion);
-        if(recibir_handshake(socket_storage)==ALL_OK){
+        respuesta = recibir_handshake(socket_storage);
+        if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
         }
         else{
-            log_error(logger,"no se pudo ejecutar la instruccion");
+            interpretar_interrupcion(respuesta);
         } 
         return inst;
         break;
@@ -145,11 +148,12 @@ instruccion* procesar_linea(char* linea,int pc){
         agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
         enviar_paquete(paquete_instruccion,socket_storage);
         eliminar_paquete(paquete_instruccion);
-        if(recibir_handshake(socket_storage)==ALL_OK){
+        respuesta = recibir_handshake(socket_storage);
+        if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
         }
         else{
-            log_error(logger,"no se pudo ejecutar la instruccion");
+            interpretar_interrupcion(respuesta);
         } 
        return inst;
         break;
@@ -162,12 +166,13 @@ instruccion* procesar_linea(char* linea,int pc){
         agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
         enviar_paquete(paquete_instruccion,socket_storage);
         eliminar_paquete(paquete_instruccion);
-        if(recibir_handshake(socket_storage)==ALL_OK){
+        respuesta = recibir_handshake(socket_storage);
+        if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
         }
         else{
-            log_error(logger,"no se pudo ejecutar la instruccion");
-        }      
+            interpretar_interrupcion(respuesta);
+        }    
         return inst;
         break;
     case INVALID:
@@ -179,6 +184,41 @@ instruccion* procesar_linea(char* linea,int pc){
     
 }
 
+
+interpretar_interrupcion(int interrupcion_recibida){
+    log_info(logger,"llego una interrupcion de storage");
+    switch (interrupcion_recibida)
+    {
+    case NO_FILE:
+        enviar_interrupcion("Una operación quiere realizar una acción sobre un File:Tag que no existe");
+        break;
+    case FILE_EXIST:
+        enviar_interrupcion("La operación CREATE o la operación TAG intentan crear un un File:Tag que ya existen.");
+        break;
+    case NO_STORAGE:
+        enviar_interrupcion("Al intentar asignar un nuevo bloque físico, no se encuentra ninguno disponible.");
+        break;
+    case BLOCKED_WRITE:
+        enviar_interrupcion("Una query intenta escribir o truncar un File:Tag que se encuentre en estado COMMITED.");
+        break;
+    case NO_TAG_STORAGE:
+        enviar_interrupcion("Una query intenta leer o escribir por fuera del tamaño del File:Tag.");
+        break;   
+    default:
+        log_warning(logger,"no se entendio la respuesta de storage");
+        break;
+    }
+}
+
+enviar_interrupcion(char* mensaje){
+     t_paquete* paquete;
+     enviar_handshake(socket_master,DEVOLVER_QUERY);
+     paquete = crear_paquete(DEVOLVER_QUERY);
+     agregar_a_paquete(paquete,mensaje,strlen(mensaje));
+     enviar_paquete(paquete,socket_master);
+     eliminar_paquete(paquete);
+     free(paquete);
+}
 
 static instruccion_map tabla_instrucciones[] = {
     {"CREATE", CREATE},

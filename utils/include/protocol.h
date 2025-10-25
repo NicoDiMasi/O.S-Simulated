@@ -34,9 +34,7 @@ typedef enum {
 	DELETE_TAG,
 	//Protocolos de respuestas/errores
 	NO_FILE,
-	NO_TAG,
 	FILE_EXIST,
-	TAG_EXIST,
 	NO_STORAGE,
 	BLOCKED_WRITE,
 	NO_TAG_STORAGE,

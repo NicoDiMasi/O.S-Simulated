@@ -10,7 +10,7 @@ worker_config *config_global;
 int socket_master;
 int socket_storage;
 int query_id = 0;
-
+void* espacio_memoria;
 
 int main(int argc, char* argv[]) {
     t_query_path* query_path = malloc(sizeof(t_query_path));

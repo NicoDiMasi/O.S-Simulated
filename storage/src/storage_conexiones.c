@@ -57,7 +57,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
             break;
         case COMMIT_TAG:
                 
-                enviar_handshake(socket_cliente,ALL_OK);
+                enviar_handshake(socket_cliente,NO_FILE);
             break;
         case WRITE_BLOCK:
                 
