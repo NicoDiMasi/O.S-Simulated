@@ -5,6 +5,7 @@
 // ------------ VARIABLES GLOBALES ------------
 char *path_recibido;
 t_list *lista_ready = NULL;
+t_queue *cola_ready = NULL;
 
 // ------------ CREACIÓN DE QUERY ------------
 void asignar_pid_unico(t_query *query)
@@ -97,17 +98,17 @@ t_query_path* deserializar_query_path(t_buffer* buffer) {
     return query;
 }
 // ------------ ENVÍO / RECEPCIÓN ------------
-void enviar_query(int socket_fd, t_query *query)
-{
-    uint32_t size;
-    void *paquete = serializar_query(query, &size);
-    if (!paquete)
-        return;
+// void enviar_query(int socket_fd, t_query *query)
+// {
+//     uint32_t size;
+//     void *paquete = serializar_query(query, &size);
+//     if (!paquete)
+//         return;
 
-    send(socket_fd, &size, sizeof(uint32_t), 0);
-    send(socket_fd, paquete, size, 0);
-    free(paquete);
-}
+//     send(socket_fd, &size, sizeof(uint32_t), 0);
+//     send(socket_fd, paquete, size, 0);
+//     free(paquete);
+// }
 
 t_query *recibir_query(int socket_fd)
 {
@@ -158,8 +159,8 @@ void liberar_query(t_query *query)
 
 // Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
 t_query *algoritmo_FIFO(int op, char *path_recibido)
-{
-    t_queue *cola_ready = NULL;
+{  
+    *cola_ready;
     switch (op)
     {
     case 1: // Crear y encolar
@@ -170,7 +171,7 @@ t_query *algoritmo_FIFO(int op, char *path_recibido)
         if (cola_ready == NULL)
             cola_ready = queue_create(); // inicializa la cola si no existe
 
-        t_query *query = crear_query(path_recibido, "READY", 1, 0.0);
+        t_query *query = crear_query(path_recibido, "READY", 1);
         if (!query)
             return NULL;
 
@@ -200,7 +201,7 @@ t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibi
         if (lista_ready == NULL)
             lista_ready = list_create();
 
-        t_query* query = crear_query(path_recibido, "READY", prioridad_recibida, 0.0);
+        t_query* query = crear_query(path_recibido, "READY", prioridad_recibida);
 
         // Insertar ordenado por prioridad inicial
         int i;

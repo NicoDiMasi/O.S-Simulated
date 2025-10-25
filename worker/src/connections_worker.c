@@ -15,6 +15,7 @@ void conectar_a_master(char *ip, int puerto){
 
     if(recibir_handshake(socket_master) == HANDSHAKE_MASTER){
         log_info(logger,"Se recibio el saludo del servidor Master");
+        enviar_handshake(socket_master,Worker_ID);
     }
 
     return;
