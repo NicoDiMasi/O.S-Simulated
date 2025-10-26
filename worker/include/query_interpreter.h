@@ -28,6 +28,13 @@ typedef struct{
     int tag_destino;
 }instruccion;
 
+typedef struct{
+    int query_id;
+    char* query_path;
+    int pc;
+}query;
+
+
 typedef struct {
     char* nombre;
     tipo_instruccion tipo;

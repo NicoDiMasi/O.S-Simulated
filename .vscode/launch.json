@@ -6,7 +6,7 @@
         "type": "cppdbg",
         "request": "launch",
         "program": "${workspaceFolder}/worker/bin/worker",
-        "args": ["worker.config","2"],
+        "args": ["2"],
         "stopAtEntry": false,
         "cwd": "${workspaceFolder}/worker",
         "environment": [],

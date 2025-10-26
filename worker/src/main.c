@@ -16,34 +16,35 @@ int main(int argc, char* argv[]) {
     t_query_path* query_path = malloc(sizeof(t_query_path));
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
 
-    if(argc != 3){
-        log_error(logger, "Parametros insuficientes.");
+    if(argc != 2){
+        log_error(logger, "Parametros insuficientes. (Uso: ./bin/worker <ID>)");
         return 0;
     }
     
     config_global = malloc(sizeof(worker_config));
     char* endptr;
-    Worker_ID = (int) strtol(argv[2], &endptr, 10);
-    log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
 
-    //Inicializo config y conexiones
-    inicializar_worker(argv[1]);
+    Worker_ID = (int) strtol(argv[1], &endptr, 10);
+    log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
+    
+
+    //inicializar_worker(argv[1]);
+    inicializar_worker("worker.config");
 
     //espero a que master mande un query (con su path y id)
-     obtener_query(&query_path);
-
-    //almaceno el id en una variable id 
-    
-    query_id = query_path->query_id;
+    //obtener_query(&query_path);
+    //query_id = query_path->query_id;
 
     //armo la ruta absoluta con el directorio de queries y el path recibido
     
-    char* ruta_absoluta = concatenate(config_global->path_queries,"/");
-    ruta_absoluta = concatenate(ruta_absoluta,query_path->query);
+    //char* ruta_absoluta = concatenate(config_global->path_queries,"/");
+    //ruta_absoluta = concatenate(ruta_absoluta,query_path->query);
 
     //linea para probar la funcion sacar cuando funcione comunicacion master_worker
-    //char* ruta_absoluta = "query_mock.txt";
 
+    
+    char* ruta_absoluta = "query_mock.txt";
+    printf("%s",ruta_absoluta);
 
     query_interpreter(ruta_absoluta,0);
 
