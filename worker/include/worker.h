@@ -20,7 +20,7 @@ typedef struct {
 
 //globales
 extern t_log* logger;
-extern int Worker_ID;
+extern uint32_t Worker_ID;
 extern worker_config *config_global;
 extern int socket_master;
 extern int socket_storage;

@@ -122,7 +122,7 @@ uint32_t recibir_handshake(int socket) {
 
     int bytes = recv(socket, &codigo, sizeof(uint32_t), MSG_WAITALL);
     if(bytes != sizeof(uint32_t))
-        printf("Fallo al recibir handshake, r=%d", bytes);
+        printf("Fallo al recibir handshake, r=%d\n", bytes);
     return ntohl(codigo);
 }
 
@@ -206,19 +206,18 @@ void eliminar_paquete(t_paquete* paquete)
 	free(paquete);
 }
 
-int recibir_operacion(int socket_cliente)
+uint32_t recibir_operacion(int socket_cliente)
 {
-	uint32_t recibido_net;
-	if(recv(socket_cliente, &recibido_net, sizeof(int), MSG_WAITALL) != 0){
-        int cod_op = (int)ntohl(recibido_net); 
-	    return cod_op;
-    }
-	else{
-        printf("No entendi la operacion");
-		close(socket_cliente);
-		return -1;
-	}
+    uint32_t recibido;
+    int bytes = recv(socket_cliente, &recibido, sizeof(uint32_t), MSG_WAITALL);
 
+    if (bytes == sizeof(uint32_t)) {
+        return ntohl(recibido);
+    } else {
+        printf("Fallo al recibir operacion, r=%d\n", bytes);
+        close(socket_cliente);
+        return 0;
+    }
 }
 
 void* recibir_buffer(int* size, int socket_cliente)

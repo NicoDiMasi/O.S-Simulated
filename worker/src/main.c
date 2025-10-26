@@ -5,7 +5,7 @@
 
 //globales
 t_log* logger;
-int Worker_ID;
+uint32_t Worker_ID;
 worker_config *config_global;
 int socket_master;
 int socket_storage;
@@ -24,7 +24,7 @@ int main(int argc, char* argv[]) {
     config_global = malloc(sizeof(worker_config));
     char* endptr;
 
-    Worker_ID = (int) strtol(argv[1], &endptr, 10);
+    Worker_ID = (uint32_t) strtol(argv[1], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
     
 
@@ -46,10 +46,10 @@ int main(int argc, char* argv[]) {
     char* ruta_absoluta = "query_mock.txt";
     printf("%s",ruta_absoluta);
 
-    query_interpreter(ruta_absoluta,0);
+    //query_interpreter(ruta_absoluta,0);
 
 
-    free(ruta_absoluta);
+    //free(ruta_absoluta);
     log_destroy(logger);
     destruir_config(config_global);
     close(socket_master);

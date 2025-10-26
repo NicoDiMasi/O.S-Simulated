@@ -53,7 +53,7 @@ void agregar_uintptr_a_paquete(t_paquete* paquete, uintptr_t x);
 void enviar_paquete(t_paquete* paquete, int socket_cliente);
 void enviar_mensaje(char* mensaje, int socket_cliente);
 void eliminar_paquete(t_paquete* paquete);
-int recibir_operacion(int socket_cliente);
+uint32_t recibir_operacion(int socket_cliente);
 void* recibir_buffer(int* size, int socket_cliente);
 void* serializar_paquete(t_paquete* paquete, int bytes);
 void recibir_exactamente(int socket, void* destino, size_t tamanio);

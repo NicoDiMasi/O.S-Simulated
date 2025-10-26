@@ -289,10 +289,19 @@ void set_estado(t_query *query, int dato ){
 void *manejar_cliente_worker(void *socket_cliente_ptr)
 {
     int socket_worker = *(int *)socket_cliente_ptr;
-    enviar_handshake(socket_worker, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
+    enviar_handshake(socket_worker, HANDSHAKE_MASTER);
     log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
-    int query_id = recibir_handshake(socket_worker);
+
+    uint32_t worker_id;
+    int bytes;
+    bytes = recv(socket_worker, &worker_id, sizeof(uint32_t), 0); // Recibo workerID
+    if(bytes <=0){
+        log_error(logger,"No se recibio el Worker-ID correctamente");
+    }
+
+    log_info(logger,"%d",worker_id);
+
     int op_code = recibir_handshake(socket_worker);
     switch (op_code)
     {

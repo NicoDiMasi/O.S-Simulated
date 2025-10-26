@@ -425,3 +425,29 @@
 [INFO] 01:15:12:002 LOGGER/(3201:3201): llego una interrupcion de storage
 [WARNING] 01:15:12:002 LOGGER/(3201:3201): no se entendio la respuesta de storage
 [INFO] 01:15:12:002 LOGGER/(3201:3201): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 01:47:37:840 LOGGER/(3933:3933): Worker iniciado (ID: 2)
+[INFO] 01:50:08:005 LOGGER/(4034:4034): Worker iniciado (ID: 2)
+[INFO] 01:50:44:307 LOGGER/(4286:4286): Worker iniciado (ID: 2)
+[INFO] 01:51:18:205 LOGGER/(4452:4452): Worker iniciado (ID: 2)
+[INFO] 01:51:19:368 LOGGER/(4458:4458): Worker iniciado (ID: 2)
+[INFO] 01:51:19:803 LOGGER/(4459:4459): Worker iniciado (ID: 2)
+[INFO] 01:51:20:137 LOGGER/(4460:4460): Worker iniciado (ID: 2)
+[INFO] 01:51:22:320 LOGGER/(4517:4517): Worker iniciado (ID: 2)
+[INFO] 01:51:22:320 LOGGER/(4517:4517): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:51:22:321 LOGGER/(4517:4517): Se recibio el saludo del servidor Master
+[INFO] 02:02:40:255 LOGGER/(4952:4952): Worker iniciado (ID: 2)
+[INFO] 02:02:40:255 LOGGER/(4952:4952): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:02:40:255 LOGGER/(4952:4952): Se recibio el saludo del servidor Master
+[ERROR] 02:36:28:529 LOGGER/(5967:5967): Parametros insuficientes. (Uso: ./bin/worker <ID>)
+[INFO] 02:37:12:679 LOGGER/(6330:6330): Worker iniciado (ID: 2)
+[ERROR] 02:37:12:679 LOGGER/(6330:6330): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 02:37:12:679 LOGGER/(6330:6330): No se logro realizar la conexion con el servidor Master.
+[INFO] 02:38:56:785 LOGGER/(6669:6669): Worker iniciado (ID: 2)
+[ERROR] 02:38:56:785 LOGGER/(6669:6669): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 02:38:56:785 LOGGER/(6669:6669): No se logro realizar la conexion con el servidor Master.
+[INFO] 02:39:00:054 LOGGER/(6806:6806): Worker iniciado (ID: 2)
+[ERROR] 02:39:00:055 LOGGER/(6806:6806): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 02:39:00:055 LOGGER/(6806:6806): No se logro realizar la conexion con el servidor Master.
+[INFO] 02:39:15:078 LOGGER/(6905:6905): Worker iniciado (ID: 2)
+[INFO] 02:39:15:079 LOGGER/(6905:6905): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:39:15:079 LOGGER/(6905:6905): Se recibio el saludo del servidor Master
