@@ -106,7 +106,7 @@ void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log
     if(recibir_handshake(socket_master)==HANDSHAKE_MASTER){
          log_info(query_logger, "## Conexión al Master exitosa. IP: %s Puerto: %i", ip, puerto);
          paquete = crear_paquete(RECIBIR_PATH);
-         agregar_a_paquete(paquete,archivo_query,sizeof(archivo_query));
+         agregar_a_paquete(paquete,archivo_query, strlen(archivo_query) + 1);
          agregar_uint32_a_paquete(paquete,prioridad);
          enviar_paquete(paquete,socket_master);
          log_info(query_logger,"## Solicitud de ejecución de Query: <%s>, prioridad: <%i>",archivo_query,prioridad);
