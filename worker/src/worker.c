@@ -21,8 +21,6 @@ void inicializar_worker(char* archivo_config){
 
 void cargar_configuracion_worker(char* archivo_config){
     
-    char* ipStorage, *ipMaster;
-    int puertoStorage, puertoMaster;
     t_config *config_temp;
 
 	config_temp = config_create(archivo_config);

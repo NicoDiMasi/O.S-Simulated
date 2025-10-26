@@ -20,7 +20,7 @@ void query_interpreter(){
     //recibo query
     // solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
     uint32_t net = TEST;
-    int bytes = send(socket_master, &net, sizeof(uint32_t), 0);
+    send(socket_master, &net, sizeof(uint32_t), 0);
     uint32_t op = recibir_operacion(socket_master);
     //printf("[WORKER] Recibo correctamente \"Ejecutar Query\" (9)? op_code = %u\n", op);  //funca
 

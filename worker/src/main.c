@@ -13,7 +13,7 @@ int query_id = 0;
 void* espacio_memoria;
 
 int main(int argc, char* argv[]) {
-    t_query_path* query_path = malloc(sizeof(t_query_path));
+    //t_query_path* query_path = malloc(sizeof(t_query_path));
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
 
     if(argc != 2){
