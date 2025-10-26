@@ -9,13 +9,10 @@ void query_interpreter(){
         
     int erratas = 0;
     int valor_para_sincronizar_pc = 0;
-    instruccion *inst = NULL;
-    (void)inst;
-    inst = malloc((sizeof(instruccion)));
 
     query *query = NULL;
     (void)query;
-    query = malloc((sizeof(instruccion)));
+    query = malloc((sizeof(query)));
 
     //recibo query
     // solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
@@ -44,7 +41,7 @@ void query_interpreter(){
 
     query->query_path = malloc(256);
     sprintf(query->query_path, "%s/%d.query", config_global->path_queries, query->query_id);
-    log_info(logger,"Abrir archivo con path: %s", query->query_path);
+    
 
     FILE* fp = fopen(query->query_path,"r+");
     char *line = NULL;
@@ -53,13 +50,17 @@ void query_interpreter(){
     if (!fp){
         perror("File opening failed");
     }
+    else{
+        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->query_id, query->query_path);
+    }
     
     int pc=0;
     //proceso linea x linea de la query y tomo la instruccion
     while ((read = getline(&line, &size, fp)) != -1) {
 
         if(line[0] != '\n' && valor_para_sincronizar_pc == pc){
-            //inst = procesar_linea(line,pc); comento esto porque tiene errores de memoria.
+
+            procesar_linea(line,pc);
             pc++;
         }
         //printf("%d",inst->tipo_inst);
@@ -69,138 +70,164 @@ void query_interpreter(){
     free(line);   // liberar el buffer al final
     fclose(fp);
     free(query->query_path);
-}
+} 
 
 
-instruccion* procesar_linea(char* linea,int pc){
-    t_paquete* paquete_instruccion;
-    char* palabras[5] = {0};
+void procesar_linea(char* linea,int pc){
+
+    char* instruccion[5] = {0};
     char* archivo[2]= {0};
-    instruccion *inst = NULL;
-    inst = malloc((sizeof(instruccion)));
     int respuesta;
-    //armo el array con las palabras
-    separar_segun_delimitador(linea,palabras," ");
+    //armo el array con las instruccion
+    separar_segun_delimitador(linea,instruccion," ");
     
-    //recorrer_array(palabras);
+    //recorrer_array(instruccion);
     //armo el archivo con un espacio para su nombre y el otro para su tag
-    separar_segun_delimitador(palabras[1],archivo,":");
-    inst->tipo_inst = palabras[0];
-     log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query_id,pc,inst->tipo_inst);
+    separar_segun_delimitador(instruccion[1],archivo,":");
+
+    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query_id,pc,instruccion[0]);
     
-    //separo el caso end ya que es el unico que no usa nombre de archivo y tag
-    if(obtener_tipo_instruccion(palabras[0])==END){
-        enviar_handshake(socket_master,FINALIZAR_QUERY);
-        return inst;
-    }
 
-    inst->file_name = archivo[0];
-    inst->tag = atoi(archivo[1]);
-    //y bueno dsp ir completando la inst, y mas adelante hacer cosas con esa inst
 
-    switch (obtener_tipo_instruccion(palabras[0])) {
+    //Interpreto la instruccion
+    switch (obtener_tipo_instruccion(instruccion[0])) {
 
+    printf("%s",instruccion[0]);
     case CREATE:
-           paquete_instruccion = crear_paquete(CREATE_FILE);
-           agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
-           agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
-           enviar_paquete(paquete_instruccion,socket_storage);
-           eliminar_paquete(paquete_instruccion);
-           respuesta = recibir_handshake(socket_storage);
-           if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-           }
-           else{
-            interpretar_interrupcion(respuesta);
-           } 
-        return inst;
         break;
     case TRUNCATE:
-        inst->tamanio = atoi(palabras[2]);
-           paquete_instruccion = crear_paquete(TRUNCATE_FILE);
-           agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
-           agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
-           agregar_uint32_a_paquete(paquete_instruccion,inst->tamanio);
-           enviar_paquete(paquete_instruccion,socket_storage);
-           eliminar_paquete(paquete_instruccion);
-           respuesta = recibir_handshake(socket_storage);
-           if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-           }
-           else{
-            interpretar_interrupcion(respuesta);
-           } 
-        return inst;
+        
         break;
     case WRITE:
-        inst->direccion_base = atoi(palabras[2]);
-        inst->contenido = palabras[3];
-        return inst;
+        
         break;
     case READ:
-        inst->direccion_base = atoi(palabras[2]);
-        inst->tamanio = atoi(palabras[3]);
-        return inst;
+        
         break;
     case TAG:
-        char* archivo_destino[2]= {0};
-        separar_segun_delimitador(palabras[2],archivo_destino,":");
-        inst->file_destino = archivo_destino[0];
-        inst->tag_destino = atoi(archivo_destino[1]);
-        paquete_instruccion = crear_paquete(TAG_FILE);
-        agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
-        agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
-        agregar_a_paquete(paquete_instruccion,inst->file_destino,sizeof(inst->file_destino));
-        agregar_uint32_a_paquete(paquete_instruccion,inst->tag_destino);
-        enviar_paquete(paquete_instruccion,socket_storage);
-        eliminar_paquete(paquete_instruccion);
-        respuesta = recibir_handshake(socket_storage);
-        if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-        }
-        else{
-            interpretar_interrupcion(respuesta);
-        } 
-        return inst;
+        
         break;
     case COMMIT:
-        paquete_instruccion = crear_paquete(COMMIT_TAG);
-        agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
-        agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
-        enviar_paquete(paquete_instruccion,socket_storage);
-        eliminar_paquete(paquete_instruccion);
-        respuesta = recibir_handshake(socket_storage);
-        if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-        }
-        else{
-            interpretar_interrupcion(respuesta);
-        } 
-       return inst;
+        
+        return ;
         break;
     case FLUSH:
-        return inst;
+        return ;
         break;
     case DELETE:
-        paquete_instruccion = crear_paquete(DELETE_TAG);
-        agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
-        agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
-        enviar_paquete(paquete_instruccion,socket_storage);
-        eliminar_paquete(paquete_instruccion);
-        respuesta = recibir_handshake(socket_storage);
-        if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
-        }
-        else{
-            interpretar_interrupcion(respuesta);
-        }    
-        return inst;
+
+        break;
+    case END:
+
         break;
     case INVALID:
-        printf("No se reconoce operacion: %s\n", palabras[0]);
+        printf("No se reconoce operacion: %s\n", instruccion[0]);
     default:
         break;
     } 
+    // switch (obtener_tipo_instruccion(instruccion[0])) {
+
+    // case CREATE:
+    //        paquete_instruccion = crear_paquete(CREATE_FILE);
+    //        agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
+    //        agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
+    //        enviar_paquete(paquete_instruccion,socket_storage);
+    //        eliminar_paquete(paquete_instruccion);
+    //        respuesta = recibir_handshake(socket_storage);
+    //        if(respuesta==ALL_OK){
+    //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
+    //        }
+    //        else{
+    //         interpretar_interrupcion(respuesta);
+    //        } 
+    //     return inst;
+    //     break;
+    // case TRUNCATE:
+    //     inst->tamanio = atoi(instruccion[2]);
+    //        paquete_instruccion = crear_paquete(TRUNCATE_FILE);
+    //        agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
+    //        agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
+    //        agregar_uint32_a_paquete(paquete_instruccion,inst->tamanio);
+    //        enviar_paquete(paquete_instruccion,socket_storage);
+    //        eliminar_paquete(paquete_instruccion);
+    //        respuesta = recibir_handshake(socket_storage);
+    //        if(respuesta==ALL_OK){
+    //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
+    //        }
+    //        else{
+    //         interpretar_interrupcion(respuesta);
+    //        } 
+    //     return inst;
+    //     break;
+    // case WRITE:
+    //     inst->direccion_base = atoi(instruccion[2]);
+    //     inst->contenido = instruccion[3];
+    //     return inst;
+    //     break;
+    // case READ:
+    //     inst->direccion_base = atoi(instruccion[2]);
+    //     inst->tamanio = atoi(instruccion[3]);
+    //     return inst;
+    //     break;
+    // case TAG:
+    //     char* archivo_destino[2]= {0};
+    //     separar_segun_delimitador(instruccion[2],archivo_destino,":");
+    //     inst->file_destino = archivo_destino[0];
+    //     inst->tag_destino = atoi(archivo_destino[1]);
+    //     paquete_instruccion = crear_paquete(TAG_FILE);
+    //     agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
+    //     agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
+    //     agregar_a_paquete(paquete_instruccion,inst->file_destino,sizeof(inst->file_destino));
+    //     agregar_uint32_a_paquete(paquete_instruccion,inst->tag_destino);
+    //     enviar_paquete(paquete_instruccion,socket_storage);
+    //     eliminar_paquete(paquete_instruccion);
+    //     respuesta = recibir_handshake(socket_storage);
+    //     if(respuesta==ALL_OK){
+    //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
+    //     }
+    //     else{
+    //         interpretar_interrupcion(respuesta);
+    //     } 
+    //     return inst;
+    //     break;
+    // case COMMIT:
+    //     paquete_instruccion = crear_paquete(COMMIT_TAG);
+    //     agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
+    //     agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
+    //     enviar_paquete(paquete_instruccion,socket_storage);
+    //     eliminar_paquete(paquete_instruccion);
+    //     respuesta = recibir_handshake(socket_storage);
+    //     if(respuesta==ALL_OK){
+    //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
+    //     }
+    //     else{
+    //         interpretar_interrupcion(respuesta);
+    //     } 
+    //    return inst;
+    //     break;
+    // case FLUSH:
+    //     return inst;
+    //     break;
+    // case DELETE:
+    //     paquete_instruccion = crear_paquete(DELETE_TAG);
+    //     agregar_a_paquete(paquete_instruccion,inst->file_name,sizeof(inst->file_name));
+    //     agregar_uint32_a_paquete(paquete_instruccion,inst->tag);
+    //     enviar_paquete(paquete_instruccion,socket_storage);
+    //     eliminar_paquete(paquete_instruccion);
+    //     respuesta = recibir_handshake(socket_storage);
+    //     if(respuesta==ALL_OK){
+    //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
+    //     }
+    //     else{
+    //         interpretar_interrupcion(respuesta);
+    //     }    
+    //     return inst;
+    //     break;
+    // case INVALID:
+    //     printf("No se reconoce operacion: %s\n", instruccion[0]);
+    // default:
+    //     break;
+    // } 
 
     
 }

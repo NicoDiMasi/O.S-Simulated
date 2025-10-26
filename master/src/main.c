@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
     log_level_ = config_get_string_value(config, "LOG_LEVEL");
 
     int server_fd = iniciar_servidor(puerto_escucha, logger);
-    log_info(logger, "Servidor escuchando en puerto %d", puerto_escucha);
+    //log_info(logger, "Servidor escuchando en puerto %d", puerto_escucha);
 
     while (1)
     {
@@ -38,7 +38,6 @@ int main(int argc, char *argv[])
         switch (op_code)
         {
         case HANDSHAKE_WORKER:
-            log_info(logger, "Se conecto Worker");
             pthread_t thread_master;
             pthread_create(&thread_master, NULL, manejar_cliente_worker, fd_ptr);
             pthread_detach(thread_master);

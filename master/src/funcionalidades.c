@@ -365,8 +365,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
         log_error(logger,"No se recibio el Worker-ID correctamente");
     }
     //Hay query disponible? -> hay worker disponible? -> poner a laburar al worker. 
-    log_info(logger, "Conexion con Worker (ID: %d) exitosa.", worker_id);
-
+    log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d",worker_id, cantidad_workers);
 
 
 
@@ -378,7 +377,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     // paquete_del_worker->buffer = malloc(sizeof(t_buffer));
     // free(socket_cliente_ptr);
     
-    // log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d",worker_actual, cantidad_workers);
     // int query_id = recibir_handshake(socket_worker);
     
 
@@ -398,13 +396,14 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
         //    log_info(logger,"ID DE WORKER RECIBIDO=%d",work_id->worker_ID);
         //    worker_actual = work_id->worker_ID;
     }
-    //Solucion temporaria - aca estoy probando mandar un queryID    
+
+    //Solucion temporaria - Esto lo tenemos que hacer cuando se chequee que hay query disponible.    
     case TEST:{
         uint32_t dato = 1;
         t_paquete* paqueteTest = crear_paquete(EJECUTAR_QUERY);
         agregar_a_paquete(paqueteTest,&dato,sizeof(uint32_t));
         enviar_paquete(paqueteTest,socket_worker);
-
+        break;
     }
     case ENVIAR_PATH:
     {   

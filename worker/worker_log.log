@@ -939,3 +939,206 @@
 [INFO] 18:11:16:673 LOGGER/(8174:8174): Worker (ID: 2) logro conectarse al servidor Master.
 [INFO] 18:11:16:673 LOGGER/(8174:8174): Se recibio el saludo del servidor Master
 [INFO] 18:11:16:717 LOGGER/(8174:8174): Abrir archivo con path: ../query_control/queries/1.query
+[INFO] 20:13:42:388 LOGGER/(10874:10874): Worker iniciado (ID: 2)
+[INFO] 20:13:42:389 LOGGER/(10874:10874): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 20:13:42:389 LOGGER/(10874:10874): Se recibio el saludo del servidor Master
+[INFO] 20:13:42:434 LOGGER/(10874:10874): Abrir archivo con path: ../query_control/queries/1.query
+[INFO] 22:24:23:123 LOGGER/(11737:11737): Worker iniciado (ID: 2)
+[INFO] 22:24:23:123 LOGGER/(11737:11737): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:24:23:123 LOGGER/(11737:11737): Se recibio el saludo del servidor Master
+[INFO] 22:24:23:165 LOGGER/(11737:11737): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 22:24:45:018 LOGGER/(11883:11883): Worker iniciado (ID: 2)
+[ERROR] 22:24:45:018 LOGGER/(11883:11883): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 22:24:45:018 LOGGER/(11883:11883): No se logro realizar la conexion con el servidor Master.
+[INFO] 22:24:48:168 LOGGER/(11916:11916): Worker iniciado (ID: 2)
+[INFO] 22:24:48:169 LOGGER/(11916:11916): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:24:48:169 LOGGER/(11916:11916): Se recibio el saludo del servidor Master
+[INFO] 22:25:11:484 LOGGER/(12118:12118): Worker iniciado (ID: 2)
+[INFO] 22:25:11:484 LOGGER/(12118:12118): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:25:11:485 LOGGER/(12118:12118): Se recibio el saludo del servidor Master
+[INFO] 22:25:11:526 LOGGER/(12118:12118): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 22:33:59:227 LOGGER/(12588:12588): Worker iniciado (ID: 2)
+[INFO] 22:33:59:227 LOGGER/(12588:12588): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:33:59:227 LOGGER/(12588:12588): Se recibio el saludo del servidor Master
+[INFO] 22:33:59:269 LOGGER/(12588:12588): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 22:34:38:232 LOGGER/(12775:12775): Worker iniciado (ID: 2)
+[INFO] 22:34:38:232 LOGGER/(12775:12775): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:34:38:232 LOGGER/(12775:12775): Se recibio el saludo del servidor Master
+[INFO] 22:34:38:275 LOGGER/(12775:12775): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 22:34:44:371 LOGGER/(12878:12878): Worker iniciado (ID: 2)
+[INFO] 22:34:44:371 LOGGER/(12878:12878): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:34:44:371 LOGGER/(12878:12878): Se recibio el saludo del servidor Master
+[INFO] 22:34:44:418 LOGGER/(12878:12878): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 22:57:42:421 LOGGER/(13485:13485): Worker iniciado (ID: 2)
+[INFO] 22:57:42:421 LOGGER/(13485:13485): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:57:42:421 LOGGER/(13485:13485): Se recibio el saludo del servidor Master
+[INFO] 22:57:42:465 LOGGER/(13485:13485): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 23:06:27:040 LOGGER/(14107:14107): Worker iniciado (ID: 2)
+[ERROR] 23:06:27:040 LOGGER/(14107:14107): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 23:06:27:040 LOGGER/(14107:14107): No se logro realizar la conexion con el servidor Master.
+[INFO] 23:06:29:840 LOGGER/(14137:14137): Worker iniciado (ID: 2)
+[INFO] 23:06:29:840 LOGGER/(14137:14137): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:06:29:841 LOGGER/(14137:14137): Se recibio el saludo del servidor Master
+[INFO] 23:06:29:887 LOGGER/(14137:14137): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 23:08:30:732 LOGGER/(14324:14324): Worker iniciado (ID: 2)
+[ERROR] 23:08:30:732 LOGGER/(14324:14324): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 23:08:30:733 LOGGER/(14324:14324): No se logro realizar la conexion con el servidor Master.
+[INFO] 23:08:32:849 LOGGER/(14381:14381): Worker iniciado (ID: 2)
+[ERROR] 23:08:32:850 LOGGER/(14381:14381): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 23:08:32:850 LOGGER/(14381:14381): No se logro realizar la conexion con el servidor Master.
+[INFO] 23:08:35:804 LOGGER/(14411:14411): Worker iniciado (ID: 2)
+[INFO] 23:08:35:804 LOGGER/(14411:14411): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:08:35:804 LOGGER/(14411:14411): Se recibio el saludo del servidor Master
+[INFO] 23:08:35:846 LOGGER/(14411:14411): Se encontro el archivo con path: ../query_control/queries/1.query.
+[INFO] 23:08:35:846 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:08:35:847 LOGGER/(14411:14411): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:09:46:490 LOGGER/(14560:14560): Worker iniciado (ID: 2)
+[INFO] 23:09:46:490 LOGGER/(14560:14560): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:09:46:490 LOGGER/(14560:14560): Se recibio el saludo del servidor Master
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:09:46:533 LOGGER/(14560:14560): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:11:00:296 LOGGER/(14722:14722): Worker iniciado (ID: 2)
+[INFO] 23:11:00:297 LOGGER/(14722:14722): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:11:00:297 LOGGER/(14722:14722): Se recibio el saludo del servidor Master
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:11:00:337 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:11:00:338 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:11:00:338 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:11:00:338 LOGGER/(14722:14722): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:13:17:805 LOGGER/(15040:15040): Worker iniciado (ID: 2)
+[INFO] 23:13:17:806 LOGGER/(15040:15040): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:13:29:288 LOGGER/(15040:15040): Se recibio el saludo del servidor Master
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:13:29:289 LOGGER/(15040:15040): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:16:35:556 LOGGER/(15588:15588): Worker iniciado (ID: 2)
+[INFO] 23:16:35:556 LOGGER/(15588:15588): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:16:35:556 LOGGER/(15588:15588): Se recibio el saludo del servidor Master
+[INFO] 23:16:35:597 LOGGER/(15588:15588): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:16:35:598 LOGGER/(15588:15588): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:17:15:422 LOGGER/(15751:15751): Worker iniciado (ID: 2)
+[INFO] 23:17:15:422 LOGGER/(15751:15751): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:17:15:422 LOGGER/(15751:15751): Se recibio el saludo del servidor Master
+[INFO] 23:17:17:736 LOGGER/(15751:15751): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:17:18:595 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:17:22:607 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:17:23:380 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:17:24:100 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:17:24:703 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:17:25:136 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:17:25:470 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:17:25:784 LOGGER/(15751:15751): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:18:30:348 LOGGER/(16120:16120): Worker iniciado (ID: 2)
+[INFO] 23:18:30:349 LOGGER/(16120:16120): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:18:30:349 LOGGER/(16120:16120): Se recibio el saludo del servidor Master
+[INFO] 23:18:36:812 LOGGER/(16120:16120): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:19:57:345 LOGGER/(16322:16322): Worker iniciado (ID: 2)
+[INFO] 23:19:57:345 LOGGER/(16322:16322): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:19:57:345 LOGGER/(16322:16322): Se recibio el saludo del servidor Master
+[INFO] 23:20:11:380 LOGGER/(16458:16458): Worker iniciado (ID: 2)
+[ERROR] 23:20:11:380 LOGGER/(16458:16458): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 23:20:11:380 LOGGER/(16458:16458): No se logro realizar la conexion con el servidor Master.
+[INFO] 23:20:18:987 LOGGER/(16595:16595): Worker iniciado (ID: 2)
+[INFO] 23:20:18:988 LOGGER/(16595:16595): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:20:18:988 LOGGER/(16595:16595): Se recibio el saludo del servidor Master
+[INFO] 23:21:15:779 LOGGER/(16852:16852): Worker iniciado (ID: 2)
+[INFO] 23:21:15:779 LOGGER/(16852:16852): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:21:15:779 LOGGER/(16852:16852): Se recibio el saludo del servidor Master
+[INFO] 23:21:37:978 LOGGER/(16987:16987): Worker iniciado (ID: 2)
+[INFO] 23:21:37:978 LOGGER/(16987:16987): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:21:37:978 LOGGER/(16987:16987): Se recibio el saludo del servidor Master
+[INFO] 23:22:02:577 LOGGER/(16987:16987): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:22:02:578 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:22:02:579 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:22:02:579 LOGGER/(16987:16987): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:22:07:136 LOGGER/(17142:17142): Worker iniciado (ID: 2)
+[INFO] 23:22:07:136 LOGGER/(17142:17142): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:22:07:137 LOGGER/(17142:17142): Se recibio el saludo del servidor Master
+[INFO] 23:22:25:221 LOGGER/(17142:17142): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:22:32:550 LOGGER/(17142:17142): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:22:36:685 LOGGER/(17142:17142): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:22:38:336 LOGGER/(17142:17142): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:22:39:545 LOGGER/(17142:17142): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:24:47:548 LOGGER/(17607:17607): Worker iniciado (ID: 2)
+[INFO] 23:24:47:548 LOGGER/(17607:17607): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:24:47:549 LOGGER/(17607:17607): Se recibio el saludo del servidor Master
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:24:47:591 LOGGER/(17607:17607): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 23:24:52:279 LOGGER/(17657:17657): Worker iniciado (ID: 2)
+[INFO] 23:24:52:279 LOGGER/(17657:17657): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:24:52:279 LOGGER/(17657:17657): Se recibio el saludo del servidor Master
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 10 - END
