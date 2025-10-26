@@ -1,11 +1,45 @@
 #include <master.h>
 #include <time.h>
 #include <pthread.h>
-#include <string.h>
-// ------------ VARIABLES GLOBALES ------------
-char *path_recibido;
+
+// Path actual recibido desde el módulo Query
+char *path_recibido = NULL;
+
+// Listas y colas globales
 t_list *lista_ready = NULL;
 t_queue *cola_ready = NULL;
+t_list *lista_enviados = NULL;
+t_query *q_control;
+// Sockets y datos auxiliares
+int socket_auxiliar = 0;
+int socket_auxiliar1 = 0;
+char *mensaje_lectura = NULL;
+
+// Datos del Worker y planificador
+uint32_t worker_actual = 0;
+uint32_t cantidad_workers = 0;
+
+// Contadores auxiliares
+uint32_t pc_auxiliar = 0;
+uint32_t pc_base = 0;
+
+// ------------ INICIALIZACIÓN ------------
+
+void inicializar_estructuras(void)
+{
+    // Inicializamos las estructuras globales si no existen
+    if (lista_enviados == NULL)
+        lista_enviados = list_create();
+
+    if (lista_ready == NULL)
+        lista_ready = list_create();
+
+    if (cola_ready == NULL)
+        cola_ready = queue_create();
+
+    log_info(logger, "Estructuras inicializadas correctamente");
+}
+
 
 // ------------ CREACIÓN DE QUERY ------------
 void asignar_pid_unico(t_query *query)
@@ -14,7 +48,7 @@ void asignar_pid_unico(t_query *query)
     query->pid = ++contador;
 }
 
-t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
+t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, uint32_t pc)
 {
     if (!path || !estado)
         return NULL;
@@ -31,7 +65,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
     query->estado = strdup(estado);
     query->estado_length = strlen(estado) + 1;
 
-    query->pc = 0;
+    query->pc = pc;
     query->prioridad = prioridad;
     query->prioridad_inicial = prioridad;
     query->tiempo_ready = temporal_create();
@@ -97,6 +131,20 @@ t_query_path* deserializar_query_path(t_buffer* buffer) {
 
     return query;
 }
+
+t_worker_id* deserializar_worker_id(t_buffer* buffer) {
+    t_worker_id* id = malloc(sizeof(t_query_path));
+    void* stream = buffer->stream;
+
+    memcpy(&(id->query_size), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+
+    memcpy(&(id->worker_ID), stream, sizeof(uint32_t));
+
+    return id;
+}
+
+
 // ------------ ENVÍO / RECEPCIÓN ------------
 // void enviar_query(int socket_fd, t_query *query)
 // {
@@ -120,13 +168,14 @@ t_query *recibir_query(int socket_fd)
     if (!buffer)
         return NULL;
 
-    if (recv(socket_fd, buffer, size, MSG_WAITALL) != size)
+    if (recv(socket_fd, buffer, size, MSG_WAITALL) != (ssize_t)size)
     {
         free(buffer);
         return NULL;
     }
 
-    t_query *query = deserializar_query(buffer);
+    t_buffer b = {.size = size, .stream = buffer};
+    t_query *query = deserializar_query(&b);
     free(buffer);
     return query;
 }
@@ -140,7 +189,7 @@ t_query *gestiona_envios(char *alg_planificacion)
     }
     else
     {
-        t_query *query_desencolada1 = algoritmo_prioridades(2, NULL, 0);
+        t_query *query_desencolada1 = algoritmo_prioridades(2, NULL, 0,NULL);
         return query_desencolada1;
     }
 }
@@ -160,7 +209,6 @@ void liberar_query(t_query *query)
 // Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
 t_query *algoritmo_FIFO(int op, char *path_recibido)
 {  
-    *cola_ready;
     switch (op)
     {
     case 1: // Crear y encolar
@@ -171,7 +219,7 @@ t_query *algoritmo_FIFO(int op, char *path_recibido)
         if (cola_ready == NULL)
             cola_ready = queue_create(); // inicializa la cola si no existe
 
-        t_query *query = crear_query(path_recibido, "READY", 1);
+        t_query *query = crear_query(path_recibido, "READY", 1,0);
         if (!query)
             return NULL;
 
@@ -195,13 +243,13 @@ t_query *algoritmo_FIFO(int op, char *path_recibido)
     }
 }
 //Algoritmo de planificación con prioridades y aging
-t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida) {
+t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida, uint32_t pc1) {
     switch (op) {
     case 1: { // Encolar
         if (lista_ready == NULL)
             lista_ready = list_create();
 
-        t_query* query = crear_query(path_recibido, "READY", prioridad_recibida);
+        t_query* query = crear_query(path_recibido, "READY", prioridad_recibida,pc1);
 
         // Insertar ordenado por prioridad inicial
         int i;
@@ -285,22 +333,47 @@ void set_estado(t_query *query, int dato ){
     query->estado_length = strlen(query->estado) + 1;
 }
 
+//Busca query por id y la retorna
+t_query *buscar_query_por_pid(t_list *lista, uint32_t pid) {
+    if (lista == NULL || list_is_empty(lista)) {
+        log_warning(logger, "La lista está vacía, no se puede buscar PID %u", pid);
+        return NULL;
+    }
+
+    for (int i = 0; i < list_size(lista); i++) {
+        t_query *query = list_get(lista, i);
+        if (query->pid == pid) {
+            log_info(logger, "Se encontró la query con PID %u", pid);
+            return query;
+        }
+    }
+
+    log_info(logger, "No se encontró ninguna query con PID %u", pid);
+    return NULL;
+}
 // ------------ MANEJO DE CLIENTES ------------
 void *manejar_cliente_worker(void *socket_cliente_ptr)
-{
+{   
+    cantidad_workers++;
     int socket_worker = *(int *)socket_cliente_ptr;
+    socket_auxiliar1 = socket_worker;
     enviar_handshake(socket_worker, HANDSHAKE_MASTER);
+    t_paquete* paquete_del_worker = malloc(sizeof(t_paquete));
+    paquete_del_worker->buffer = malloc(sizeof(t_buffer));
     free(socket_cliente_ptr);
-    log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
+    log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d",worker_actual, cantidad_workers);
     int query_id = recibir_handshake(socket_worker);
     int op_code = recibir_handshake(socket_worker);
     switch (op_code)
     {
+    case ENVIO_WORKER_ID:{
+           t_worker_id* work_id = deserializar_worker_id(paquete_del_worker->buffer);
+           log_info(logger,"ID DE WORKER RECIBIDO=%d",work_id->worker_ID);
+           worker_actual = work_id->worker_ID;
+    }
     case ENVIAR_PATH:
     {   
         int query_id = 3;
-        //enviar_handshake(socket_worker, RECIBIR_PATH);
-        //enviar_mensaje(path_recibido, socket_worker);
         t_paquete* paquete = crear_paquete(RECIBIR_PATH);
         log_info(logger, "Codigo operacion enviado: %u", RECIBIR_PATH);
         agregar_a_paquete(paquete,path_recibido,strlen(path_recibido));
@@ -314,9 +387,15 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     {   
         t_paquete* paquete1 = crear_paquete(RECIBIR_QUERY);
         t_query *query_desencolada = gestiona_envios(alg_planificacion);
+        if (q_control != NULL)
+        {
+            q_control = query_desencolada;
+        }
+        list_add(lista_enviados,query_desencolada);
         serializar_query(paquete1,query_desencolada);
         enviar_paquete(paquete1,socket_worker);
         eliminar_paquete(paquete1);
+        free(paquete1);
         log_info(logger, "Codigo operacion enviado: %u", RECIBIR_QUERY);
         break;
     }
@@ -324,7 +403,13 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     { 
          t_paquete* paquete_recibido = recibir_paquete(socket_worker);
          t_query* query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
+         t_query* query_buscada = buscar_query_por_pid(lista_enviados, query_vuelta_de_worker->pid);
+         algoritmo_prioridades(1,query_buscada->path,query_buscada->prioridad, query_buscada->pc);
+         free(query_buscada);
+          break;
     }
+    case LECTURA: 
+         mensaje_lectura  = recibir_mensaje(socket_worker);
     default:
         log_warning(logger, "Operación desconocida en worker.");
         break;
@@ -338,6 +423,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 void* manejar_cliente_query(void* socket_cliente_ptr) {
     
     int socket_query = *(int*)socket_cliente_ptr;
+    socket_auxiliar = socket_query;
     t_paquete* paquete_del_query = malloc(sizeof(t_paquete));
     paquete_del_query->buffer = malloc(sizeof(t_buffer));
     
@@ -353,6 +439,11 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
     if(paquete_del_query->codigo_operacion == RECIBIR_PATH){
             //importante despues liberar query y paquete_del_query
            t_query_path* query = deserializar_query_path(paquete_del_query->buffer); 
+           
+           if (query->prioridad < q_control->prioridad || q_control != NULL)
+           {
+              enviar_handshake(socket_auxiliar1,DESALOJAR_QUERY);
+           }
             log_info(logger,"se recibio el querypath:%s,con la prioridad:%d",query->query_path,query->prioridad);
             path_recibido = query->query_path;
             //Comparación de strings correcta
@@ -362,7 +453,7 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
            }
             else if (strcmp(alg_planificacion, "PRIORIDADES") == 0)
             {
-               algoritmo_prioridades(1, query->query_path, query->prioridad); // Debe recibir el path también
+               algoritmo_prioridades(1, query->query_path, query->prioridad,0); // Debe recibir el path también
             }
            else
             {
@@ -371,6 +462,12 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
             }
            free(query);
         }
+        if (paquete_del_query->codigo_operacion == LECTURA)
+        {
+           enviar_mensaje(mensaje_lectura,socket_query);
+           log_info(logger, "Mensaje de lectura enviado: %s", mensaje_lectura);
+        }
+    
     free(paquete_del_query->buffer->stream);
     free(paquete_del_query->buffer);
     free(paquete_del_query);
@@ -405,4 +502,4 @@ void* manejar_cliente_query(void* socket_cliente_ptr) {
     // default:
     //     log_warning(logger, "Operación desconocida en query.");
     //     break;
-    // }
+    //// }

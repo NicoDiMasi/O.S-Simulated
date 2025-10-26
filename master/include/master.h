@@ -3,7 +3,7 @@
 
 /* Requisito para que hints no tire error */
 #define _POSIX_C_SOURCE 200112L
-
+#include <string.h>
 #include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -36,6 +36,11 @@ extern char *path_recibido;
    ========================= */
 
 /* query de un proceso/query */
+typedef struct
+{  uint32_t query_size;
+   uint32_t worker_ID;
+}t_worker_id;
+
 typedef struct{
     uint32_t query_size;
     char*query_path;
@@ -61,10 +66,10 @@ typedef struct Nodo {
 
 //paquetes
 t_paquete* recibir_paquete(int socket_cliente);
-
+t_worker_id* deserializar_worker_id(t_buffer* buffer);
 // Algoritmos de planificacion
 t_query* algoritmo_FIFO(int op, char *path_recibido);
-t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida);
+t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida, uint32_t pc1);
 /* Manejo de clientes */
 void* manejar_cliente_worker(void* socket_cliente_ptr);
 void* manejar_cliente_query(void* socket_cliente_ptr);
@@ -84,7 +89,8 @@ void set_estado(t_query *query, int dato );
 uint64_t obtener_timestamp();
 
 /* Creación y liberación de query */
-t_query* crear_query(const char *path, const char *estado, uint32_t prioridad);
+t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, uint32_t pc);
 void liberar_query(t_query* query);
-
+t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
+void inicializar_estructuras(void);
 #endif /* MASTER_H */

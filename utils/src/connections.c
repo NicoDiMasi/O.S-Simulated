@@ -269,11 +269,11 @@ void enviar_mensaje(char* mensaje, int socket_cliente)
 	eliminar_paquete(paquete);
 }
 
-void recibir_mensaje(int socket_cliente)
+char* recibir_mensaje(int socket_cliente)
 {   
 	int size;
 	char* buffer = recibir_buffer(&size, socket_cliente);
-	free(buffer);
+	return buffer;
 }
 
 void recibir_exactamente(int socket, void* destino, size_t tamanio) {

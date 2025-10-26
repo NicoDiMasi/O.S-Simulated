@@ -66,3 +66,40 @@
 [INFO] 05:38:13:448 LOGGER/(7220:7220): ## Query 3: FETCH - Program Counter: 3 - FLUSH
 [INFO] 05:38:13:448 LOGGER/(7220:7220): ## Query 3: FETCH - Program Counter: 4 - COMMIT
 [INFO] 05:38:17:373 LOGGER/(7220:7220): llego una interrupcion de storage
+[INFO] 19:36:21:745 LOGGER/(2877:2877): Worker iniciado (ID: 1)
+[ERROR] 19:36:21:751 LOGGER/(2877:2877): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 19:36:21:752 LOGGER/(2877:2877): No se logro realizar la conexion con el servidor Storage.
+[INFO] 19:36:21:753 LOGGER/(2877:2877): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 19:36:21:766 LOGGER/(2877:2877): Se recibio el saludo del servidor Master
+[INFO] 19:36:21:814 LOGGER/(2877:2877): ## Query 3: Se recibe la Query. El path de operaciones es: /home/utnso/instrucciones.txt
+[INFO] 19:37:19:571 LOGGER/(3047:3047): Worker iniciado (ID: 1)
+[INFO] 19:37:19:574 LOGGER/(3047:3047): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 19:37:19:574 LOGGER/(3047:3047): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 19:37:19:578 LOGGER/(3047:3047): Se recibio el saludo del servidor Master
+[INFO] 19:37:19:629 LOGGER/(3047:3047): ## Query 3: Se recibe la Query. El path de operaciones es: /home/utnso/instrucciones.txt
+[INFO] 19:41:43:121 LOGGER/(3674:3674): Worker iniciado (ID: 1)
+[INFO] 19:41:43:124 LOGGER/(3674:3674): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 19:41:43:128 LOGGER/(3674:3674): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 19:41:43:138 LOGGER/(3674:3674): Se recibio el saludo del servidor Master
+[INFO] 19:43:39:384 LOGGER/(4505:4505): Worker iniciado (ID: 1)
+[INFO] 19:43:39:388 LOGGER/(4505:4505): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 19:43:39:389 LOGGER/(4505:4505): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 19:43:39:392 LOGGER/(4505:4505): Se recibio el saludo del servidor Master
+[INFO] 19:43:39:444 LOGGER/(4505:4505): ## Query 3: Se recibe la Query. El path de operaciones es: /home/utnso/Query/instrucciones.txt
+[INFO] 19:44:54:838 LOGGER/(4686:4686): Worker iniciado (ID: 1)
+[INFO] 19:52:15:420 LOGGER/(5431:5431): Worker iniciado (ID: 1)
+[INFO] 19:52:15:422 LOGGER/(5431:5431): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 19:52:15:423 LOGGER/(5431:5431): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 19:52:15:425 LOGGER/(5431:5431): Se recibio el saludo del servidor Master
+[INFO] 19:53:43:985 LOGGER/(6145:6145): Worker iniciado (ID: 1)
+[INFO] 19:53:43:990 LOGGER/(6145:6145): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 19:53:43:991 LOGGER/(6145:6145): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 19:53:43:994 LOGGER/(6145:6145): Se recibio el saludo del servidor Master
+[INFO] 19:53:44:043 LOGGER/(6145:6145): ## Query 3: Se recibe la Query. El path de operaciones es: /home/utnso/query/instrucciones.txt
+[INFO] 20:03:02:250 LOGGER/(7179:7179): Worker iniciado (ID: 1)
+[INFO] 20:03:39:396 LOGGER/(7455:7455): Worker iniciado (ID: 1)
+[INFO] 20:04:47:963 LOGGER/(7828:7828): Worker iniciado (ID: 1)
+[INFO] 20:05:08:403 LOGGER/(7966:7966): Worker iniciado (ID: 1)
+[INFO] 20:06:47:383 LOGGER/(8436:8436): Worker iniciado (ID: 1)
+[INFO] 20:07:06:198 LOGGER/(8622:8622): Worker iniciado (ID: 1)
+[INFO] 20:07:27:198 LOGGER/(9003:9003): Worker iniciado (ID: 1)

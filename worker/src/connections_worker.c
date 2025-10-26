@@ -15,7 +15,9 @@ void conectar_a_master(char *ip, int puerto){
 
     if(recibir_handshake(socket_master) == HANDSHAKE_MASTER){
         log_info(logger,"Se recibio el saludo del servidor Master");
-        enviar_handshake(socket_master,Worker_ID);
+        t_paquete* paquete1 = crear_paquete(ENVIO_WORKER_ID);
+        agregar_uint32_a_paquete(paquete1,Worker_ID);
+        enviar_paquete(paquete1,socket_master);
     }
 
     return;

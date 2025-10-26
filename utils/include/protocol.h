@@ -16,13 +16,15 @@ typedef enum {
 	EXIT_QUERY,
 
 	//Master & Worker
+	ENVIO_WORKER_ID,
 	EJECUTAR_QUERY,
 	ENVIAR_PATH,
 	ENVIAR_QUERY,
 	RECIBIR_QUERY,
 	FINALIZAR_QUERY,
 	DEVOLVER_QUERY,
-
+    LECTURA,
+	DESALOJAR_QUERY,
 	//Worker & Storage
 	//Protocolos de funciones/ordenes
 	CREATE_FILE,
