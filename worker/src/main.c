@@ -35,17 +35,7 @@ int main(int argc, char* argv[]) {
     //obtener_query(&query_path);
     //query_id = query_path->query_id;
 
-    //armo la ruta absoluta con el directorio de queries y el path recibido
-    
-    //char* ruta_absoluta = concatenate(config_global->path_queries,"/");
-    //ruta_absoluta = concatenate(ruta_absoluta,query_path->query);
-
-    //linea para probar la funcion sacar cuando funcione comunicacion master_worker
-
-    
-    char* ruta_absoluta = "query_mock.txt";
-
-    query_interpreter(ruta_absoluta,0);
+    query_interpreter();
 
 
     //free(ruta_absoluta);

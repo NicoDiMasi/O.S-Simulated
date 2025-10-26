@@ -5,7 +5,7 @@
 
 
 
-void query_interpreter(char* query_path,int pc){
+void query_interpreter(){
         
     int erratas = 0;
     int valor_para_sincronizar_pc = 0;
@@ -18,17 +18,17 @@ void query_interpreter(char* query_path,int pc){
     query = malloc((sizeof(instruccion)));
 
     //recibo query
-
+    // solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
     uint32_t net = TEST;
     int bytes = send(socket_master, &net, sizeof(uint32_t), 0);
     uint32_t op = recibir_operacion(socket_master);
-    printf("[WORKER] Recibido op_code = %u\n", op);
+    //printf("[WORKER] Recibo correctamente \"Ejecutar Query\" (9)? op_code = %u\n", op);  //funca
 
     if(op == EJECUTAR_QUERY){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
 
-        void* stream = malloc(buffer_size); // porque el *stream? para alojar mem din?
+        void* stream = malloc(buffer_size);
         recv(socket_master, stream, buffer_size, MSG_WAITALL);
         uint32_t tamanio_dato;
 
@@ -54,11 +54,12 @@ void query_interpreter(char* query_path,int pc){
         perror("File opening failed");
     }
     
+    int pc=0;
     //proceso linea x linea de la query y tomo la instruccion
     while ((read = getline(&line, &size, fp)) != -1) {
 
         if(line[0] != '\n' && valor_para_sincronizar_pc == pc){
-            inst = procesar_linea(line,pc);
+            //inst = procesar_linea(line,pc); comento esto porque tiene errores de memoria.
             pc++;
         }
         //printf("%d",inst->tipo_inst);

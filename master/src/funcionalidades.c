@@ -358,49 +358,47 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     int socket_worker = *(int *)socket_cliente_ptr;
     free(socket_cliente_ptr);
     enviar_handshake(socket_worker, HANDSHAKE_MASTER);
-    log_info(logger, "Nuevo worker conectado (socket %d)", socket_worker);
-
     uint32_t worker_id;
     int bytes;
-    bytes = recv(socket_worker, &worker_id, sizeof(uint32_t), 0); // Recibo workerID 
+    bytes = recv(socket_worker, &worker_id, sizeof(uint32_t), 0); // Recibo workerID - luego servira para chequear que worker esta ocupado/libre
     if(bytes <=0){
         log_error(logger,"No se recibio el Worker-ID correctamente");
     }
+    //Hay query disponible? -> hay worker disponible? -> poner a laburar al worker. 
+    log_info(logger, "Conexion con Worker (ID: %d) exitosa.", worker_id);
 
-    log_info(logger,"%d",worker_id);
-    // sol alex
+
+
+
+    // solucion alex 26/10
+
     // socket_auxiliar1 = socket_worker;
     // enviar_handshake(socket_worker, HANDSHAKE_MASTER);
     // t_paquete* paquete_del_worker = malloc(sizeof(t_paquete));
     // paquete_del_worker->buffer = malloc(sizeof(t_buffer));
     // free(socket_cliente_ptr);
+    
     // log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d",worker_actual, cantidad_workers);
     // int query_id = recibir_handshake(socket_worker);
     
 
-
-    //Hay query disponible? -> hay worker disponible? -> poner a laburar al worker. 
-
-    
-    int op_code = recibir_handshake(socket_worker);
-    switch (op_code)
-    {
-    case ENVIO_WORKER_ID:{
-           t_worker_id* work_id = deserializar_worker_id(paquete_del_worker->buffer);
-           log_info(logger,"ID DE WORKER RECIBIDO=%d",work_id->worker_ID);
-           worker_actual = work_id->worker_ID;
-    
-
-
     uint32_t op_code = recibir_operacion(socket_worker);
 
-
-    printf("op_code recibido: %d\n", op_code);
+    
+    printf("Recibida la operacion: %s\n", opcode_to_string(op_code));
     fflush(stdout);
 
     switch (op_code)
     {
-    //aca estoy probando mandar un queryID    
+
+    case ENVIO_WORKER_ID:{
+        // lo comento que me tira error de compilacion
+
+        //    t_worker_id* work_id = deserializar_worker_id(paquete_del_worker->buffer);
+        //    log_info(logger,"ID DE WORKER RECIBIDO=%d",work_id->worker_ID);
+        //    worker_actual = work_id->worker_ID;
+    }
+    //Solucion temporaria - aca estoy probando mandar un queryID    
     case TEST:{
         uint32_t dato = 1;
         t_paquete* paqueteTest = crear_paquete(EJECUTAR_QUERY);

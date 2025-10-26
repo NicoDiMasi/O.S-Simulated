@@ -126,16 +126,6 @@ uint32_t recibir_handshake(int socket) {
     return codigo;
 }
 
-// const char* nombre_modulo(op_code code) {
-//     switch (code) {
-//         case HANDSHAKE_CPU_DISPATCH: return "CPU_DISPATCH";
-//         case HANDSHAKE_CPU_INTERRUPT: return "CPU_INTERRUPT";
-//         case HANDSHAKE_IO: return "IO"; //Eliminar
-//         case HANDSHAKE_MEMORIA: return "MEMORIA"; //ELiminar
-//         case HANDSHAKE_KERNEL: return "KERNEL";
-//         default: return "DESCONOCIDO";
-//     }
-// }
 
 void terminar_conexion(int socket_cliente)
 {
@@ -196,17 +186,28 @@ void enviar_paquete(t_paquete* paquete, int socket_cliente)
 {
     size_t bytes = paquete->buffer->size + 2 * sizeof(uint32_t);
     void* a_enviar = serializar_paquete(paquete, bytes);
+    send(socket_cliente, a_enviar, bytes, 0);
+    free(a_enviar);
+}
 
-    printf("[MASTER] op_code = %u, size = %u\n",
-    paquete->codigo_operacion, paquete->buffer->size);
+void enviar_paquete_debugg(t_paquete* paquete, int socket_cliente)
+{
+    // calcula el tamanio a enviar, el size del buffer + sizeuint32 * 2 (size op code + size buff)
+    size_t bytes = paquete->buffer->size + 2 * sizeof(uint32_t);
 
+    //Crea un bloque contiguo de memoria con malloc {cod op | size buffer | buffer} que contenga todos los datos listos para enviar :
+    void* a_enviar = serializar_paquete(paquete, bytes);
+
+    //Sirve para debug visual: te deja ver la estructura exacta que estás mandando por red (byte a byte).
+    printf("[PAQUETE_DEBUGG] op_code = %u, size = %u\n",paquete->codigo_operacion, paquete->buffer->size);
     uint8_t* raw = (uint8_t*)a_enviar;
-    printf("[MASTER] Bytes enviados (%zu): ", bytes);
+    printf("[PAQUETE_DEBUGG] Bytes enviados (%zu): ", bytes);
     for (size_t i = 0; i < bytes; i++)
         printf("%02X ", raw[i]);
     printf("\n");
+
     int enviados = send(socket_cliente, a_enviar, bytes, 0);
-    printf("[DEBUG] Enviar_paquete -> bytes esperados: %zu, enviados: %d\n", bytes, enviados);
+    printf("[PAQUETE_DEBUGG] Enviar_paquete -> bytes esperados: %zu, enviados: %d\n", bytes, enviados);
 
     free(a_enviar);
 }
@@ -294,5 +295,53 @@ void recibir_exactamente(int socket, void* destino, size_t tamanio) {
             break;
         }
         total_recibido += recibido;
+    }
+}
+
+const char* opcode_to_string(op_code code) {
+    switch (code) {
+        // HANDSHAKES
+        case HANDSHAKE_MASTER:      return "HANDSHAKE_MASTER";
+        case HANDSHAKE_WORKER:      return "HANDSHAKE_WORKER";
+        case HANDSHAKE_QUERYMASTER: return "HANDSHAKE_QUERYMASTER";
+        case HANDSHAKE_STORAGE:     return "HANDSHAKE_STORAGE";
+
+        // Query & Master
+        case RECIBIR_PATH:   return "RECIBIR_PATH";
+        case OK:             return "OK";
+        case MENSAJE:        return "MENSAJE";
+        case EXIT_QUERY:     return "EXIT_QUERY";
+
+        // Master & Worker
+        case ENVIO_WORKER_ID:  return "ENVIO_WORKER_ID";
+        case EJECUTAR_QUERY:   return "EJECUTAR_QUERY";
+        case ENVIAR_PATH:      return "ENVIAR_PATH";
+        case ENVIAR_QUERY:     return "ENVIAR_QUERY";
+        case RECIBIR_QUERY:    return "RECIBIR_QUERY";
+        case FINALIZAR_QUERY:  return "FINALIZAR_QUERY";
+        case DEVOLVER_QUERY:   return "DEVOLVER_QUERY";
+        case LECTURA:          return "LECTURA";
+        case DESALOJAR_QUERY:  return "DESALOJAR_QUERY";
+
+        // Worker & Storage (órdenes)
+        case CREATE_FILE:   return "CREATE_FILE";
+        case TRUNCATE_FILE: return "TRUNCATE_FILE";
+        case TAG_FILE:      return "TAG_FILE";
+        case COMMIT_TAG:    return "COMMIT_TAG";
+        case WRITE_BLOCK:   return "WRITE_BLOCK";
+        case READ_BLOCK:    return "READ_BLOCK";
+        case DELETE_TAG:    return "DELETE_TAG";
+
+        // Worker & Storage (respuestas/errores)
+        case NO_FILE:         return "NO_FILE";
+        case FILE_EXIST:      return "FILE_EXIST";
+        case NO_STORAGE:      return "NO_STORAGE";
+        case BLOCKED_WRITE:   return "BLOCKED_WRITE";
+        case NO_TAG_STORAGE:  return "NO_TAG_STORAGE";
+        case ALL_OK:          return "ALL_OK";
+
+        // Test / default
+        case TEST: return "TEST";
+        default:   return "UNKNOWN_OP_CODE";
     }
 }

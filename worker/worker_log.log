@@ -865,3 +865,77 @@
 [WARNING] 05:39:47:272 LOGGER/(2523:2523): no se entendio la respuesta de storage
 [INFO] 05:39:47:272 LOGGER/(2523:2523): ## Query 0: FETCH - Program Counter: 10 - END
 >>>>>>> Stashed changes
+[INFO] 17:23:23:090 LOGGER/(4811:4811): Worker iniciado (ID: 2)
+[INFO] 17:23:23:090 LOGGER/(4811:4811): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:23:23:090 LOGGER/(4811:4811): Se recibio el saludo del servidor Master
+[INFO] 17:23:23:134 LOGGER/(4811:4811): Abrir archivo con path: ../master/queries/1.query
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 17:23:23:134 LOGGER/(4811:4811): llego una interrupcion de storage
+[WARNING] 17:23:23:134 LOGGER/(4811:4811): no se entendio la respuesta de storage
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 17:23:23:134 LOGGER/(4811:4811): llego una interrupcion de storage
+[WARNING] 17:23:23:134 LOGGER/(4811:4811): no se entendio la respuesta de storage
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 17:23:23:134 LOGGER/(4811:4811): llego una interrupcion de storage
+[WARNING] 17:23:23:134 LOGGER/(4811:4811): no se entendio la respuesta de storage
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 17:23:23:134 LOGGER/(4811:4811): llego una interrupcion de storage
+[WARNING] 17:23:23:134 LOGGER/(4811:4811): no se entendio la respuesta de storage
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 17:23:23:134 LOGGER/(4811:4811): llego una interrupcion de storage
+[WARNING] 17:23:23:134 LOGGER/(4811:4811): no se entendio la respuesta de storage
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 17:23:23:134 LOGGER/(4811:4811): llego una interrupcion de storage
+[WARNING] 17:23:23:134 LOGGER/(4811:4811): no se entendio la respuesta de storage
+[INFO] 17:23:23:134 LOGGER/(4811:4811): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 17:46:22:316 LOGGER/(5364:5364): Worker iniciado (ID: 2)
+[INFO] 17:46:22:316 LOGGER/(5364:5364): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:46:22:316 LOGGER/(5364:5364): Se recibio el saludo del servidor Master
+[INFO] 17:46:22:359 LOGGER/(5364:5364): Abrir archivo con path: ../master/queries/1.query
+[INFO] 17:46:22:359 LOGGER/(5364:5364): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 17:46:22:359 LOGGER/(5364:5364): llego una interrupcion de storage
+[INFO] 17:54:27:046 LOGGER/(5905:5905): Worker iniciado (ID: 2)
+[INFO] 17:54:27:047 LOGGER/(5905:5905): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:54:27:047 LOGGER/(5905:5905): Se recibio el saludo del servidor Master
+[INFO] 17:54:27:094 LOGGER/(5905:5905): Abrir archivo con path: ../master/queries/1.query
+[INFO] 17:55:55:657 LOGGER/(6059:6059): Worker iniciado (ID: 2)
+[ERROR] 17:55:55:657 LOGGER/(6059:6059): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 17:55:55:657 LOGGER/(6059:6059): No se logro realizar la conexion con el servidor Master.
+[INFO] 17:56:00:010 LOGGER/(6089:6089): Worker iniciado (ID: 2)
+[INFO] 17:56:00:010 LOGGER/(6089:6089): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:56:00:011 LOGGER/(6089:6089): Se recibio el saludo del servidor Master
+[INFO] 17:56:00:053 LOGGER/(6089:6089): Abrir archivo con path: ../master/queries/1.query
+[INFO] 17:56:46:370 LOGGER/(6244:6244): Worker iniciado (ID: 2)
+[ERROR] 17:56:46:370 LOGGER/(6244:6244): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 17:56:46:370 LOGGER/(6244:6244): No se logro realizar la conexion con el servidor Master.
+[INFO] 17:56:49:538 LOGGER/(6315:6315): Worker iniciado (ID: 2)
+[INFO] 17:56:49:538 LOGGER/(6315:6315): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:56:49:538 LOGGER/(6315:6315): Se recibio el saludo del servidor Master
+[INFO] 17:56:49:582 LOGGER/(6315:6315): Abrir archivo con path: ../master/queries/1.query
+[INFO] 17:57:25:646 LOGGER/(6465:6465): Worker iniciado (ID: 2)
+[ERROR] 17:57:25:646 LOGGER/(6465:6465): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 17:57:25:646 LOGGER/(6465:6465): No se logro realizar la conexion con el servidor Master.
+[INFO] 17:57:30:738 LOGGER/(6500:6500): Worker iniciado (ID: 2)
+[INFO] 17:57:30:739 LOGGER/(6500:6500): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:57:30:739 LOGGER/(6500:6500): Se recibio el saludo del servidor Master
+[INFO] 17:57:30:782 LOGGER/(6500:6500): Abrir archivo con path: ../master/queries/1.query
+[INFO] 17:58:31:990 LOGGER/(6730:6730): Worker iniciado (ID: 2)
+[INFO] 17:58:31:990 LOGGER/(6730:6730): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 17:58:31:990 LOGGER/(6730:6730): Se recibio el saludo del servidor Master
+[INFO] 17:58:32:038 LOGGER/(6730:6730): Abrir archivo con path: ../query_control/queries/1.query
+[INFO] 18:00:38:816 LOGGER/(6897:6897): Worker iniciado (ID: 2)
+[INFO] 18:00:38:816 LOGGER/(6897:6897): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 18:00:38:816 LOGGER/(6897:6897): Se recibio el saludo del servidor Master
+[INFO] 18:00:38:857 LOGGER/(6897:6897): Abrir archivo con path: ../query_control/queries/1.query
+[INFO] 18:10:03:448 LOGGER/(7960:7960): Worker iniciado (ID: 2)
+[INFO] 18:10:03:449 LOGGER/(7960:7960): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 18:10:03:449 LOGGER/(7960:7960): Se recibio el saludo del servidor Master
+[INFO] 18:10:03:490 LOGGER/(7960:7960): Abrir archivo con path: ../query_control/queries/1.query
+[INFO] 18:11:16:673 LOGGER/(8174:8174): Worker iniciado (ID: 2)
+[INFO] 18:11:16:673 LOGGER/(8174:8174): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 18:11:16:673 LOGGER/(8174:8174): Se recibio el saludo del servidor Master
+[INFO] 18:11:16:717 LOGGER/(8174:8174): Abrir archivo con path: ../query_control/queries/1.query

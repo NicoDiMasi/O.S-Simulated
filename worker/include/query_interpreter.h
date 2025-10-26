@@ -47,7 +47,7 @@ typedef struct {
 
 
 
-void query_interpreter(char*,int);
+void query_interpreter();
 instruccion* procesar_linea(char*,int);
 void separar_segun_delimitador(char*,char* palabra[],char*);
 tipo_instruccion obtener_tipo_instruccion(char* );

@@ -50,6 +50,7 @@ void agregar_a_paquete(t_paquete* paquete, void* valor, uint32_t tamanio);
 void agregar_entero_a_paquete(t_paquete* paquete, int x);
 void agregar_uint32_a_paquete(t_paquete* paquete, uint32_t x); 
 void agregar_uintptr_a_paquete(t_paquete* paquete, uintptr_t x); 
+void enviar_paquete_debugg(t_paquete* paquete, int socket_cliente);
 void enviar_paquete(t_paquete* paquete, int socket_cliente);
 void enviar_mensaje(char* mensaje, int socket_cliente);
 char* recibir_mensaje(int socket_cliente);
@@ -58,4 +59,6 @@ uint32_t recibir_operacion(int socket_cliente);
 void* recibir_buffer(uint32_t* size, int socket_cliente);
 void* serializar_paquete(t_paquete* paquete, size_t bytes);
 void recibir_exactamente(int socket, void* destino, size_t tamanio);
+const char* opcode_to_string(op_code code);
+
 #endif // CONNECTIONS_H
