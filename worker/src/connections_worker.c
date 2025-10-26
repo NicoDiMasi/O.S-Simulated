@@ -4,8 +4,10 @@
 void conectar_a_master(char *ip, int puerto){
 
     socket_master = conectar_a_servidor(ip,puerto,logger);
-    if(socket_master == -1)
-        log_error(logger,"No se logro realizar la conexion con el servidor Master.");  
+    if(socket_master == -1){
+        log_error(logger,"No se logro realizar la conexion con el servidor Master.");
+        exit(EXIT_FAILURE);
+    }  
     else
         log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
     
@@ -32,8 +34,10 @@ void conectar_a_storage(char *ip, int puerto){
 
 
     socket_storage = conectar_a_servidor(ip,puerto,logger);
-    if(socket_storage == -1)
+    if(socket_storage == -1){
         log_error(logger,"No se logro realizar la conexion con el servidor Storage.");
+        exit(EXIT_FAILURE);
+    }
 
     enviar_handshake(socket_storage,HANDSHAKE_WORKER);
     if(recibir_handshake(socket_storage)==HANDSHAKE_STORAGE){

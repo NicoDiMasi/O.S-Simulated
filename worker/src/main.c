@@ -44,9 +44,8 @@ int main(int argc, char* argv[]) {
 
     
     char* ruta_absoluta = "query_mock.txt";
-    printf("%s",ruta_absoluta);
 
-    //query_interpreter(ruta_absoluta,0);
+    query_interpreter(ruta_absoluta,0);
 
 
     //free(ruta_absoluta);

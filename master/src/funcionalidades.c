@@ -362,7 +362,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
     uint32_t worker_id;
     int bytes;
-    bytes = recv(socket_worker, &worker_id, sizeof(uint32_t), 0); // Recibo workerID
+    bytes = recv(socket_worker, &worker_id, sizeof(uint32_t), 0); // Recibo workerID 
     if(bytes <=0){
         log_error(logger,"No se recibio el Worker-ID correctamente");
     }
@@ -377,6 +377,11 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     // log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d",worker_actual, cantidad_workers);
     // int query_id = recibir_handshake(socket_worker);
     
+
+
+    //Hay query disponible? -> hay worker disponible? -> poner a laburar al worker. 
+
+    
     int op_code = recibir_handshake(socket_worker);
     switch (op_code)
     {
@@ -384,6 +389,24 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
            t_worker_id* work_id = deserializar_worker_id(paquete_del_worker->buffer);
            log_info(logger,"ID DE WORKER RECIBIDO=%d",work_id->worker_ID);
            worker_actual = work_id->worker_ID;
+    
+
+
+    uint32_t op_code = recibir_operacion(socket_worker);
+
+
+    printf("op_code recibido: %d\n", op_code);
+    fflush(stdout);
+
+    switch (op_code)
+    {
+    //aca estoy probando mandar un queryID    
+    case TEST:{
+        uint32_t dato = 1;
+        t_paquete* paqueteTest = crear_paquete(EJECUTAR_QUERY);
+        agregar_a_paquete(paqueteTest,&dato,sizeof(uint32_t));
+        enviar_paquete(paqueteTest,socket_worker);
+
     }
     case ENVIAR_PATH:
     {   

@@ -110,7 +110,7 @@ int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
 }
 
 void enviar_handshake(int socket, op_code codigo) {
-    uint32_t hand = htonl(codigo);
+    uint32_t hand = codigo;
     int bytes = send(socket, &hand, sizeof(uint32_t), 0);
     if (bytes != sizeof(uint32_t)) {
         printf("Fallo al enviar handshake, r=%d", bytes);
@@ -123,7 +123,7 @@ uint32_t recibir_handshake(int socket) {
     int bytes = recv(socket, &codigo, sizeof(uint32_t), MSG_WAITALL);
     if(bytes != sizeof(uint32_t))
         printf("Fallo al recibir handshake, r=%d\n", bytes);
-    return ntohl(codigo);
+    return codigo;
 }
 
 // const char* nombre_modulo(op_code code) {
@@ -160,14 +160,16 @@ t_paquete* crear_paquete(op_code codigo_op)
 	return paquete;
 }
 
-void agregar_a_paquete(t_paquete* paquete, void* valor, int tamanio)
+void agregar_a_paquete(t_paquete* paquete, void* valor, uint32_t tamanio)
 {
-	paquete->buffer->stream = realloc(paquete->buffer->stream, paquete->buffer->size + tamanio + sizeof(int));
+    paquete->buffer->stream = realloc(paquete->buffer->stream,
+                                      paquete->buffer->size + tamanio + sizeof(uint32_t));
 
-	memcpy(paquete->buffer->stream + paquete->buffer->size, &tamanio, sizeof(int));
-	memcpy(paquete->buffer->stream + paquete->buffer->size + sizeof(int), valor, tamanio);
+    memcpy(paquete->buffer->stream + paquete->buffer->size, &tamanio, sizeof(uint32_t));
+    memcpy(paquete->buffer->stream + paquete->buffer->size + sizeof(uint32_t),
+           valor, tamanio);
 
-	paquete->buffer->size += tamanio + sizeof(int);
+    paquete->buffer->size += tamanio + sizeof(uint32_t);
 }
 void agregar_entero_a_paquete(t_paquete* paquete, int x) 
 {
@@ -192,11 +194,21 @@ void agregar_uintptr_a_paquete(t_paquete* paquete, uintptr_t x)
 
 void enviar_paquete(t_paquete* paquete, int socket_cliente)
 {
-	int bytes = paquete->buffer->size + 2*sizeof(int);
-	void* a_enviar = serializar_paquete(paquete, bytes);
-	
-    send(socket_cliente, a_enviar, bytes, 0);
-	free(a_enviar);
+    size_t bytes = paquete->buffer->size + 2 * sizeof(uint32_t);
+    void* a_enviar = serializar_paquete(paquete, bytes);
+
+    printf("[MASTER] op_code = %u, size = %u\n",
+    paquete->codigo_operacion, paquete->buffer->size);
+
+    uint8_t* raw = (uint8_t*)a_enviar;
+    printf("[MASTER] Bytes enviados (%zu): ", bytes);
+    for (size_t i = 0; i < bytes; i++)
+        printf("%02X ", raw[i]);
+    printf("\n");
+    int enviados = send(socket_cliente, a_enviar, bytes, 0);
+    printf("[DEBUG] Enviar_paquete -> bytes esperados: %zu, enviados: %d\n", bytes, enviados);
+
+    free(a_enviar);
 }
 
 void eliminar_paquete(t_paquete* paquete)
@@ -208,11 +220,10 @@ void eliminar_paquete(t_paquete* paquete)
 
 uint32_t recibir_operacion(int socket_cliente)
 {
-    uint32_t recibido;
-    int bytes = recv(socket_cliente, &recibido, sizeof(uint32_t), MSG_WAITALL);
-
+    uint32_t op_code;
+    int bytes = recv(socket_cliente, &op_code, sizeof(uint32_t), MSG_WAITALL);
     if (bytes == sizeof(uint32_t)) {
-        return ntohl(recibido);
+        return op_code;
     } else {
         printf("Fallo al recibir operacion, r=%d\n", bytes);
         close(socket_cliente);
@@ -220,31 +231,30 @@ uint32_t recibir_operacion(int socket_cliente)
     }
 }
 
-void* recibir_buffer(int* size, int socket_cliente)
+void* recibir_buffer(uint32_t* size, int socket_cliente)
 {
 	void * buffer;
 
-	recv(socket_cliente, size, sizeof(int), MSG_WAITALL);
+	recv(socket_cliente, size, sizeof(uint32_t), MSG_WAITALL);
 	buffer = malloc(*size);
 	recv(socket_cliente, buffer, *size, MSG_WAITALL);
 
 	return buffer;
 }
 
-void* serializar_paquete(t_paquete* paquete, int bytes)
+void* serializar_paquete(t_paquete* paquete, size_t bytes)
 {
-	void * magic = malloc(bytes);
-	int desplazamiento = 0;
+    void *magic = malloc(bytes);
+    size_t desplazamiento = 0;
 
-	memcpy(magic + desplazamiento, &(paquete->codigo_operacion), sizeof(uint8_t));
-	desplazamiento+= sizeof(uint8_t);
-	memcpy(magic + desplazamiento, &(paquete->buffer->size), sizeof(uint32_t));
-	desplazamiento+= sizeof(uint32_t);
-	memcpy(magic + desplazamiento, paquete->buffer->stream, paquete->buffer->size);
-	desplazamiento+= paquete->buffer->size;
+    memcpy(magic + desplazamiento, &(paquete->codigo_operacion), sizeof(uint32_t));
+    desplazamiento += sizeof(uint32_t);
 
-	return magic;
+    memcpy(magic + desplazamiento, &(paquete->buffer->size), sizeof(uint32_t));
+    desplazamiento += sizeof(uint32_t);
 
+    memcpy(magic + desplazamiento, paquete->buffer->stream, paquete->buffer->size);
+    return magic;
 }
 
 

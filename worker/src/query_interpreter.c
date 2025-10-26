@@ -7,33 +7,52 @@
 
 void query_interpreter(char* query_path,int pc){
         
-    //int erratas;
+    int erratas = 0;
     int valor_para_sincronizar_pc = 0;
     instruccion *inst = NULL;
     (void)inst;
     inst = malloc((sizeof(instruccion)));
 
-    FILE* fp = fopen(query_path,"r+");
+    query *query = NULL;
+    (void)query;
+    query = malloc((sizeof(instruccion)));
+
+    //recibo query
+
+    uint32_t net = TEST;
+    int bytes = send(socket_master, &net, sizeof(uint32_t), 0);
+    uint32_t op = recibir_operacion(socket_master);
+    printf("[WORKER] Recibido op_code = %u\n", op);
+
+    if(op == EJECUTAR_QUERY){
+        uint32_t buffer_size;
+        recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+
+        void* stream = malloc(buffer_size); // porque el *stream? para alojar mem din?
+        recv(socket_master, stream, buffer_size, MSG_WAITALL);
+        uint32_t tamanio_dato;
+
+        int desplazamiento = 0;
+        memcpy(&tamanio_dato, stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        memcpy(&query->query_id, stream + desplazamiento, tamanio_dato);
+        desplazamiento += tamanio_dato;
+
+    }
+
+
+    query->query_path = malloc(256);
+    sprintf(query->query_path, "%s/%d.query", config_global->path_queries, query->query_id);
+    log_info(logger,"Abrir archivo con path: %s", query->query_path);
+
+    FILE* fp = fopen(query->query_path,"r+");
     char *line = NULL;
     size_t size = 0;
     ssize_t read;
     if (!fp){
         perror("File opening failed");
     }
-
-
-
-    // if(EJECUTAR_QUERY == recibir_operacion(socket_master)){
-
-    //     erratas = recv(socket_master, &inst.query_number, sizeof(int), MSG_WAITALL);
-    //     if(erratas <= 0)
-    //         log_error(logger,"Error en el recibimiento de query");
-    // }
-
-    //log_info(logger,"Abrir archivo con path: %s/%d.query", pathQuerys, inst.query_number);
-    //leer_archivo(&inst/*, path*/);
-
-
     
     //proceso linea x linea de la query y tomo la instruccion
     while ((read = getline(&line, &size, fp)) != -1) {
@@ -45,9 +64,10 @@ void query_interpreter(char* query_path,int pc){
         //printf("%d",inst->tipo_inst);
         valor_para_sincronizar_pc++;
     }
-
+    
     free(line);   // liberar el buffer al final
     fclose(fp);
+    free(query->query_path);
 }
 
 
