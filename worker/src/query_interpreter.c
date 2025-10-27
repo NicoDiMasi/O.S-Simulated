@@ -89,7 +89,7 @@ void procesar_linea(char* linea,int pc){
     
 
 
-    //Interpreto la instruccion
+    //Interpreto la instruccion, dejo comentado el switch original para reever 1 a 1. Tiene problemas de memoria.
     switch (obtener_tipo_instruccion(instruccion[0])) {
 
     printf("%s",instruccion[0]);
