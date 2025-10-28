@@ -1,0 +1,14 @@
+# Compilados
+*.o
+*.a
+*.so
+*.out
+*.exe
+
+# Binarios
+*/bin/
+bin/
+build/
+
+# Logs
+*.log
