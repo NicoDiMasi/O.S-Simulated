@@ -400,9 +400,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     //Solucion temporaria - Esto lo tenemos que hacer cuando se chequee que hay query disponible.    
     case TEST:{
 
-        
-
-
         uint32_t dato = 1;
         t_paquete* paqueteTest = crear_paquete(EJECUTAR_QUERY);
         agregar_a_paquete(paqueteTest,&dato,sizeof(uint32_t));

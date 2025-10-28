@@ -281,7 +281,7 @@ void enviar_mensaje(char* mensaje, int socket_cliente)
 
 char* recibir_mensaje(int socket_cliente)
 {   
-	int size;
+	uint32_t size;
 	char* buffer = recibir_buffer(&size, socket_cliente);
 	return buffer;
 }

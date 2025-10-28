@@ -21,11 +21,8 @@ void query_interpreter(){
     send(socket_master, &net, sizeof(uint32_t), 0);
     
 
-    // char* valor = "hole";
-    // t_paquete *paq_test = crear_paquete(TEST);
-    // agregar_a_paquete(paq_test, &valor, strlen(valor) + 1);
-    // enviar_paquete(paq_test,socket_master);
-    // eliminar_paquete(paq_test);
+
+
     uint32_t op = recibir_operacion(socket_master);
 
     if(op == EJECUTAR_QUERY){
@@ -107,7 +104,7 @@ void procesar_linea(char* linea,int pc){
         agregar_a_paquete(p_instruccion,file_tag,strlen(file_tag) + 1);
         enviar_paquete(p_instruccion,socket_storage);
         eliminar_paquete(p_instruccion);
-        respuesta = recibir_handshake(socket_storage);
+        respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK)
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
         else
