@@ -32,7 +32,7 @@ typedef struct{
     uint32_t query_id;
     char* query_path;
     uint32_t pc;
-}query;
+}query_t;
 
 
 typedef struct {
@@ -41,7 +41,7 @@ typedef struct {
 } instruccion_map;
 
 
-
+extern query_t *query;
 
 
 
@@ -52,3 +52,5 @@ void procesar_linea(char*,int);
 void separar_segun_delimitador(char*,char* palabra[],char*);
 tipo_instruccion obtener_tipo_instruccion(char* );
 void recorrer_array(char*[]);
+void err_instruccion(int );
+void enviar_interrupcion(char* );

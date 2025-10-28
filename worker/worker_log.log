@@ -1142,3 +1142,157 @@
 [INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 8 - WRITE
 [INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 9 - COMMIT
 [INFO] 23:24:52:322 LOGGER/(17657:17657): ## Query 0: FETCH - Program Counter: 10 - END
+[ERROR] 02:21:50:441 LOGGER/(4587:4587): Parametros insuficientes. (Uso: ./bin/worker <ID>)
+[INFO] 02:21:51:277 LOGGER/(4588:4588): Worker iniciado (ID: 2)
+[INFO] 02:21:51:278 LOGGER/(4588:4588): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:21:51:278 LOGGER/(4588:4588): Se recibio el saludo del servidor Master
+[INFO] 02:21:51:322 LOGGER/(4588:4588): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:21:51:322 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 0 - CREATE
+[INFO] 02:21:51:322 LOGGER/(4588:4588): llego una interrupcion de storage
+[WARNING] 02:21:51:322 LOGGER/(4588:4588): no se entendio la respuesta de storage
+[INFO] 02:21:51:322 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:21:51:322 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:21:51:322 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:21:51:322 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:21:51:323 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 5 - READ
+[INFO] 02:21:51:323 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 6 - TAG
+[INFO] 02:21:51:323 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:21:51:323 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:21:51:323 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:21:51:323 LOGGER/(4588:4588): ## Query 0: FETCH - Program Counter: 10 - END
+[INFO] 02:35:23:210 LOGGER/(5182:5182): Worker iniciado (ID: 2)
+[INFO] 02:35:23:210 LOGGER/(5182:5182): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:35:23:210 LOGGER/(5182:5182): Se recibio el saludo del servidor Master
+[INFO] 02:35:23:252 LOGGER/(5182:5182): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:35:23:252 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[ERROR] 02:35:23:252 LOGGER/(5182:5182): Llego una interrupcion de storage
+[WARNING] 02:35:23:253 LOGGER/(5182:5182): no se entendio la respuesta de storage
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:35:23:253 LOGGER/(5182:5182): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:47:34:878 LOGGER/(5637:5637): Worker iniciado (ID: 2)
+[INFO] 02:47:34:878 LOGGER/(5637:5637): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:47:34:878 LOGGER/(5637:5637): Se recibio el saludo del servidor Master
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:47:34:923 LOGGER/(5637:5637): Llego una interrupcion de storage
+[WARNING] 02:47:34:923 LOGGER/(5637:5637): no se entendio la respuesta de storage
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:47:34:923 LOGGER/(5637:5637): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:48:44:295 LOGGER/(5864:5864): Worker iniciado (ID: 2)
+[INFO] 02:48:44:295 LOGGER/(5864:5864): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:48:44:296 LOGGER/(5864:5864): Se recibio el saludo del servidor Master
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:48:44:341 LOGGER/(5864:5864): Llego una interrupcion de storage
+[WARNING] 02:48:44:341 LOGGER/(5864:5864): no se entendio la respuesta de storage
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:48:44:341 LOGGER/(5864:5864): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:48:50:875 LOGGER/(5973:5973): Worker iniciado (ID: 2)
+[INFO] 02:48:50:875 LOGGER/(5973:5973): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:48:50:875 LOGGER/(5973:5973): Se recibio el saludo del servidor Master
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:48:50:918 LOGGER/(5973:5973): Llego una interrupcion de storage
+[WARNING] 02:48:50:918 LOGGER/(5973:5973): no se entendio la respuesta de storage
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:48:50:918 LOGGER/(5973:5973): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:49:46:375 LOGGER/(6192:6192): Worker iniciado (ID: 2)
+[INFO] 02:49:46:375 LOGGER/(6192:6192): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:49:46:376 LOGGER/(6192:6192): Se recibio el saludo del servidor Master
+[INFO] 02:49:46:416 LOGGER/(6192:6192): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:49:46:416 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:49:46:417 LOGGER/(6192:6192): Llego una interrupcion de storage
+[WARNING] 02:49:46:417 LOGGER/(6192:6192): no se entendio la respuesta de storage
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:49:46:417 LOGGER/(6192:6192): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:50:52:982 LOGGER/(6533:6533): Worker iniciado (ID: 2)
+[INFO] 02:50:52:982 LOGGER/(6533:6533): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:50:52:982 LOGGER/(6533:6533): Se recibio el saludo del servidor Master
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:50:53:025 LOGGER/(6533:6533): Llego una interrupcion de storage
+[WARNING] 02:50:53:025 LOGGER/(6533:6533): no se entendio la respuesta de storage
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:50:53:025 LOGGER/(6533:6533): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:51:08:001 LOGGER/(6734:6734): Worker iniciado (ID: 2)
+[INFO] 02:51:08:001 LOGGER/(6734:6734): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:51:08:001 LOGGER/(6734:6734): Se recibio el saludo del servidor Master
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:51:08:045 LOGGER/(6734:6734): Llego una interrupcion de storage
+[WARNING] 02:51:08:045 LOGGER/(6734:6734): no se entendio la respuesta de storage
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:51:08:045 LOGGER/(6734:6734): ## Query 1: FETCH - Program Counter: 10 - END
+[INFO] 02:51:24:107 LOGGER/(6930:6930): Worker iniciado (ID: 2)
+[INFO] 02:51:24:107 LOGGER/(6930:6930): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:51:24:107 LOGGER/(6930:6930): Se recibio el saludo del servidor Master
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 02:51:24:149 LOGGER/(6930:6930): Llego una interrupcion de storage
+[WARNING] 02:51:24:149 LOGGER/(6930:6930): no se entendio la respuesta de storage
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 2 - WRITE
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 3 - FLUSH
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 4 - COMMIT
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 5 - READ
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 6 - TAG
+[INFO] 02:51:24:149 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 7 - DELETE
+[INFO] 02:51:24:150 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 8 - WRITE
+[INFO] 02:51:24:150 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 9 - COMMIT
+[INFO] 02:51:24:150 LOGGER/(6930:6930): ## Query 1: FETCH - Program Counter: 10 - END

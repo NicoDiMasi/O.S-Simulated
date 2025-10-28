@@ -8,18 +8,25 @@
 void query_interpreter(){
         
     int erratas = 0;
+    (void) erratas;
     int valor_para_sincronizar_pc = 0;
 
-    query *query = NULL;
-    (void)query;
-    query = malloc((sizeof(query)));
+    query = malloc(sizeof(query_t));
+    query->query_path = malloc(256);
 
     //recibo query
-    // solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
+
+    //solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
     uint32_t net = TEST;
     send(socket_master, &net, sizeof(uint32_t), 0);
+    
+
+    // char* valor = "hole";
+    // t_paquete *paq_test = crear_paquete(TEST);
+    // agregar_a_paquete(paq_test, &valor, strlen(valor) + 1);
+    // enviar_paquete(paq_test,socket_master);
+    // eliminar_paquete(paq_test);
     uint32_t op = recibir_operacion(socket_master);
-    //printf("[WORKER] Recibo correctamente \"Ejecutar Query\" (9)? op_code = %u\n", op);  //funca
 
     if(op == EJECUTAR_QUERY){
         uint32_t buffer_size;
@@ -38,11 +45,8 @@ void query_interpreter(){
 
     }
 
-
-    query->query_path = malloc(256);
     sprintf(query->query_path, "%s/%d.query", config_global->path_queries, query->query_id);
     
-
     FILE* fp = fopen(query->query_path,"r+");
     char *line = NULL;
     size_t size = 0;
@@ -54,7 +58,8 @@ void query_interpreter(){
         log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->query_id, query->query_path);
     }
     
-    int pc=0;
+    int pc=0; // esto se lo vamos a tener que pedir a master junto al query_id
+
     //proceso linea x linea de la query y tomo la instruccion
     while ((read = getline(&line, &size, fp)) != -1) {
 
@@ -70,6 +75,8 @@ void query_interpreter(){
     free(line);   // liberar el buffer al final
     fclose(fp);
     free(query->query_path);
+    free(query);
+
 } 
 
 
@@ -85,15 +92,26 @@ void procesar_linea(char* linea,int pc){
     //armo el archivo con un espacio para su nombre y el otro para su tag
     separar_segun_delimitador(instruccion[1],archivo,":");
 
-    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query_id,pc,instruccion[0]);
+    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->query_id,pc,instruccion[0]);
     
+    char* file_name = archivo[0];
+    char* file_tag = archivo[1];
 
 
-    //Interpreto la instruccion, dejo comentado el switch original para reever 1 a 1. Tiene problemas de memoria.
+    //Interpreto la instruccion, reever 1 a 1. Luego, probar tambien 1 a 1 comunicacion con storage (modificando el query file)
     switch (obtener_tipo_instruccion(instruccion[0])) {
-
-    printf("%s",instruccion[0]);
     case CREATE:
+        t_paquete *p_instruccion;
+        p_instruccion = crear_paquete(CREATE_FILE);
+        agregar_a_paquete(p_instruccion,file_name,strlen(file_name) + 1);
+        agregar_a_paquete(p_instruccion,file_tag,strlen(file_tag) + 1);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
+        respuesta = recibir_handshake(socket_storage);
+        if(respuesta==ALL_OK)
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+        else
+            err_instruccion(respuesta);
         break;
     case TRUNCATE:
         
@@ -138,7 +156,7 @@ void procesar_linea(char* linea,int pc){
     //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
     //        }
     //        else{
-    //         interpretar_interrupcion(respuesta);
+    //         err_instruccion(respuesta);
     //        } 
     //     return inst;
     //     break;
@@ -155,7 +173,7 @@ void procesar_linea(char* linea,int pc){
     //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
     //        }
     //        else{
-    //         interpretar_interrupcion(respuesta);
+    //         err_instruccion(respuesta);
     //        } 
     //     return inst;
     //     break;
@@ -186,7 +204,7 @@ void procesar_linea(char* linea,int pc){
     //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
     //     }
     //     else{
-    //         interpretar_interrupcion(respuesta);
+    //         err_instruccion(respuesta);
     //     } 
     //     return inst;
     //     break;
@@ -201,7 +219,7 @@ void procesar_linea(char* linea,int pc){
     //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
     //     }
     //     else{
-    //         interpretar_interrupcion(respuesta);
+    //         err_instruccion(respuesta);
     //     } 
     //    return inst;
     //     break;
@@ -219,7 +237,7 @@ void procesar_linea(char* linea,int pc){
     //         log_info(logger,"## Query %d: - Instrucción realizada: %s",query_id,inst->tipo_inst);
     //     }
     //     else{
-    //         interpretar_interrupcion(respuesta);
+    //         err_instruccion(respuesta);
     //     }    
     //     return inst;
     //     break;
@@ -233,8 +251,8 @@ void procesar_linea(char* linea,int pc){
 }
 
 
-interpretar_interrupcion(int interrupcion_recibida){
-    log_info(logger,"llego una interrupcion de storage");
+void err_instruccion(int interrupcion_recibida){
+    log_warning(logger,"Llego una interrupcion de storage");
     switch (interrupcion_recibida)
     {
     case NO_FILE:
@@ -258,7 +276,7 @@ interpretar_interrupcion(int interrupcion_recibida){
     }
 }
 
-enviar_interrupcion(char* mensaje){
+void enviar_interrupcion(char* mensaje){
      t_paquete* paquete;
      enviar_handshake(socket_master,DEVOLVER_QUERY);
      paquete = crear_paquete(DEVOLVER_QUERY);

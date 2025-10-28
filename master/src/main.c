@@ -15,7 +15,7 @@ int main(int argc, char *argv[])
     }
 
     char *path_config = argv[1];
-    logger = log_create("master.log", "MASTER_LOGGER", 1, LOG_LEVEL_INFO);
+    logger = log_create("master.log", "MASTER_LOGGER", 1, LOG_LEVEL_DEBUG);
     log_info(logger, "Archivo de configuración: %s", path_config);
 
     t_config *config = config_create(path_config);
