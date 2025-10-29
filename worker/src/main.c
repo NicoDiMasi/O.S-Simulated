@@ -34,10 +34,6 @@ int main(int argc, char* argv[]) {
     //inicializar_worker(argv[1]);
     inicializar_worker("worker.config");
 
-    //espero a que master mande un query (con su path y id)
-    //obtener_query(&query_path);
-    //query_id = query_path->query_id;
-
     query_interpreter();
 
 

@@ -29,8 +29,8 @@ typedef struct{
 }instruccion;
 
 typedef struct{
-    uint32_t query_id;
-    char* query_path;
+    uint32_t id;
+    char* path;
     uint32_t pc;
 }query_t;
 

@@ -12,7 +12,7 @@ void query_interpreter(){
     int valor_para_sincronizar_pc = 0;
 
     query = malloc(sizeof(query_t));
-    query->query_path = malloc(256);
+    query->path = malloc(256);
 
     //recibo query
 
@@ -30,40 +30,45 @@ void query_interpreter(){
 
         void* stream = malloc(buffer_size);
         recv(socket_master, stream, buffer_size, MSG_WAITALL);
-        uint32_t tamanio_dato;
+        uint32_t tamanio_queryID, tamanio_queryPC;
 
         int desplazamiento = 0;
-        memcpy(&tamanio_dato, stream + desplazamiento, sizeof(uint32_t));
+        memcpy(&tamanio_queryID, stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
 
-        memcpy(&query->query_id, stream + desplazamiento, tamanio_dato);
-        desplazamiento += tamanio_dato;
+        memcpy(&query->id, stream + desplazamiento, tamanio_queryID);
+        desplazamiento += tamanio_queryID;
+
+        memcpy(&tamanio_queryPC, stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        memcpy(&query->pc, stream + desplazamiento, tamanio_queryPC);
+        desplazamiento += tamanio_queryPC;
 
     }
     
-    sprintf(query->query_path, "%s/%d.query", config_global->path_queries, query->query_id);
+    sprintf(query->path, "%s/%d.query", config_global->path_queries, query->id);
     
-    FILE* fp = fopen(query->query_path,"r+");
+    FILE* fp = fopen(query->path,"r+");
     char *line = NULL;
     size_t size = 0;
     ssize_t read;
     char msg[100];
-    sprintf(msg, "Error al abrir archivo %s", query->query_path);
+    sprintf(msg, "Error al abrir archivo %s", query->path);
 
     if (!fp)
         perror(msg);
     else
-        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->query_id, query->query_path);
+        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->id, query->path);
     
-    int pc=0; // esto se lo vamos a tener que pedir a master junto al query_id
 
     //proceso linea x linea de la query y tomo la instruccion
     while ((read = getline(&line, &size, fp)) != -1) {
 
-        if(line[0] != '\n' && valor_para_sincronizar_pc == pc){
+        if(line[0] != '\n' && valor_para_sincronizar_pc == query->pc){
 
-            procesar_linea(line,pc);
-            pc++;
+            procesar_linea(line,query->pc);
+            query->pc++;
         }
         //printf("%d",inst->tipo_inst);
         valor_para_sincronizar_pc++;
@@ -71,7 +76,7 @@ void query_interpreter(){
     
     free(line);   // libero buffer
     fclose(fp);
-    free(query->query_path);
+    free(query->path);
     free(query);
 
 } 
@@ -89,7 +94,7 @@ void procesar_linea(char* linea,int pc){
     //armo el archivo con un espacio para su nombre y el otro para su tag
     separar_segun_delimitador(instruccion[1],archivo,":");
 
-    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->query_id,pc,instruccion[0]);
+    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->id,pc,instruccion[0]);
     
     char* file_name = archivo[0];
     char* file_tag = archivo[1];
@@ -108,7 +113,7 @@ void procesar_linea(char* linea,int pc){
         eliminar_paquete(p_instruccion);
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK)
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         else
             err_instruccion(respuesta);
         break;
@@ -123,7 +128,7 @@ void procesar_linea(char* linea,int pc){
         eliminar_paquete(p_instruccion);
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
@@ -136,7 +141,7 @@ void procesar_linea(char* linea,int pc){
 
 
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
@@ -164,7 +169,7 @@ void procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
@@ -180,7 +185,7 @@ void procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
@@ -200,7 +205,7 @@ void procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->query_id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);

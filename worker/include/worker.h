@@ -27,14 +27,9 @@ extern int socket_storage;
 extern int query_id;
 extern void* espacio_memoria;
 
-typedef struct{
-uint32_t query_length;
-char* query;
-uint32_t query_id; 
-}t_query_path;
 
 void inicializar_worker();
 void cargar_configuracion_worker(char*);
-void obtener_query(t_query_path**);
 void destruir_config();
 char* concatenate(const char* , const char* );
+

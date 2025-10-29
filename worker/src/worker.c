@@ -12,7 +12,7 @@ void inicializar_worker(char* archivo_config){
 
     cargar_configuracion_worker(archivo_config);
     
-    //conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
+    conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
     conectar_a_master(config_global->ip_master,config_global->puerto_master);
 
     
