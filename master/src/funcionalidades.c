@@ -451,6 +451,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     }
 
     log_info(logger, "Worker desconectado.");
+    cantidad_workers--;
     close(socket_worker);
     return NULL;
 }

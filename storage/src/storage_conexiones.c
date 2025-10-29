@@ -35,7 +35,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
     //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
      while(1){
 
-        recv(socket_cliente, &(paquete_de_worker->codigo_operacion), sizeof(uint8_t), 0);
+        recv(socket_cliente, &(paquete_de_worker->codigo_operacion), sizeof(uint32_t), 0);
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), 0);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
         recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, 0);

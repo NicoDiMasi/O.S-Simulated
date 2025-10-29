@@ -1417,3 +1417,168 @@
 [WARNING] 03:43:19:349 LOGGER/(11553:11553): Llego una interrupcion de storage
 [WARNING] 03:43:19:349 LOGGER/(11553:11553): no se entendio la respuesta de storage
 [INFO] 03:43:19:349 LOGGER/(11553:11553): ## Query 1: FETCH - Program Counter: 1 - END
+[ERROR] 01:51:37:647 LOGGER/(3197:3197): Parametros insuficientes. (Uso: ./bin/worker <ID>)
+[INFO] 01:51:38:601 LOGGER/(3208:3208): Worker iniciado (ID: 2)
+[ERROR] 01:51:38:601 LOGGER/(3208:3208): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 01:51:38:602 LOGGER/(3208:3208): No se logro realizar la conexion con el servidor Master.
+[INFO] 01:52:20:058 LOGGER/(3540:3540): Worker iniciado (ID: 2)
+[INFO] 01:52:20:061 LOGGER/(3540:3540): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 01:53:08:572 LOGGER/(3833:3833): Worker iniciado (ID: 2)
+[INFO] 01:53:08:572 LOGGER/(3833:3833): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 01:53:31:793 LOGGER/(3970:3970): Worker iniciado (ID: 2)
+[ERROR] 01:53:31:793 LOGGER/(3970:3970): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 01:53:31:793 LOGGER/(3970:3970): No se logro realizar la conexion con el servidor Storage.
+[INFO] 01:53:46:713 LOGGER/(4174:4174): Worker iniciado (ID: 2)
+[INFO] 01:53:46:713 LOGGER/(4174:4174): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 01:53:46:713 LOGGER/(4174:4174): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 01:53:46:713 LOGGER/(4174:4174): Se recibio el saludo del servidor Master
+[INFO] 01:53:46:756 LOGGER/(4174:4174): ## Query 1: Se recibe la Query. El path de operaciones es: ../query_control/queries/1.query
+[INFO] 01:53:46:757 LOGGER/(4174:4174): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[INFO] 01:53:46:757 LOGGER/(4174:4174): ## Query 1: - Instrucción realizada: CREATE
+[INFO] 01:53:46:758 LOGGER/(4174:4174): ## Query 1: FETCH - Program Counter: 1 - END
+[INFO] 02:44:30:090 LOGGER/(4951:4951): Worker iniciado (ID: 2)
+[INFO] 02:44:30:090 LOGGER/(4951:4951): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 02:44:30:090 LOGGER/(4951:4951): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:44:30:090 LOGGER/(4951:4951): Se recibio el saludo del servidor Master
+[INFO] 02:44:43:093 LOGGER/(5167:5167): Worker iniciado (ID: 2)
+[ERROR] 02:44:43:093 LOGGER/(5167:5167): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 02:44:43:093 LOGGER/(5167:5167): No se logro realizar la conexion con el servidor Storage.
+[INFO] 02:44:47:150 LOGGER/(5210:5210): Worker iniciado (ID: 2)
+[INFO] 02:44:47:150 LOGGER/(5210:5210): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 02:44:47:150 LOGGER/(5210:5210): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:44:47:150 LOGGER/(5210:5210): Se recibio el saludo del servidor Master
+[INFO] 02:45:36:125 LOGGER/(5379:5379): Worker iniciado (ID: 2)
+[ERROR] 02:45:36:125 LOGGER/(5379:5379): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 02:45:36:125 LOGGER/(5379:5379): No se logro realizar la conexion con el servidor Storage.
+[INFO] 02:46:01:803 LOGGER/(5459:5459): Worker iniciado (ID: 2)
+[INFO] 02:46:01:803 LOGGER/(5459:5459): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 02:46:01:803 LOGGER/(5459:5459): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:46:01:804 LOGGER/(5459:5459): Se recibio el saludo del servidor Master
+[INFO] 02:46:53:922 LOGGER/(5649:5649): Worker iniciado (ID: 2)
+[INFO] 02:46:53:922 LOGGER/(5649:5649): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 02:46:53:923 LOGGER/(5649:5649): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:46:53:923 LOGGER/(5649:5649): Se recibio el saludo del servidor Master
+[INFO] 02:54:37:222 LOGGER/(5941:5941): Worker iniciado (ID: 2)
+[INFO] 02:54:37:222 LOGGER/(5941:5941): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 02:54:37:222 LOGGER/(5941:5941): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 02:54:37:223 LOGGER/(5941:5941): Se recibio el saludo del servidor Master
+[INFO] 03:07:13:536 LOGGER/(6198:6198): Worker iniciado (ID: 2)
+[INFO] 03:07:13:537 LOGGER/(6198:6198): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 03:07:13:537 LOGGER/(6198:6198): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:07:13:537 LOGGER/(6198:6198): Se recibio el saludo del servidor Master
+[INFO] 03:07:13:582 LOGGER/(6198:6198): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:07:13:582 LOGGER/(6198:6198): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[INFO] 03:07:13:582 LOGGER/(6198:6198): ## Query 1: - Instrucción realizada: CREATE
+[INFO] 03:07:13:582 LOGGER/(6198:6198): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 03:07:13:582 LOGGER/(6198:6198): ## Query 1: - Instrucción realizada: TRUNCATE
+[INFO] 03:07:13:582 LOGGER/(6198:6198): ## Query 1: FETCH - Program Counter: 2 - END
+[INFO] 03:26:03:242 LOGGER/(6953:6953): Worker iniciado (ID: 2)
+[INFO] 03:26:03:242 LOGGER/(6953:6953): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 03:26:03:242 LOGGER/(6953:6953): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:26:03:242 LOGGER/(6953:6953): Se recibio el saludo del servidor Master
+[INFO] 03:26:03:285 LOGGER/(6953:6953): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:26:03:285 LOGGER/(6953:6953): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[INFO] 03:26:03:287 LOGGER/(6953:6953): ## Query 1: - Instrucción realizada: CREATE
+[INFO] 03:26:03:287 LOGGER/(6953:6953): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 03:26:03:287 LOGGER/(6953:6953): ## Query 1: - Instrucción realizada: TRUNCATE
+[INFO] 03:26:03:287 LOGGER/(6953:6953): ## Query 1: FETCH - Program Counter: 2 - TAG
+[INFO] 03:26:03:287 LOGGER/(6953:6953): ## Query 1: - Instrucción realizada: TAG
+[INFO] 03:26:03:287 LOGGER/(6953:6953): ## Query 1: FETCH - Program Counter: 3 - END
+[INFO] 03:35:25:987 LOGGER/(7254:7254): Worker iniciado (ID: 2)
+[INFO] 03:35:25:987 LOGGER/(7254:7254): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 03:35:25:987 LOGGER/(7254:7254): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:35:25:988 LOGGER/(7254:7254): Se recibio el saludo del servidor Master
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: - Instrucción realizada: CREATE
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: - Instrucción realizada: TRUNCATE
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: FETCH - Program Counter: 2 - TAG
+[INFO] 03:35:26:028 LOGGER/(7254:7254): ## Query 1: - Instrucción realizada: TAG
+[INFO] 03:35:26:029 LOGGER/(7254:7254): ## Query 1: FETCH - Program Counter: 3 - DELETE
+[INFO] 03:35:26:029 LOGGER/(7254:7254): ## Query 1: FETCH - Program Counter: 4 - END
+[INFO] 03:35:54:626 LOGGER/(7426:7426): Worker iniciado (ID: 2)
+[INFO] 03:35:54:627 LOGGER/(7426:7426): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 03:35:54:627 LOGGER/(7426:7426): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:35:54:627 LOGGER/(7426:7426): Se recibio el saludo del servidor Master
+[INFO] 03:35:54:668 LOGGER/(7426:7426): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:35:54:668 LOGGER/(7426:7426): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: - Instrucción realizada: CREATE
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: - Instrucción realizada: TRUNCATE
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: FETCH - Program Counter: 2 - TAG
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: - Instrucción realizada: TAG
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: FETCH - Program Counter: 3 - DELETE
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: - Instrucción realizada: DELETE
+[INFO] 03:35:54:669 LOGGER/(7426:7426): ## Query 1: FETCH - Program Counter: 4 - END
+[INFO] 03:39:58:086 LOGGER/(7635:7635): Worker iniciado (ID: 2)
+[INFO] 03:39:58:086 LOGGER/(7635:7635): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:39:58:086 LOGGER/(7635:7635): Se recibio el saludo del servidor Master
+[INFO] 03:39:58:128 LOGGER/(7635:7635): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:39:58:128 LOGGER/(7635:7635): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:39:58:128 LOGGER/(7635:7635): Llego una interrupcion de storage
+[WARNING] 03:39:58:128 LOGGER/(7635:7635): no se entendio la respuesta de storage
+[INFO] 03:39:58:128 LOGGER/(7635:7635): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[WARNING] 03:39:58:128 LOGGER/(7635:7635): Llego una interrupcion de storage
+[WARNING] 03:39:58:128 LOGGER/(7635:7635): no se entendio la respuesta de storage
+[INFO] 03:39:58:129 LOGGER/(7635:7635): ## Query 1: FETCH - Program Counter: 2 - TAG
+[WARNING] 03:39:58:129 LOGGER/(7635:7635): Llego una interrupcion de storage
+[WARNING] 03:39:58:129 LOGGER/(7635:7635): no se entendio la respuesta de storage
+[INFO] 03:39:58:129 LOGGER/(7635:7635): ## Query 1: FETCH - Program Counter: 3 - DELETE
+[WARNING] 03:39:58:129 LOGGER/(7635:7635): Llego una interrupcion de storage
+[WARNING] 03:39:58:129 LOGGER/(7635:7635): no se entendio la respuesta de storage
+[INFO] 03:39:58:129 LOGGER/(7635:7635): ## Query 1: FETCH - Program Counter: 4 - END
+[INFO] 03:50:12:662 LOGGER/(8152:8152): Worker iniciado (ID: 2)
+[INFO] 03:50:12:662 LOGGER/(8152:8152): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:50:12:662 LOGGER/(8152:8152): Se recibio el saludo del servidor Master
+[INFO] 03:50:12:704 LOGGER/(8152:8152): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:50:12:704 LOGGER/(8152:8152): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:50:12:704 LOGGER/(8152:8152): Llego una interrupcion de storage
+[WARNING] 03:50:12:704 LOGGER/(8152:8152): no se entendio la respuesta de storage
+[INFO] 03:50:12:704 LOGGER/(8152:8152): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[WARNING] 03:50:12:704 LOGGER/(8152:8152): Llego una interrupcion de storage
+[WARNING] 03:50:12:704 LOGGER/(8152:8152): no se entendio la respuesta de storage
+[INFO] 03:50:12:704 LOGGER/(8152:8152): ## Query 1: FETCH - Program Counter: 2 - TAG
+[WARNING] 03:50:12:704 LOGGER/(8152:8152): Llego una interrupcion de storage
+[WARNING] 03:50:12:704 LOGGER/(8152:8152): no se entendio la respuesta de storage
+[INFO] 03:50:12:704 LOGGER/(8152:8152): ## Query 1: FETCH - Program Counter: 3 - DELETE
+[WARNING] 03:50:12:705 LOGGER/(8152:8152): Llego una interrupcion de storage
+[WARNING] 03:50:12:705 LOGGER/(8152:8152): no se entendio la respuesta de storage
+[INFO] 03:50:12:705 LOGGER/(8152:8152): ## Query 1: FETCH - Program Counter: 4 - END
+[INFO] 03:50:25:810 LOGGER/(8356:8356): Worker iniciado (ID: 2)
+[ERROR] 03:50:25:810 LOGGER/(8356:8356): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 03:50:25:810 LOGGER/(8356:8356): No se logro realizar la conexion con el servidor Master.
+[INFO] 03:50:33:455 LOGGER/(8409:8409): Worker iniciado (ID: 2)
+[INFO] 03:50:33:455 LOGGER/(8409:8409): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:50:33:455 LOGGER/(8409:8409): Se recibio el saludo del servidor Master
+[INFO] 03:50:33:496 LOGGER/(8409:8409): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:50:33:496 LOGGER/(8409:8409): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:50:33:496 LOGGER/(8409:8409): Llego una interrupcion de storage
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): no se entendio la respuesta de storage
+[INFO] 03:50:33:497 LOGGER/(8409:8409): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): Llego una interrupcion de storage
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): no se entendio la respuesta de storage
+[INFO] 03:50:33:497 LOGGER/(8409:8409): ## Query 1: FETCH - Program Counter: 2 - TAG
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): Llego una interrupcion de storage
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): no se entendio la respuesta de storage
+[INFO] 03:50:33:497 LOGGER/(8409:8409): ## Query 1: FETCH - Program Counter: 3 - DELETE
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): Llego una interrupcion de storage
+[WARNING] 03:50:33:497 LOGGER/(8409:8409): no se entendio la respuesta de storage
+[INFO] 03:50:33:497 LOGGER/(8409:8409): ## Query 1: FETCH - Program Counter: 4 - END
+[INFO] 03:51:57:362 LOGGER/(8590:8590): Worker iniciado (ID: 2)
+[INFO] 03:51:57:363 LOGGER/(8590:8590): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:51:57:363 LOGGER/(8590:8590): Se recibio el saludo del servidor Master
+[INFO] 03:51:57:405 LOGGER/(8590:8590): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/archivos_queries/1.query
+[INFO] 03:51:57:405 LOGGER/(8590:8590): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): Llego una interrupcion de storage
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): no se entendio la respuesta de storage
+[INFO] 03:51:57:405 LOGGER/(8590:8590): ## Query 1: FETCH - Program Counter: 1 - TRUNCATE
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): Llego una interrupcion de storage
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): no se entendio la respuesta de storage
+[INFO] 03:51:57:405 LOGGER/(8590:8590): ## Query 1: FETCH - Program Counter: 2 - TAG
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): Llego una interrupcion de storage
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): no se entendio la respuesta de storage
+[INFO] 03:51:57:405 LOGGER/(8590:8590): ## Query 1: FETCH - Program Counter: 3 - DELETE
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): Llego una interrupcion de storage
+[WARNING] 03:51:57:405 LOGGER/(8590:8590): no se entendio la respuesta de storage
+[INFO] 03:51:57:405 LOGGER/(8590:8590): ## Query 1: FETCH - Program Counter: 4 - END
