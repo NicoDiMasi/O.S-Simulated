@@ -31,15 +31,15 @@ void cargar_configuracion_worker(char* archivo_config){
     }
 
     //cargo config en mi variable global
-    config_global->ip_master = strdup(config_get_string_value(config_temp, "IP_MASTER"));
-	config_global->puerto_master = config_get_int_value(config_temp, "PUERTO_MASTER"); 
-    config_global->ip_storage = strdup(config_get_string_value(config_temp, "IP_STORAGE"));
-	config_global->puerto_storage = config_get_int_value(config_temp, "PUERTO_STORAGE"); 
-    config_global->tam_memoria    = config_get_int_value(config_temp, "TAM_MEMORIA");
-    config_global->retardo_memoria= config_get_int_value(config_temp, "RETARDO_MEMORIA");
+    config_global->ip_master           = strdup(config_get_string_value(config_temp, "IP_MASTER"));
+	config_global->puerto_master       = config_get_int_value(config_temp, "PUERTO_MASTER"); 
+    config_global->ip_storage          = strdup(config_get_string_value(config_temp, "IP_STORAGE"));
+	config_global->puerto_storage      = config_get_int_value(config_temp, "PUERTO_STORAGE"); 
+    config_global->tam_memoria         = config_get_int_value(config_temp, "TAM_MEMORIA");
+    config_global->retardo_memoria     = config_get_int_value(config_temp, "RETARDO_MEMORIA");
     config_global->algoritmo_reemplazo = strdup(config_get_string_value(config_temp, "ALGORITMO_REEMPLAZO"));
-    config_global->path_queries   = strdup(config_get_string_value(config_temp, "PATH_QUERIES"));
-    config_global->log_level      = strdup(config_get_string_value(config_temp, "LOG_LEVEL"));
+    config_global->path_queries        = strdup(config_get_string_value(config_temp, "PATH_QUERIES"));
+    config_global->log_level           = strdup(config_get_string_value(config_temp, "LOG_LEVEL"));
 
 
     config_destroy(config_temp);

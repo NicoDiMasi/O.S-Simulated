@@ -403,9 +403,10 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
         uint32_t queryID_mock = 1; //simula queryID
         uint32_t queryPC_mock = 0; //simula queryPC
         t_paquete* paqueteTest = crear_paquete(EJECUTAR_QUERY);
-        agregar_a_paquete(paqueteTest,&queryID_mock,sizeof(uint32_t));
-        agregar_a_paquete(paqueteTest,&queryPC_mock,sizeof(uint32_t));
+        agregar_uint32_a_paquete(paqueteTest,&queryID_mock);
+        agregar_uint32_a_paquete(paqueteTest,&queryPC_mock);
         enviar_paquete(paqueteTest,socket_worker);
+        eliminar_paquete(paqueteTest);
         break;
     }
     case ENVIAR_PATH:

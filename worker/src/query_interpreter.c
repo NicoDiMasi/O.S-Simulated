@@ -36,18 +36,17 @@ void query_interpreter(){
         memcpy(&tamanio_queryID, stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
 
-        memcpy(&query->id, stream + desplazamiento, tamanio_queryID);
-        desplazamiento += tamanio_queryID;
+        memcpy(&query->id, stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
 
         memcpy(&tamanio_queryPC, stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
 
-        memcpy(&query->pc, stream + desplazamiento, tamanio_queryPC);
-        desplazamiento += tamanio_queryPC;
+        memcpy(&query->pc, stream + desplazamiento, sizeof(uint32_t));
 
     }
-    
-    sprintf(query->path, "%s/%d.query", config_global->path_queries, query->id);
+
+    sprintf(query->path, "%s/%d.qry", config_global->path_queries, query->id);
     
     FILE* fp = fopen(query->path,"r+");
     char *line = NULL;
