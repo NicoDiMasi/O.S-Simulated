@@ -61,16 +61,18 @@ void query_interpreter(){
         log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->id, query->path);
     
 
-    //proceso linea x linea de la query y tomo la instruccion
+    //proceso linea x linea de la query
     while ((read = getline(&line, &size, fp)) != -1) {
 
-        if(line[0] != '\n' && valor_para_sincronizar_pc == query->pc){
-
+        if(line[0] != '\n'){
             procesar_linea(line,query->pc);
             query->pc++;
         }
-        //printf("%d",inst->tipo_inst);
-        valor_para_sincronizar_pc++;
+        
+        if(hay_interrupcion()){
+            log_info(logger,"## Query %d: Desalojada por pedido del Master",query->id);
+            devolver_query();
+        }
     }
     
     free(line);   // libero buffer
@@ -86,11 +88,9 @@ void procesar_linea(char* linea,int pc){
     char* instruccion[5] = {0};
     char* archivo[2]= {0};
     int respuesta;
-    //armo el array con las instruccion
+    //Armo un array con la instruccion (linea)
     separar_segun_delimitador(linea,instruccion," ");
-    
-    //recorrer_array(instruccion);
-    //armo el archivo con un espacio para su nombre y el otro para su tag
+ 
     separar_segun_delimitador(instruccion[1],archivo,":");
 
     log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->id,pc,instruccion[0]);
@@ -102,7 +102,7 @@ void procesar_linea(char* linea,int pc){
 
     t_paquete *p_instruccion;
 
-    //Interpreto la instruccion, reever 1 a 1. Luego, probar tambien 1 a 1 comunicacion con storage (modificando el query file)
+    //Probar tambien 1 a 1 comunicacion con storage (modificando el query file)
     switch (obtener_tipo_instruccion(instruccion[0])) {
     case CREATE:
         p_instruccion = crear_paquete(CREATE_FILE);
@@ -211,7 +211,7 @@ void procesar_linea(char* linea,int pc){
         }    
         break;
     case END:
-
+        devolver_query();
         break;
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
@@ -253,7 +253,6 @@ void enviar_interrupcion(char* mensaje){
      agregar_a_paquete(paquete,mensaje,strlen(mensaje));
      enviar_paquete(paquete,socket_master);
      eliminar_paquete(paquete);
-     free(paquete);
 }
 
 static instruccion_map tabla_instrucciones[] = {
@@ -302,6 +301,29 @@ void recorrer_array(char* array[]){
             printf("Token %d: %s\n", j, array[j]);
         }
     }
+}
+
+bool hay_interrupcion(){
+
+    uint32_t op_code;
+    int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
+
+    if(bytes == sizeof(uint32_t) && op_code == FINALIZAR_QUERY){
+        recibir_operacion(socket_master) == FINALIZAR_QUERY;
+        return true;
+    }
+    else
+        return false;
+
+}
+
+void devolver_query(){
+
+    t_paquete* paquete = crear_paquete(DEVOLVER_QUERY);
+    agregar_uint32_a_paquete(paquete, query_id);
+    enviar_paquete(paquete,socket_master);
+    eliminar_paquete(paquete);
+
 }
 
 

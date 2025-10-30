@@ -11,7 +11,6 @@ query_t *query = NULL;
 
 int socket_master;
 int socket_storage;
-int query_id = 0;
 void* espacio_memoria;
 
 
