@@ -120,15 +120,17 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
         return -1; // Indica un error
     }
     char* id;
-    char* mensaje = "";
+    char mensaje[20];
     for(int i = 0;cantidad_bloques>=i;i++){
         if(esta_ocupado(i,cantidad_bloques)){
             id = crypto_md5(bloques[i],sizeof(config_get_int_value(superblock_config,"BLOCK_SIZE")));
-            mensaje = id;
-            strcat(mensaje,"=");
-            strcat(mensaje,"block");
-            strcat(mensaje,string_itoa(i));
-            fwrite(mensaje,sizeof(mensaje),1,ptr_f);
+            sprintf(mensaje, "=block%04d\n", i);
+            size_t total = strlen(id) + strlen(mensaje) + 1;
+            char* resultado = malloc(total);
+            strcpy(resultado, id);
+            strcat(resultado, mensaje);
+            fwrite(resultado,strlen(resultado),1,ptr_f);
+            free(resultado);
         }
     }
     free(id);
