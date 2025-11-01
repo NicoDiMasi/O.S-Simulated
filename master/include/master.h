@@ -1,12 +1,10 @@
 #ifndef MASTER_H
 #define MASTER_H
 
-// requisito para que hints no tire error
+/* Requisito para que hints no tire error */
 #define _POSIX_C_SOURCE 200112L
-
-#include <utils.h>
-#include <connections.h>
-
+#include <string.h>
+#include <stdint.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,24 +12,85 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <netdb.h>
+
 #include <commons/config.h>
 #include <commons/log.h>
 #include <commons/collections/list.h>
+#include <commons/collections/queue.h>
+
+#include <utils.h>
+#include <connections.h>
 
 #define BACKLOG SOMAXCONN
 
-char *alg_planificacion;
-int puerto_escucha;
-int tiempo_aging;
-char *log_level_;
-t_log *logger;
- 
-typedef struct{
-     uint32_t id;
-     uint32_t estado_length;
-     uint32_t path_length;
-     char* estado;
-     char* path;
- } t_query;
+/* Logger global */
+extern char *alg_planificacion;
+extern int puerto_escucha;
+extern int64_t tiempo_aging;
+extern char *log_level_;
+extern t_log *logger;
+extern char *path_recibido;
 
-#endif // CONNECTIONS_H
+/* =========================
+   ESTRUCTURAS
+   ========================= */
+
+/* query de un proceso/query */
+typedef struct
+{  uint32_t query_size;
+   uint32_t worker_ID;
+}t_worker_id;
+
+typedef struct{
+    uint32_t query_size;
+    char*query_path;
+    uint32_t prioridad;
+}t_query_path;
+typedef struct {
+    uint32_t pid;                   // Identificador único
+    char* path;                     // Ruta del archivo/query a ejecutar
+    uint32_t path_length;           // Longitud del path
+    char* estado;                   // Estado del proceso
+    uint32_t estado_length;         // Longitud del estado
+    uint32_t pc;                    // Program Counter
+    uint32_t prioridad;             // Prioridad actual
+    uint32_t prioridad_inicial;     // Prioridad inicial (para aging)
+    t_temporal *tiempo_ready;       // Tiempo que se encuentra la query en Ready
+} t_query;
+
+/* Nodo de lista para colas */
+typedef struct Nodo {
+    t_query* query;
+    struct Nodo* siguiente;
+} Nodo;
+
+//paquetes
+t_paquete* recibir_paquete(int socket_cliente);
+t_worker_id* deserializar_worker_id(t_buffer* buffer);
+// Algoritmos de planificacion
+t_query* algoritmo_FIFO(int op, char *path_recibido);
+t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida, uint32_t pc1);
+/* Manejo de clientes */
+void* manejar_cliente_worker(void* socket_cliente_ptr);
+void* manejar_cliente_query(void* socket_cliente_ptr);
+
+/* Envío/recepción de query por socket */
+void enviar_query(int socket_fd, t_query* query);
+t_query* recibir_query(int socket_fd);
+t_query* gestiona_envios(char *alg_planificacion);
+/* Serialización */
+void serializar_query(t_paquete* paquete, t_query* query);
+t_query* deserializar_query(t_buffer* buffer);
+
+/* Gestión de PID */
+void asignar_pid_unico(t_query *query);
+void set_estado(t_query *query, int dato );
+/* Timestamp */
+uint64_t obtener_timestamp();
+
+/* Creación y liberación de query */
+t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, uint32_t pc);
+void liberar_query(t_query* query);
+t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
+void inicializar_estructuras(void);
+#endif /* MASTER_H */

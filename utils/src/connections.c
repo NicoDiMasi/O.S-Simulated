@@ -80,20 +80,24 @@ int esperar_cliente(int socket_servidor, t_log* logger) {
 
 int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
     struct addrinfo hints, *server_info;
+    int err=0;
     char puerto_str[6];
+
     snprintf(puerto_str, sizeof(puerto_str), "%d", puerto);
 
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;
 
-    if (getaddrinfo(ip, puerto_str, &hints, &server_info) != 0) {
+    err = getaddrinfo(ip, puerto_str, &hints, &server_info);
+    if (err != 0) {
         log_error(logger, "Error en getaddrinfo para conectar");
         return -1;
     }
 
     int socket_cliente = socket(server_info->ai_family, server_info->ai_socktype, server_info->ai_protocol);
-    if (connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen) == -1) {
+    err = connect(socket_cliente, server_info->ai_addr, server_info->ai_addrlen);
+    if ( err == -1) {
         log_error(logger, "No se pudo conectar a %s:%d", ip, puerto);
         freeaddrinfo(server_info);
         close(socket_cliente);
@@ -106,7 +110,7 @@ int conectar_a_servidor( const char* ip, int puerto, t_log* logger) {
 }
 
 void enviar_handshake(int socket, op_code codigo) {
-    uint32_t hand = htonl(codigo);
+    uint32_t hand = codigo;
     int bytes = send(socket, &hand, sizeof(uint32_t), 0);
     if (bytes != sizeof(uint32_t)) {
         printf("Fallo al enviar handshake, r=%d", bytes);
@@ -118,20 +122,10 @@ uint32_t recibir_handshake(int socket) {
 
     int bytes = recv(socket, &codigo, sizeof(uint32_t), MSG_WAITALL);
     if(bytes != sizeof(uint32_t))
-        printf("Fallo al recibir handshake, r=%d", bytes);
-    return ntohl(codigo);
+        printf("Fallo al recibir handshake, r=%d\n", bytes);
+    return codigo;
 }
 
-// const char* nombre_modulo(op_code code) {
-//     switch (code) {
-//         case HANDSHAKE_CPU_DISPATCH: return "CPU_DISPATCH";
-//         case HANDSHAKE_CPU_INTERRUPT: return "CPU_INTERRUPT";
-//         case HANDSHAKE_IO: return "IO"; //Eliminar
-//         case HANDSHAKE_MEMORIA: return "MEMORIA"; //ELiminar
-//         case HANDSHAKE_KERNEL: return "KERNEL";
-//         default: return "DESCONOCIDO";
-//     }
-// }
 
 void terminar_conexion(int socket_cliente)
 {
@@ -156,14 +150,16 @@ t_paquete* crear_paquete(op_code codigo_op)
 	return paquete;
 }
 
-void agregar_a_paquete(t_paquete* paquete, void* valor, int tamanio)
+void agregar_a_paquete(t_paquete* paquete, void* valor, uint32_t tamanio)
 {
-	paquete->buffer->stream = realloc(paquete->buffer->stream, paquete->buffer->size + tamanio + sizeof(int));
+    paquete->buffer->stream = realloc(paquete->buffer->stream,
+                                      paquete->buffer->size + tamanio + sizeof(uint32_t));
 
-	memcpy(paquete->buffer->stream + paquete->buffer->size, &tamanio, sizeof(int));
-	memcpy(paquete->buffer->stream + paquete->buffer->size + sizeof(int), valor, tamanio);
+    memcpy(paquete->buffer->stream + paquete->buffer->size, &tamanio, sizeof(uint32_t));
+    memcpy(paquete->buffer->stream + paquete->buffer->size + sizeof(uint32_t),
+           valor, tamanio);
 
-	paquete->buffer->size += tamanio + sizeof(int);
+    paquete->buffer->size += tamanio + sizeof(uint32_t);
 }
 void agregar_entero_a_paquete(t_paquete* paquete, int x) 
 {
@@ -188,11 +184,32 @@ void agregar_uintptr_a_paquete(t_paquete* paquete, uintptr_t x)
 
 void enviar_paquete(t_paquete* paquete, int socket_cliente)
 {
-	int bytes = paquete->buffer->size + 2*sizeof(int);
-	void* a_enviar = serializar_paquete(paquete, bytes);
-	
+    size_t bytes = paquete->buffer->size + 2 * sizeof(uint32_t);
+    void* a_enviar = serializar_paquete(paquete, bytes);
     send(socket_cliente, a_enviar, bytes, 0);
-	free(a_enviar);
+    free(a_enviar);
+}
+
+void enviar_paquete_debugg(t_paquete* paquete, int socket_cliente)
+{
+    // calcula el tamanio a enviar, el size del buffer + sizeuint32 * 2 (size op code + size buff)
+    size_t bytes = paquete->buffer->size + 2 * sizeof(uint32_t);
+
+    //Crea un bloque contiguo de memoria con malloc {cod op | size buffer | buffer} que contenga todos los datos listos para enviar :
+    void* a_enviar = serializar_paquete(paquete, bytes);
+
+    //Sirve para debug visual: te deja ver la estructura exacta que estás mandando por red (byte a byte).
+    printf("[PAQUETE_DEBUGG] op_code = %u, size = %u\n",paquete->codigo_operacion, paquete->buffer->size);
+    uint8_t* raw = (uint8_t*)a_enviar;
+    printf("[PAQUETE_DEBUGG] Bytes enviados (%zu): ", bytes);
+    for (size_t i = 0; i < bytes; i++)
+        printf("%02X ", raw[i]);
+    printf("\n");
+
+    int enviados = send(socket_cliente, a_enviar, bytes, 0);
+    printf("[PAQUETE_DEBUGG] Enviar_paquete -> bytes esperados: %zu, enviados: %d\n", bytes, enviados);
+
+    free(a_enviar);
 }
 
 void eliminar_paquete(t_paquete* paquete)
@@ -202,42 +219,129 @@ void eliminar_paquete(t_paquete* paquete)
 	free(paquete);
 }
 
-int recibir_operacion(int socket_cliente)
+uint32_t recibir_operacion(int socket_cliente)
 {
-	int cod_op;
-	if(recv(socket_cliente, &cod_op, sizeof(int), MSG_WAITALL) != 0)
-		return cod_op;
-	else
-	{
-		close(socket_cliente);
-		return -1;
-	}
-
+    uint32_t op_code;
+    int bytes = recv(socket_cliente, &op_code, sizeof(uint32_t), MSG_WAITALL);
+    if (bytes == sizeof(uint32_t)) {
+        return op_code;
+    } else {
+        printf("Fallo al recibir operacion, r=%d\n", bytes);
+        close(socket_cliente);
+        return 0;
+    }
 }
 
-void* recibir_buffer(int* size, int socket_cliente)
+void* recibir_buffer(uint32_t* size, int socket_cliente)
 {
 	void * buffer;
 
-	recv(socket_cliente, size, sizeof(int), MSG_WAITALL);
+	recv(socket_cliente, size, sizeof(uint32_t), MSG_WAITALL);
 	buffer = malloc(*size);
 	recv(socket_cliente, buffer, *size, MSG_WAITALL);
 
 	return buffer;
 }
 
-void* serializar_paquete(t_paquete* paquete, int bytes)
+void* serializar_paquete(t_paquete* paquete, size_t bytes)
 {
-	void * magic = malloc(bytes);
-	int desplazamiento = 0;
+    void *magic = malloc(bytes);
+    size_t desplazamiento = 0;
 
-	memcpy(magic + desplazamiento, &(paquete->codigo_operacion), sizeof(int));
-	desplazamiento+= sizeof(int);
-	memcpy(magic + desplazamiento, &(paquete->buffer->size), sizeof(int));
-	desplazamiento+= sizeof(int);
-	memcpy(magic + desplazamiento, paquete->buffer->stream, paquete->buffer->size);
-	desplazamiento+= paquete->buffer->size;
+    memcpy(magic + desplazamiento, &(paquete->codigo_operacion), sizeof(uint32_t));
+    desplazamiento += sizeof(uint32_t);
 
-	return magic;
+    memcpy(magic + desplazamiento, &(paquete->buffer->size), sizeof(uint32_t));
+    desplazamiento += sizeof(uint32_t);
 
+    memcpy(magic + desplazamiento, paquete->buffer->stream, paquete->buffer->size);
+    return magic;
+}
+
+
+void enviar_mensaje(char* mensaje, int socket_cliente)
+{
+	t_paquete* paquete = malloc(sizeof(t_paquete));
+
+	paquete->codigo_operacion = RECIBIR_PATH;
+	paquete->buffer = malloc(sizeof(t_buffer));
+	paquete->buffer->size = strlen(mensaje) + 1;
+	paquete->buffer->stream = malloc(paquete->buffer->size);
+	memcpy(paquete->buffer->stream, mensaje, paquete->buffer->size);
+
+	int bytes = paquete->buffer->size + 2*sizeof(int);
+
+	void* a_enviar = serializar_paquete(paquete, bytes);
+
+	send(socket_cliente, a_enviar, bytes, 0);
+
+	free(a_enviar);
+	eliminar_paquete(paquete);
+}
+
+char* recibir_mensaje(int socket_cliente)
+{   
+	uint32_t size;
+	char* buffer = recibir_buffer(&size, socket_cliente);
+	return buffer;
+}
+
+void recibir_exactamente(int socket, void* destino, size_t tamanio) {
+    size_t total_recibido = 0;
+    while (total_recibido < tamanio) {
+        ssize_t recibido = recv(socket, destino + total_recibido, tamanio - total_recibido, 0);
+        if (recibido <= 0) {
+            // manejar error o desconexión
+            break;
+        }
+        total_recibido += recibido;
+    }
+}
+
+const char* opcode_to_string(op_code code) {
+    switch (code) {
+        // HANDSHAKES
+        case HANDSHAKE_MASTER:      return "HANDSHAKE_MASTER";
+        case HANDSHAKE_WORKER:      return "HANDSHAKE_WORKER";
+        case HANDSHAKE_QUERYMASTER: return "HANDSHAKE_QUERYMASTER";
+        case HANDSHAKE_STORAGE:     return "HANDSHAKE_STORAGE";
+
+        // Query & Master
+        case RECIBIR_PATH:   return "RECIBIR_PATH";
+        case OK:             return "OK";
+        case MENSAJE:        return "MENSAJE";
+        case EXIT_QUERY:     return "EXIT_QUERY";
+
+        // Master & Worker
+        case ENVIO_WORKER_ID:  return "ENVIO_WORKER_ID";
+        case EJECUTAR_QUERY:   return "EJECUTAR_QUERY";
+        case ENVIAR_PATH:      return "ENVIAR_PATH";
+        case ENVIAR_QUERY:     return "ENVIAR_QUERY";
+        case RECIBIR_QUERY:    return "RECIBIR_QUERY";
+        case FINALIZAR_QUERY:  return "FINALIZAR_QUERY";
+        case DEVOLVER_QUERY:   return "DEVOLVER_QUERY";
+        case LECTURA:          return "LECTURA";
+        case DESALOJAR_QUERY:  return "DESALOJAR_QUERY";
+
+        // Worker & Storage (órdenes)
+        case CREATE_FILE:   return "CREATE_FILE";
+        case TRUNCATE_FILE: return "TRUNCATE_FILE";
+        case TAG_FILE:      return "TAG_FILE";
+        case COMMIT_TAG:    return "COMMIT_TAG";
+        case WRITE_BLOCK:   return "WRITE_BLOCK";
+        case READ_BLOCK:    return "READ_BLOCK";
+        case DELETE_TAG:    return "DELETE_TAG";
+
+        // Worker & Storage (respuestas/errores)
+        case NO_FILE:         return "NO_FILE";
+        case FILE_EXIST:      return "FILE_EXIST";
+        case NO_STORAGE:      return "NO_STORAGE";
+        case BLOCKED_WRITE:   return "BLOCKED_WRITE";
+        case NO_TAG_STORAGE:  return "NO_TAG_STORAGE";
+        case ALL_OK:          return "ALL_OK";
+
+        // Test / default
+        case TEST: return "TEST";
+        default:   return "UNKNOWN_OP_CODE";
+    }
 }

@@ -8,25 +8,22 @@
 
 
 
-void inicializar_worker(){
+void inicializar_worker(char* archivo_config){
 
-    cargar_configuracion_worker();
+    cargar_configuracion_worker(archivo_config);
     
-    //conexiones
-     conectar_a_master(config_global->ip_master,config_global->puerto_master);
-    // conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
+    conectar_a_storage(config_global->ip_storage,config_global->puerto_storage);
+    conectar_a_master(config_global->ip_master,config_global->puerto_master);
 
     
 }
 
 
-void cargar_configuracion_worker(){
+void cargar_configuracion_worker(char* archivo_config){
     
-    char* ipStorage, *ipMaster;
-    int puertoStorage, puertoMaster;
     t_config *config_temp;
 
-	config_temp = config_create("worker_conf.config");
+	config_temp = config_create(archivo_config);
 
     if(config_temp == NULL){
         log_error(logger,"El archivo de configuracion no fue creado exitosamente.");
@@ -34,15 +31,15 @@ void cargar_configuracion_worker(){
     }
 
     //cargo config en mi variable global
-    config_global->ip_master = strdup(config_get_string_value(config_temp, "IP_MASTER"));
-	config_global->puerto_master = config_get_int_value(config_temp, "PUERTO_MASTER"); 
-    config_global->ip_storage = strdup(config_get_string_value(config_temp, "IP_STORAGE"));
-	config_global->puerto_storage = config_get_int_value(config_temp, "PUERTO_STORAGE"); 
-    config_global->tam_memoria    = config_get_int_value(config_temp, "TAM_MEMORIA");
-    config_global->retardo_memoria= config_get_int_value(config_temp, "RETARDO_MEMORIA");
+    config_global->ip_master           = strdup(config_get_string_value(config_temp, "IP_MASTER"));
+	config_global->puerto_master       = config_get_int_value(config_temp, "PUERTO_MASTER"); 
+    config_global->ip_storage          = strdup(config_get_string_value(config_temp, "IP_STORAGE"));
+	config_global->puerto_storage      = config_get_int_value(config_temp, "PUERTO_STORAGE"); 
+    config_global->tam_memoria         = config_get_int_value(config_temp, "TAM_MEMORIA");
+    config_global->retardo_memoria     = config_get_int_value(config_temp, "RETARDO_MEMORIA");
     config_global->algoritmo_reemplazo = strdup(config_get_string_value(config_temp, "ALGORITMO_REEMPLAZO"));
-    config_global->path_queries   = strdup(config_get_string_value(config_temp, "PATH_QUERIES"));
-    config_global->log_level      = strdup(config_get_string_value(config_temp, "LOG_LEVEL"));
+    config_global->path_queries        = strdup(config_get_string_value(config_temp, "PATH_QUERIES"));
+    config_global->log_level           = strdup(config_get_string_value(config_temp, "LOG_LEVEL"));
 
 
     config_destroy(config_temp);

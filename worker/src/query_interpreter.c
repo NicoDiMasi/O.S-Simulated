@@ -6,121 +6,259 @@
 
 
 void query_interpreter(){
-        
-    //int erratas;
-    instruccion *inst = NULL;
-    (void)inst;
-    inst = malloc((sizeof(instruccion)));
 
-    FILE* fp = fopen("query_mock.txt","r+");
+    int erratas = 0;
+    (void) erratas;
+    int valor_para_sincronizar_pc = 0;
+
+    query = malloc(sizeof(query_t));
+    query->path = malloc(256);
+
+    //recibo query
+
+    //solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
+    t_paquete *paquete = crear_paquete(TEST);
+    enviar_paquete(paquete,socket_master);
+    eliminar_paquete(paquete);
+
+
+    uint32_t op = recibir_operacion(socket_master);
+
+    log_info(logger,"%d",op);
+
+    if(op == EJECUTAR_QUERY){
+        uint32_t buffer_size;
+        recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+
+        void* stream = malloc(buffer_size);
+        recv(socket_master, stream, buffer_size, MSG_WAITALL);
+        uint32_t tamanio_queryID, tamanio_queryPC;
+
+        int desplazamiento = 0;
+        memcpy(&tamanio_queryID, stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        memcpy(&query->id, stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        memcpy(&tamanio_queryPC, stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        memcpy(&query->pc, stream + desplazamiento, sizeof(uint32_t));
+
+    }
+
+    sprintf(query->path, "%s/1.qry", config_global->path_queries, query->id);
+    
+    FILE* fp = fopen(query->path,"r+");
     char *line = NULL;
     size_t size = 0;
     ssize_t read;
-    if (!fp){
-        perror("File opening failed");
+    char msg[100];
+    sprintf(msg, "Error al abrir archivo %s", query->path);
+
+    if (!fp)
+        perror(msg);
+    else{
+        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",1, query->path);
+        //log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->id, query->path);
+
     }
-
-
-
-    // if(EJECUTAR_QUERY == recibir_operacion(socket_master)){
-
-    //     erratas = recv(socket_master, &inst.query_number, sizeof(int), MSG_WAITALL);
-    //     if(erratas <= 0)
-    //         log_error(logger,"Error en el recibimiento de query");
-    // }
-
-    //log_info(logger,"Abrir archivo con path: %s/%d.query", pathQuerys, inst.query_number);
-    //leer_archivo(&inst/*, path*/);
-
-
     
-    //proceso linea x linea de la query y tomo la instruccion
+
+    //proceso linea x linea de la query
     while ((read = getline(&line, &size, fp)) != -1) {
 
-        if(line[0] != '\n')
-            inst = procesar_linea(line);
-        //printf("%d",inst->tipo_inst);
-
-    }
-
-    free(line);   // liberar el buffer al final
-    fclose(fp);
-}
-
-
-instruccion* procesar_linea(char* linea){
-
-    char *token = strtok(linea, " ");
-    char* array_tokens[5] = {0};
-    int i=0;
-
- 
-
-    while (token != NULL) {
-        if(token[strlen(token) - 1] == '\n'){
-            printf("modifique el salto de %s",token); 
-            token[strlen(token) - 1] = '\0';
+        if(line[0] != '\n'){
+            procesar_linea(line,query->pc);
+            query->pc++;
         }
-        array_tokens[i] = token;
-        token = strtok(NULL, " \n");
-        i++;
-    }   
+        
+        if(hay_interrupcion()){
+            log_info(logger,"## Query %d: Desalojada por pedido del Master",query->id);
+            devolver_query();
+        }
+    }
+    
+    free(line);   // libero buffer
+    fclose(fp);
+    free(query->path);
+    free(query);
 
-    instruccion *inst = NULL;
-    inst = malloc((sizeof(instruccion)));
+} 
 
-    inst->tipo_inst = obtener_tipo_instruccion(array_tokens[0]);
-    //recorrer_array(array_tokens);
+
+void procesar_linea(char* linea,int pc){
+
+    char* instruccion[5] = {0};
+    char* archivo[2]= {0};
+    int respuesta;
+    //Armo un array con la instruccion (linea)
+    separar_segun_delimitador(linea,instruccion," ");
  
-    //y bueno dsp ir completando la inst, y mas adelante hacer cosas con esa inst
+    separar_segun_delimitador(instruccion[1],archivo,":");
 
-    switch (obtener_tipo_instruccion(array_tokens[0])) {
+    log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->id,pc,instruccion[0]);
+    
+    char* file_name = archivo[0];
+    char* file_tag = archivo[1];
+    uint32_t direccion_base, file_size;
+    char* contenido;
 
+    t_paquete *p_instruccion;
+
+    //Probar tambien 1 a 1 comunicacion con storage (modificando el query file)
+    switch (obtener_tipo_instruccion(instruccion[0])) {
     case CREATE:
-        printf("%s\n",array_tokens[0]);
-        return inst;
+        p_instruccion = crear_paquete(CREATE_FILE);
+        agregar_a_paquete(p_instruccion,file_name,strlen(file_name) + 1);
+        agregar_a_paquete(p_instruccion,file_tag,strlen(file_tag) + 1);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
+        respuesta = recibir_operacion(socket_storage);
+        if(respuesta==ALL_OK)
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        else
+            err_instruccion(respuesta);
         break;
+
     case TRUNCATE:
-        printf("%s\n",array_tokens[0]);
-
+        file_size = atoi(instruccion[2]);
+        p_instruccion = crear_paquete(TRUNCATE_FILE);
+        agregar_a_paquete(p_instruccion,file_name, strlen(file_name) + 1);
+        agregar_a_paquete(p_instruccion,file_tag, strlen(file_tag) + 1);
+        agregar_uint32_a_paquete(p_instruccion, file_size);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
+        respuesta = recibir_operacion(socket_storage);
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        }
+        else{
+            err_instruccion(respuesta);
+        }         
         break;
-    case WRITE:
-        printf("%s\n",array_tokens[0]);
 
-        break;
-    case READ:
-        printf("%s\n",array_tokens[0]);
+    case WRITE: //incompleto
+        direccion_base = atoi(instruccion[2]);
+        contenido = instruccion[3];
 
-        break;
+
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        }
+        else{
+            err_instruccion(respuesta);
+        }         
+        break;      
+
+    case READ: //incompleto
+        direccion_base = atoi(instruccion[2]);
+        file_size = atoi(instruccion[3]);
+        break;        
+
     case TAG:
-        printf("%s\n",array_tokens[0]);
+        char* archivo_destino[2]= {0};
+        separar_segun_delimitador(instruccion[2],archivo_destino,":");
+        char* file_name_dest = archivo_destino[0];
+        char* file_tag_dest = archivo_destino[1];
+        
+        p_instruccion = crear_paquete(TAG_FILE);
+        agregar_a_paquete(p_instruccion, file_name, strlen(file_name) + 1);
+        agregar_a_paquete(p_instruccion,file_tag, strlen(file_tag) + 1);
+        agregar_a_paquete(p_instruccion, file_name_dest, strlen(file_name_dest) + 1);
+        agregar_a_paquete(p_instruccion,file_tag_dest, strlen(file_tag_dest) + 1);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
 
+        respuesta = recibir_operacion(socket_storage);
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        }
+        else{
+            err_instruccion(respuesta);
+        } 
         break;
+        
     case COMMIT:
-        printf("%s\n",array_tokens[0]);
+        p_instruccion = crear_paquete(COMMIT_TAG);
+        agregar_a_paquete(p_instruccion, file_name, strlen(file_name) + 1);
+        agregar_a_paquete(p_instruccion,file_tag, strlen(file_tag) + 1);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
 
+        respuesta = recibir_operacion(socket_storage);
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        }
+        else{
+            err_instruccion(respuesta);
+        }         
         break;
+
     case FLUSH:
-        printf("%s\n",array_tokens[0]);
+
 
         break;
     case DELETE:
-        printf("%s\n",array_tokens[0]);
+        p_instruccion = crear_paquete(DELETE_TAG);
+        agregar_a_paquete(p_instruccion, file_name, strlen(file_name) + 1);
+        agregar_a_paquete(p_instruccion,file_tag, strlen(file_tag) + 1);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
 
+        respuesta = recibir_operacion(socket_storage);
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        }
+        else{
+            err_instruccion(respuesta);
+        }    
         break;
     case END:
-        printf("%s\n",array_tokens[0]);
-
+        devolver_query();
         break;
     case INVALID:
-        printf("No se reconoce operacion: %s\n", array_tokens[0]);
+        log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
     default:
         break;
     } 
-
-    
 }
 
+
+void err_instruccion(int interrupcion_recibida){
+    log_warning(logger,"Llego una interrupcion de storage");
+    switch (interrupcion_recibida)
+    {
+    case NO_FILE:
+        enviar_interrupcion("Una operación quiere realizar una acción sobre un File:Tag que no existe");
+        break;
+    case FILE_EXIST:
+        enviar_interrupcion("La operación CREATE o la operación TAG intentan crear un un File:Tag que ya existen.");
+        break;
+    case NO_STORAGE:
+        enviar_interrupcion("Al intentar asignar un nuevo bloque físico, no se encuentra ninguno disponible.");
+        break;
+    case BLOCKED_WRITE:
+        enviar_interrupcion("Una query intenta escribir o truncar un File:Tag que se encuentre en estado COMMITED.");
+        break;
+    case NO_TAG_STORAGE:
+        enviar_interrupcion("Una query intenta leer o escribir por fuera del tamaño del File:Tag.");
+        break;   
+    default:
+        log_warning(logger,"no se entendio la respuesta de storage");
+        break;
+    }
+}
+
+void enviar_interrupcion(char* mensaje){
+     t_paquete* paquete;
+     enviar_handshake(socket_master,DEVOLVER_QUERY);
+     paquete = crear_paquete(DEVOLVER_QUERY);
+     agregar_a_paquete(paquete,mensaje,strlen(mensaje));
+     enviar_paquete(paquete,socket_master);
+     eliminar_paquete(paquete);
+}
 
 static instruccion_map tabla_instrucciones[] = {
     {"CREATE", CREATE},
@@ -147,7 +285,20 @@ tipo_instruccion obtener_tipo_instruccion(char* token) {
     return INVALID;
 }
 
+void separar_segun_delimitador(char* linea,char* palabra[],char* delimitador){
+    char* token = strtok(linea,delimitador);
+    int i=0;
 
+    while (token != NULL) {
+        if(token[strlen(token) - 1] == '\n'){
+            printf("modifique el salto de %s",token); 
+            token[strlen(token) - 1] = '\0';
+        }
+        palabra[i] = token;
+        token = strtok(NULL, " \n");
+        i++;
+    }
+}
 
 void recorrer_array(char* array[]){
     for (int j = 0; j < 5; j++) {
@@ -155,6 +306,29 @@ void recorrer_array(char* array[]){
             printf("Token %d: %s\n", j, array[j]);
         }
     }
+}
+
+bool hay_interrupcion(){
+
+    uint32_t op_code;
+    int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
+
+    if(bytes == sizeof(uint32_t) && op_code == FINALIZAR_QUERY){
+        recibir_operacion(socket_master) == FINALIZAR_QUERY;
+        return true;
+    }
+    else
+        return false;
+
+}
+
+void devolver_query(){
+
+    t_paquete* paquete = crear_paquete(DEVOLVER_QUERY);
+    agregar_uint32_a_paquete(paquete, query->id);
+    enviar_paquete(paquete,socket_master);
+    eliminar_paquete(paquete);
+
 }
 
 

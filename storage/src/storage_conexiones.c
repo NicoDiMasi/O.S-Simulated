@@ -24,14 +24,23 @@ int esperar_worker(int socket_servidor) {
 
 void* manejar_worker(void* socket_cliente_ptr) {
     int socket_cliente = *(int*)socket_cliente_ptr;
+    t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
+    paquete_de_worker->buffer = malloc(sizeof(t_buffer));
     free(socket_cliente_ptr);
 
     char buffer[1024];
     int bytes_recibidos;
 
-    while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
-        
-        int op_code_storage = recibir_handshake(socket_cliente);
+    
+    //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
+     while(1){
+
+        recv(socket_cliente, &(paquete_de_worker->codigo_operacion), sizeof(uint32_t), 0);
+        recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), 0);
+        paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
+        recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, 0);
+
+        int op_code_storage = paquete_de_worker->codigo_operacion;
 
         switch (op_code_storage)
         {
@@ -48,7 +57,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
             break;
         case COMMIT_TAG:
                 
-                enviar_handshake(socket_cliente,ALL_OK);
+                enviar_handshake(socket_cliente,NO_FILE);
             break;
         case WRITE_BLOCK:
                 
@@ -67,7 +76,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
             break;
         }
     }
-
+    free(paquete_de_worker);
     log_info(storage_logger, "Cliente desconectado.");
     close(socket_cliente);
     return NULL;

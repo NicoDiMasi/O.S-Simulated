@@ -5,37 +5,54 @@
 
 //globales
 t_log* logger;
-int Worker_ID;
+uint32_t Worker_ID;
 worker_config *config_global;
+query_t *query = NULL;
+
 int socket_master;
 int socket_storage;
+void* espacio_memoria;
 
 
 int main(int argc, char* argv[]) {
+    //t_query_path* query_path = malloc(sizeof(t_query_path));
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
 
     if(argc != 2){
-        log_error(logger, "Parametros insuficientes.");
+        log_error(logger, "Parametros insuficientes. (Uso: ./bin/worker <ID>)");
         return 0;
     }
     
     config_global = malloc(sizeof(worker_config));
     char* endptr;
-    Worker_ID = (int) strtol(argv[1], &endptr, 10);
+
+    Worker_ID = (uint32_t) strtol(argv[1], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
+    
 
-    //Inicializo config y conexiones
-    inicializar_worker();
+    //inicializar_worker(argv[1]);
+    inicializar_worker("worker.config");
+
+    query_interpreter();
 
 
-   // query_interpreter();
-
-
-
+    //free(ruta_absoluta);
     log_destroy(logger);
     destruir_config(config_global);
     close(socket_master);
     close(socket_storage);
 
     return 0;
+}
+
+
+char* concatenate(const char* str1, const char* str2) {
+    char* result = malloc(strlen(str1) + strlen(str2) + 1);
+    if (result == NULL) {
+        log_error(logger,"Error al crear la cadena concatenada");
+        return NULL;
+    }
+    strcpy(result, str1);
+    strcat(result, str2);
+    return result;
 }
