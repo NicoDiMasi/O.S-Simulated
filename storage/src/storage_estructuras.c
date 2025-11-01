@@ -21,22 +21,16 @@ void borrar_estructuras(char *directorio_raiz){
 }
 
 void inicializar_estructuras(char *directorio_raiz){
-    char *ruta_superblock,*ruta_bitmap, *ruta_blocks_hash, *ruta_physical_blocks, *ruta_files;
+    char *ruta_bitmap, *ruta_blocks_hash, *ruta_physical_blocks, *ruta_files;
     //creo los directorios
     if(punto_montaje(directorio_raiz)){
         log_error(storage_logger,"Error al crear/encontrar el directorio raiz");
         exit(EXIT_FAILURE);
     }
-    ruta_superblock = concatenate(directorio_raiz,"/superblock.config");
     ruta_bitmap = concatenate(directorio_raiz, "/bitmap.bin");
     ruta_blocks_hash = concatenate(directorio_raiz, "/blocks_hash_index.config");
     ruta_physical_blocks = concatenate(directorio_raiz, "/physical_blocks");
     ruta_files = concatenate(directorio_raiz, "/files");
-
-    if(crear_superblock(ruta_superblock)){
-        log_error(storage_logger,"Error al crear el superblock.config");
-        exit(EXIT_FAILURE);
-    }
    
     int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
     int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque;
@@ -76,25 +70,6 @@ int punto_montaje(char* directorio_raiz){
     return 0;
 }
 
-int crear_superblock(char* ruta_superblock){
-    FILE* ptr_f;
-    ptr_f = fopen(ruta_superblock,"a+");
-    if (ptr_f == NULL) {
-        log_error(storage_logger,"Error al abrir o crear el archivo!\n");
-        fclose(ptr_f);
-        return -1; // Indica un error
-    }
-    fseek(ptr_f, 0, SEEK_END);
-    long size = ftell(ptr_f);
-
-    if (size == 0) {
-        // Archivo vacío → escribimos lo que queremos
-        fputs("FS_SIZE=4096\n", ptr_f);
-        fputs("BLOCK_SIZE=128\n", ptr_f);
-    }
-    fclose(ptr_f);
-    return EXIT_SUCCESS;
-}
 
 int crear_bitmap(char* ruta_bitmap,int cantidad_bloques){
     FILE* ptr_f;
@@ -121,8 +96,9 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
     }
     char* id;
     char* mensaje = "";
+
     for(int i = 0;cantidad_bloques>=i;i++){
-        if(esta_ocupado(i,cantidad_bloques)){
+        if(esta_ocupado(i, cantidad_bloques)){
             id = crypto_md5(bloques[i],sizeof(config_get_int_value(superblock_config,"BLOCK_SIZE")));
             mensaje = id;
             strcat(mensaje,"=");
@@ -197,7 +173,34 @@ char* concatenate(const char* str1, const char* str2) {
     return result;
 }
 
-int esta_ocupado(int posicion_bloque,int cantidad_bloques){
-    //tienen que leer el archivo bitmap y ver si ese bloque esta en ocupado
-    return 1;
+t_list* esta_ocupado(int cantidad_bloques){
+
+    int bitmap_size = cantidad_bloques / 8;
+    char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
+    char bitmap_path[PATH_MAX];
+    snprintf(bitmap_path, PATH_MAX, "%s/bitmap.bin", punto_montaje);
+    log_debug(storage_logger, "PATH = %s", bitmap_path);
+
+    // lock
+    FILE* bitmap = fopen(bitmap_path, "r+");
+    char* bitarray = malloc(bitmap_size);
+    fseek(bitmap, 0, SEEK_SET);
+    fread(bitarray, bitmap_size, 1, bitmap);
+    t_bitarray* bitmap_array = bitarray_create_with_mode(bitarray, bitmap_size, LSB_FIRST);
+    
+    t_list* lista_ocupados = list_create();
+
+    for(int i = 0; i < cantidad_bloques; i++){
+        if(bitarray_test_bit(bitmap_array, i)){
+            list_add(lista_ocupados, i);
+        }
+    }
+    
+    fseek(bitmap, 0, SEEK_SET);
+    fwrite(bitmap_array, bitmap_size, 1, bitmap);
+    bitarray_destroy(bitmap_array);
+    fclose(bitmap);
+    // unlock
+
+    return lista_ocupados;
 }
