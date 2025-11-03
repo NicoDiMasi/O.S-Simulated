@@ -68,8 +68,8 @@ typedef struct Nodo {
 t_paquete* recibir_paquete(int socket_cliente);
 t_worker_id* deserializar_worker_id(t_buffer* buffer);
 // Algoritmos de planificacion
-t_query* algoritmo_FIFO(int op, char *path_recibido);
-t_query* algoritmo_prioridades(int op, char *path_recibido, int prioridad_recibida, uint32_t pc1);
+t_query* algoritmo_FIFO(int op, t_query* query);
+t_query* algoritmo_prioridades(int op, t_query *query);
 /* Manejo de clientes */
 void* manejar_cliente_worker(void* socket_cliente_ptr);
 void* manejar_cliente_query(void* socket_cliente_ptr);
@@ -81,16 +81,18 @@ t_query* gestiona_envios(char *alg_planificacion);
 /* Serialización */
 void serializar_query(t_paquete* paquete, t_query* query);
 t_query* deserializar_query(t_buffer* buffer);
-
+void armar_query(uint32_t worker_id);
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);
 void set_estado(t_query *query, int dato );
 /* Timestamp */
 uint64_t obtener_timestamp();
-
+bool verifica_query_lista(uint32_t pid, t_list *lista);
 /* Creación y liberación de query */
 t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, uint32_t pc);
 void liberar_query(t_query* query);
 t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
+int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
+int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
 void inicializar_estructuras(void);
 #endif /* MASTER_H */

@@ -25,6 +25,8 @@ typedef enum {
 	DEVOLVER_QUERY,
     LECTURA,
 	DESALOJAR_QUERY,
+	QUERY_DESCONECTADA,
+	RECIBIR_CONTEXTO,
 	//Worker & Storage
 	//Protocolos de funciones/ordenes
 	CREATE_FILE,
