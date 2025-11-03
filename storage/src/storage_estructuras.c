@@ -1,4 +1,5 @@
 #include "include/storage.h"
+int tam_bloque;
 
 void borrar_estructuras(char *directorio_raiz){
     char command[256];
@@ -32,7 +33,7 @@ void inicializar_estructuras(char *directorio_raiz){
     ruta_physical_blocks = concatenate(directorio_raiz, "/physical_blocks");
     ruta_files = concatenate(directorio_raiz, "/files");
    
-    int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
+    tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
     int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque;
 
     char bloques[cantidad_bloques][tam_bloque];
@@ -41,12 +42,12 @@ void inicializar_estructuras(char *directorio_raiz){
         log_error(storage_logger,"Error al crear el bitmap.bin");
         exit(EXIT_FAILURE);
     }
-    if(crear_block_hash(ruta_blocks_hash,cantidad_bloques,tam_bloque,bloques)){
-        log_error(storage_logger,"Error al crear el blocks_hash_index.config");
-        exit(EXIT_FAILURE);
-    }
     if(crear_physical_blocks(ruta_physical_blocks,cantidad_bloques,tam_bloque)){
         log_error(storage_logger,"Error al crear el directorio physical_blocks");
+        exit(EXIT_FAILURE);
+    }
+    if(crear_block_hash(ruta_blocks_hash,cantidad_bloques,tam_bloque,bloques)){
+        log_error(storage_logger,"Error al crear el blocks_hash_index.config");
         exit(EXIT_FAILURE);
     }
     if(crear_files(ruta_files)){
@@ -93,6 +94,7 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
     char mensaje[50];
     char ruta_bloque_ocupado[51];
     char* contenido_bloque;
+    int posicion_bloque;
     //reviso que se cree bien el archivo 
     FILE* ptr_f = fopen(ruta_blocks_hash,"w");
     if (ptr_f == NULL) {
@@ -101,10 +103,14 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
     }
     //obtengo la lista de bloques fisicos ocupados y luego lo recorro
     t_list* lista_bloques_ocupados = esta_ocupado(cantidad_bloques);
+    if(sizeof(lista_bloques_ocupados == 0)){
+        log_warning(storage_logger,"lista de bloques ocupados vacia");
+        return 0;
+    }
     for(int i = 0;cantidad_bloques>=i;i++){
-            int* posicion_bloque = list_get(lista_bloques_ocupados, i);
+            posicion_bloque = list_get(lista_bloques_ocupados, i);
             //armo leo el directorio physical_blocks para obtener el contenido
-            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%04d.dat",*posicion_bloque);
+            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%04d.dat",posicion_bloque);
             FILE* archivo_bloque = fopen(ruta_bloque_ocupado,"r");
             fread(&contenido_bloque,1,tam_bloque,archivo_bloque);
             //genero el hash y lo escribo en el archivo
@@ -205,9 +211,7 @@ t_list* esta_ocupado(int cantidad_bloques){
 
     for(int i = 0; i < cantidad_bloques; i++){
         if(bitarray_test_bit(bitmap_array, i)){
-            int* valor = malloc(sizeof(int));
-            *valor = i;
-            list_add(lista_ocupados, valor);
+            list_add(lista_ocupados, i);
         }
     }
     

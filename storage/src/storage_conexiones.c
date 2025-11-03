@@ -23,7 +23,10 @@ int esperar_worker(int socket_servidor) {
 }
 
 void* manejar_worker(void* socket_cliente_ptr) {
+    int worker_id;
     int socket_cliente = *(int*)socket_cliente_ptr;
+    send(socket_cliente,tam_bloque,sizeof(uint32_t),0);
+    recv(socket_cliente,&worker_id,sizeof(uint32_t),0);
     t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
     paquete_de_worker->buffer = malloc(sizeof(t_buffer));
     free(socket_cliente_ptr);
