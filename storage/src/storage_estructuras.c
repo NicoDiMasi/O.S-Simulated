@@ -89,24 +89,35 @@ int crear_bitmap(char* ruta_bitmap,int cantidad_bloques){
 }
 
 int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]){
+    int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");    char* id;
+    char mensaje[50];
+    char ruta_bloque_ocupado[51];
+    char* contenido_bloque;
+    //reviso que se cree bien el archivo 
     FILE* ptr_f = fopen(ruta_blocks_hash,"w");
     if (ptr_f == NULL) {
         log_error(storage_logger,"Error al abrir o crear el archivo!\n");
         return -1; // Indica un error
     }
-    char* id;
-    char mensaje[20];
+    //obtengo la lista de bloques fisicos ocupados y luego lo recorro
+    t_list* lista_bloques_ocupados = esta_ocupado(cantidad_bloques);
     for(int i = 0;cantidad_bloques>=i;i++){
-        if(esta_ocupado(cantidad_bloques)){
-            id = crypto_md5(bloques[i],sizeof(config_get_int_value(superblock_config,"BLOCK_SIZE")));
-            sprintf(mensaje, "=block%04d\n", i);
-            size_t total = strlen(id) + strlen(mensaje) + 1;
-            char* resultado = malloc(total);
-            strcpy(resultado, id);
-            strcat(resultado, mensaje);
-            fwrite(resultado,strlen(resultado),1,ptr_f);
-            free(resultado);
-        }
+            //armo leo el directorio physical_blocks para obtener el contenido
+            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%04d.dat",lista_bloques_ocupados[i]);
+            FILE* archivo_bloque = fopen(ruta_bloque_ocupado,"r");
+            fread(&contenido_bloque,1,tam_bloque,archivo_bloque);
+            //genero el hash y lo escribo en el archivo
+            id = crypto_md5(contenido_bloque,sizeof(tam_bloque));
+            sprintf(mensaje, "%s=block%04d\n",id, i);
+            size_t tamanio_texto = strlen(mensaje);
+            fseek(ptr_f, 0, SEEK_END);        
+            long tamanio_archivo = ftell(ptr_f); 
+            ftruncate(ptr_f, tamanio_archivo + tamanio_texto);
+            void* mapeo = mmap(NULL, tamanio_archivo + tamanio_texto, PROT_READ | PROT_WRITE, MAP_SHARED, ptr_f, 0);
+            memcpy((char*)mapeo + tamanio_archivo, mensaje, tamanio_texto);
+            msync(mapeo, tamanio_archivo + tamanio_texto, MS_SYNC);
+            munmap(mapeo, tamanio_archivo + tamanio_texto);
+            fclose(archivo_bloque);
     }
     free(id);
     fclose(ptr_f);
