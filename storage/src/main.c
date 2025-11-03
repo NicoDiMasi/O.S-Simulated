@@ -10,6 +10,7 @@ int main(int argc, char* argv[]) {
     //inicializo los loggers
     storage_logger = log_create("storage.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
     storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
+
     //inicializo el config
     config = config_create("storage.config");
     if(config == NULL){
@@ -17,14 +18,18 @@ int main(int argc, char* argv[]) {
         exit(EXIT_FAILURE);
     }
     char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
-    superblock_config = config_create(concatenate(directorio_raiz, "/superblock.config"));
+
     //Inicializo estructuras
     char* fresh_start = config_get_string_value(config, "FRESH_START");
+    superblock_config = config_create(concatenate(directorio_raiz, "/superblock.config"));
     if(strcmp(fresh_start, "TRUE") == 0){
         borrar_estructuras(directorio_raiz);
         log_debug(storage_logger,"FRESH_START = TRUE, se borran las estructuras anteriores");
+        inicializar_estructuras(directorio_raiz);
+        crear_initial_file();
+    } else{
+        inicializar_estructuras(directorio_raiz);
     }
-    inicializar_estructuras(directorio_raiz);
 
     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
     //pongo a escuchar al servidor
@@ -52,5 +57,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-
-
+void crear_initial_file(void){
+    crear_file("initial_file", "BASE");
+    truncado_file("initial_file", "BASE", config_get_int_value(superblock_config, "BLOCK_SIZE"));
+}

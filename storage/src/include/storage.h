@@ -6,10 +6,10 @@
 #define STORAGE_LOG_PATH_DEBUGGING "./logs/storage-debugging.log"
 
 // Bibliotecas static utils
-#include "../../utils/include/commons_all.h"
-#include "../../utils/include/utils.h"
-#include "../../utils/include/connections.h"
-#include "../../utils/include/protocol.h"
+#include "../../../utils/include/utils.h"
+#include "../../../utils/include/connections.h"
+#include "../../../utils/include/protocol.h"
+#include <stdio.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,12 +23,14 @@
 
 // Defines operaciones
 #define DEF_METADATA "TAMANIO=0\nBLOCKS=[]\nESTADO=WORK_IN_PROGRESS"
+#define PATH_MAX 300
 
 // Variables globales
 extern t_log *storageDebugger_logger;
 extern t_log *storage_logger;
 extern t_config *config;
 extern t_config* superblock_config;
+extern int tam_bloque;
 
 // =========================================================================================================================================
 
@@ -44,6 +46,11 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
 
 // Busca los bloques libres y los asigna a un tag de un archivo
 t_list* asignar_bloques(char* path_file, char* path_tag, int block_q);
+
+// Crea los bloques logicos de para un tag
+void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
+
+// =========================================================================================================================================
 
 // storage_conexiones.c
 /**
@@ -77,8 +84,6 @@ char* formatear_lista_config(t_list* lista, char* lista_asignados);
 
 int punto_montaje(char* directorio_raiz);
 
-int crear_superblock(char* ruta_superblock);
-
 int crear_bitmap(char* ruta_bitmap,int cantidad_bloques);
 
 int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]);
@@ -96,7 +101,7 @@ char* concatenate(const char* str1, const char* str2);
 // Borra las estructuras de almacenamiento
 void borrar_estructuras(char *directorio_raiz);
 
-int esta_ocupado(int posicion_bloque,int cantidad_bloques);
+t_list* esta_ocupado(int cantidad_bloques);
 
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -104,6 +109,9 @@ int esta_ocupado(int posicion_bloque,int cantidad_bloques);
 
 // Libera memoria y cierra loggers
 void storage_destroy(t_config* config, t_log* storage_logger, t_log* storageDebugger_logger);
+
+// Crea el archivo inicial del FS
+void crear_initial_file(void);
 
 // =========================================================================================================================================
 

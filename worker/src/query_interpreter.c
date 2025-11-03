@@ -24,6 +24,8 @@ void query_interpreter(){
 
     uint32_t op = recibir_operacion(socket_master);
 
+    log_info(logger,"%d",op);
+
     if(op == EJECUTAR_QUERY){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
@@ -46,7 +48,7 @@ void query_interpreter(){
 
     }
 
-    sprintf(query->path, "%s/%d.qry", config_global->path_queries, query->id);
+    sprintf(query->path, "%s/1.qry", config_global->path_queries, query->id);
     
     FILE* fp = fopen(query->path,"r+");
     char *line = NULL;
@@ -57,8 +59,11 @@ void query_interpreter(){
 
     if (!fp)
         perror(msg);
-    else
-        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->id, query->path);
+    else{
+        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",1, query->path);
+        //log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->id, query->path);
+
+    }
     
 
     //proceso linea x linea de la query
@@ -320,7 +325,7 @@ bool hay_interrupcion(){
 void devolver_query(){
 
     t_paquete* paquete = crear_paquete(DEVOLVER_QUERY);
-    agregar_uint32_a_paquete(paquete, query_id);
+    agregar_uint32_a_paquete(paquete, query->id);
     enviar_paquete(paquete,socket_master);
     eliminar_paquete(paquete);
 
