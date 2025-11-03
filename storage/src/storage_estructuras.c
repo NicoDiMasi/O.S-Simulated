@@ -89,7 +89,7 @@ int crear_bitmap(char* ruta_bitmap,int cantidad_bloques){
 }
 
 int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]){
-    int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");    char* id;
+    char* id;
     char mensaje[50];
     char ruta_bloque_ocupado[51];
     char* contenido_bloque;
@@ -102,8 +102,9 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
     //obtengo la lista de bloques fisicos ocupados y luego lo recorro
     t_list* lista_bloques_ocupados = esta_ocupado(cantidad_bloques);
     for(int i = 0;cantidad_bloques>=i;i++){
+            int* posicion_bloque = list_get(lista_bloques_ocupados, i);
             //armo leo el directorio physical_blocks para obtener el contenido
-            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%04d.dat",lista_bloques_ocupados[i]);
+            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%04d.dat",*posicion_bloque);
             FILE* archivo_bloque = fopen(ruta_bloque_ocupado,"r");
             fread(&contenido_bloque,1,tam_bloque,archivo_bloque);
             //genero el hash y lo escribo en el archivo
@@ -204,7 +205,9 @@ t_list* esta_ocupado(int cantidad_bloques){
 
     for(int i = 0; i < cantidad_bloques; i++){
         if(bitarray_test_bit(bitmap_array, i)){
-            list_add(lista_ocupados, i);
+            int* valor = malloc(sizeof(int));
+            *valor = i;
+            list_add(lista_ocupados, valor);
         }
     }
     
