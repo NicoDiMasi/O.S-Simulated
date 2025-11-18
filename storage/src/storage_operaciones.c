@@ -87,6 +87,20 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     return EXIT_SUCCESS;
 }
 
+int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
+    char* path_original = obtener_path_tag(nombre_file,tag_original);
+    char* path_destino = obtener_path_tag(nombre_file,tag_destino);
+    copiar_directorio(path_original,path_destino);
+    log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
+    char path_metadata[PATH_MAX];
+    snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_destino);
+    modificar_estado(path_metadata,"WORK_IN_PROGRESS");
+    free(path_original);
+    free(path_destino);
+    //faltaria hacer los casos por si no funciona
+    return EXIT_SUCCESS;
+}
+
 t_list* asignar_bloques(char* path_file, char* path_tag, int block_q){
 
     // int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
@@ -153,13 +167,91 @@ void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
     snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block0.dat", config_get_string_value(config, "PUNTO_MONTAJE"));
 
     for (int i = 0; i < block_q; i++) {
-        snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%d.dat", path_tag, offset + i);
+        snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, offset + i);
         log_debug(storage_logger, "Physical block = %s - Logical block = %s", path_physical, path_logical);
-
         if (link(path_physical, path_logical) == -1) {
             log_error(storage_logger, "Error al crear los bloques lógicos");
             exit(EXIT_FAILURE);
         }
 
     }
+}
+
+
+char* obtener_path_tag(const char* file,const char* tag){
+     char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
+
+    char* path_tag = malloc(PATH_MAX);
+    if (path_tag == NULL) {
+        perror("malloc");
+        return NULL;
+    }
+
+    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", punto_montaje, file, tag);
+    return path_tag;  // el llamador debe hacer free(path_tag)
+}
+
+void copiar_archivo(const char* origen, const char* destino) {
+    FILE* src = fopen(origen, "rb");
+    FILE* dst = fopen(destino, "wb");
+    if (!src || !dst) {
+        perror("Error al abrir archivo");
+        if (src) fclose(src);
+        if (dst) fclose(dst);
+        return;
+    }
+
+    char buffer[4096];
+    size_t bytes;
+    while ((bytes = fread(buffer, 1, sizeof(buffer), src)) > 0) {
+        fwrite(buffer, 1, bytes, dst);
+    }
+
+    fclose(src);
+    fclose(dst);
+}
+
+//copia un directorio y lo pega en otro
+void copiar_directorio(const char* origen, const char* destino) {
+    DIR* dir = opendir(origen);
+    if (!dir) {
+        perror("No se pudo abrir el directorio origen");
+        return;
+    }
+
+    mkdir(destino, 0755);  // crea el directorio destino
+
+    struct dirent* entrada;
+    while ((entrada = readdir(dir)) != NULL) {
+        if (strcmp(entrada->d_name, ".") == 0 || strcmp(entrada->d_name, "..") == 0)
+            continue;
+
+        char ruta_origen[PATH_MAX];
+        char ruta_destino[PATH_MAX];
+        snprintf(ruta_origen, PATH_MAX, "%s/%s", origen, entrada->d_name);
+        snprintf(ruta_destino, PATH_MAX, "%s/%s", destino, entrada->d_name);
+
+        struct stat st;
+        stat(ruta_origen, &st);
+
+        if (S_ISDIR(st.st_mode)) {
+            copiar_directorio(ruta_origen, ruta_destino);  // recursivo
+        } else if (S_ISREG(st.st_mode)) {
+            copiar_archivo(ruta_origen, ruta_destino);
+        }
+    }
+
+    closedir(dir);
+}
+
+void modificar_estado(const char* path, const char* nuevo_estado) {
+    t_config* metadata = config_create(path);
+    if (metadata == NULL) {
+        perror("No se pudo abrir metadata.config");
+        return;
+    }
+
+    config_set_value(metadata, "ESTADO", nuevo_estado);
+    config_save(metadata);   // guarda los cambios en el archivo
+    config_destroy(metadata);
 }
