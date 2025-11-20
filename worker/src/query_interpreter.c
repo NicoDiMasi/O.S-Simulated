@@ -24,31 +24,23 @@ void query_interpreter(){
 
     uint32_t op = recibir_operacion(socket_master);
 
-    log_info(logger,"%d",op);
-
     if(op == EJECUTAR_QUERY){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
-
         void* stream = malloc(buffer_size);
         recv(socket_master, stream, buffer_size, MSG_WAITALL);
-        uint32_t tamanio_queryID, tamanio_queryPC;
 
         int desplazamiento = 0;
-        memcpy(&tamanio_queryID, stream + desplazamiento, sizeof(uint32_t));
-        desplazamiento += sizeof(uint32_t);
 
         memcpy(&query->id, stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
 
-        memcpy(&tamanio_queryPC, stream + desplazamiento, sizeof(uint32_t));
-        desplazamiento += sizeof(uint32_t);
-
         memcpy(&query->pc, stream + desplazamiento, sizeof(uint32_t));
 
+        free(stream);
     }
-
-    sprintf(query->path, "%s/1.qry", config_global->path_queries, query->id);
+    log_info(logger,"%d",query->id);
+    sprintf(query->path, "%s/%d.qry", config_global->path_queries, query->id);
     
     FILE* fp = fopen(query->path,"r+");
     char *line = NULL;
@@ -60,8 +52,7 @@ void query_interpreter(){
     if (!fp)
         perror(msg);
     else{
-        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",1, query->path);
-        //log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: %s",query->id, query->path);
+        log_info(logger, "## Query %d: Se recibe la Query. El path de operaciones es: TP_ROOT/%s",query->id, query->path);
 
     }
     
