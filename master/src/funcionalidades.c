@@ -414,8 +414,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     // int query_id = recibir_handshake(socket_worker);
 
     uint32_t op_code = recibir_operacion(socket_worker);
-
-    log_debug(logger, "Recibida la operacion: %s", opcode_to_string(op_code));
+    log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op_code), op_code);
     fflush(stdout);
 
     switch (op_code)
@@ -437,8 +436,8 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
         uint32_t queryID_mock = 1; // simula queryID
         uint32_t queryPC_mock = 0; // simula queryPC
         t_paquete *paqueteTest = crear_paquete(EJECUTAR_QUERY);
-        agregar_uint32_a_paquete(paqueteTest, &queryID_mock);
-        agregar_uint32_a_paquete(paqueteTest, &queryPC_mock);
+        agregar_uint32_a_paquete(paqueteTest, queryID_mock);
+        agregar_uint32_a_paquete(paqueteTest, queryPC_mock);
         enviar_paquete(paqueteTest, socket_worker);
         eliminar_paquete(paqueteTest);
         break;

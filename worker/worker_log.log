@@ -410,3 +410,144 @@
 [ERROR] 21:32:50:670 LOGGER/(9539:9539): Parametros insuficientes.
 [ERROR] 21:35:12:604 LOGGER/(10386:10386): Parametros insuficientes.
 [ERROR] 21:35:57:805 LOGGER/(11201:11201): Parametros insuficientes.
+[INFO] 03:30:53:601 LOGGER/(2657:2657): Worker iniciado (ID: 2)
+[ERROR] 03:30:53:602 LOGGER/(2657:2657): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 03:30:53:602 LOGGER/(2657:2657): No se logro realizar la conexion con el servidor Master.
+[INFO] 03:31:11:829 LOGGER/(2797:2797): Worker iniciado (ID: 2)
+[INFO] 03:31:11:829 LOGGER/(2797:2797): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:40:48:844 LOGGER/(3629:3629): Worker iniciado (ID: 2)
+[INFO] 03:40:48:844 LOGGER/(3629:3629): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:46:13:575 LOGGER/(4037:4037): Worker iniciado (ID: 2)
+[INFO] 03:46:13:575 LOGGER/(4037:4037): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:46:29:356 LOGGER/(4183:4183): Worker iniciado (ID: 2)
+[INFO] 03:46:29:356 LOGGER/(4183:4183): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:53:29:209 LOGGER/(4578:4578): Worker iniciado (ID: 2)
+[INFO] 03:53:29:209 LOGGER/(4578:4578): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:53:29:253 LOGGER/(4578:4578): 9
+[INFO] 03:53:29:253 LOGGER/(4578:4578): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 03:53:29:254 LOGGER/(4578:4578): ## Query 272829944: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:53:29:254 LOGGER/(4578:4578): Llego una interrupcion de storage
+[WARNING] 03:53:29:254 LOGGER/(4578:4578): no se entendio la respuesta de storage
+[INFO] 03:53:48:344 LOGGER/(4813:4813): Worker iniciado (ID: 2)
+[INFO] 03:53:48:344 LOGGER/(4813:4813): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:53:48:385 LOGGER/(4813:4813): 9
+[INFO] 03:53:48:385 LOGGER/(4813:4813): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 03:53:48:385 LOGGER/(4813:4813): ## Query 932380152: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:53:48:385 LOGGER/(4813:4813): Llego una interrupcion de storage
+[WARNING] 03:53:48:385 LOGGER/(4813:4813): no se entendio la respuesta de storage
+[INFO] 03:55:28:148 LOGGER/(4939:4939): Worker iniciado (ID: 2)
+[INFO] 03:55:28:201 LOGGER/(4939:4939): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:55:28:247 LOGGER/(4939:4939): 9
+[INFO] 03:55:28:251 LOGGER/(4939:4939): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 03:55:28:257 LOGGER/(4939:4939): ## Query 932380152: FETCH - Program Counter: 0 - CREATE
+[WARNING] 03:55:28:262 LOGGER/(4939:4939): Llego una interrupcion de storage
+[WARNING] 03:55:28:263 LOGGER/(4939:4939): no se entendio la respuesta de storage
+[INFO] 03:59:28:613 LOGGER/(5109:5109): Worker iniciado (ID: 2)
+[INFO] 03:59:28:613 LOGGER/(5109:5109): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 03:59:28:657 LOGGER/(5109:5109): 9
+[INFO] 03:59:28:657 LOGGER/(5109:5109): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 03:59:28:657 LOGGER/(5109:5109): ## Query 932380148: FETCH - Program Counter: 932380152 - CREATE
+[WARNING] 03:59:28:657 LOGGER/(5109:5109): Llego una interrupcion de storage
+[WARNING] 03:59:28:657 LOGGER/(5109:5109): no se entendio la respuesta de storage
+[INFO] 04:00:05:829 LOGGER/(5420:5420): Worker iniciado (ID: 2)
+[INFO] 04:00:05:829 LOGGER/(5420:5420): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:00:05:874 LOGGER/(5420:5420): 9
+[INFO] 04:00:05:874 LOGGER/(5420:5420): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:00:05:874 LOGGER/(5420:5420): ## Query 1842490868: FETCH - Program Counter: 1842490872 - CREATE
+[WARNING] 04:00:05:874 LOGGER/(5420:5420): Llego una interrupcion de storage
+[WARNING] 04:00:05:874 LOGGER/(5420:5420): no se entendio la respuesta de storage
+[INFO] 04:05:47:135 LOGGER/(6047:6047): Worker iniciado (ID: 2)
+[INFO] 04:05:47:135 LOGGER/(6047:6047): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:05:47:135 LOGGER/(6047:6047): ANTES DE ENVIAR TEST: op=32 size=0
+[INFO] 04:05:47:178 LOGGER/(6047:6047): 9
+[INFO] 04:05:47:178 LOGGER/(6047:6047): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:05:47:178 LOGGER/(6047:6047): ## Query -1540473356: FETCH - Program Counter: -1540473352 - CREATE
+[WARNING] 04:05:47:178 LOGGER/(6047:6047): Llego una interrupcion de storage
+[WARNING] 04:05:47:178 LOGGER/(6047:6047): no se entendio la respuesta de storage
+[INFO] 04:09:05:259 LOGGER/(6192:6192): Worker iniciado (ID: 2)
+[INFO] 04:09:05:259 LOGGER/(6192:6192): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:09:05:260 LOGGER/(6192:6192): ANTES DE ENVIAR TEST: op=32 size=0
+[INFO] 04:09:05:302 LOGGER/(6192:6192): 9
+[INFO] 04:09:05:302 LOGGER/(6192:6192): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:11:52:089 LOGGER/(6403:6403): Worker iniciado (ID: 2)
+[INFO] 04:11:52:089 LOGGER/(6403:6403): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:11:52:089 LOGGER/(6403:6403): ANTES DE ENVIAR TEST: op=32 size=0
+[INFO] 04:11:52:135 LOGGER/(6403:6403): 9
+[INFO] 04:11:52:135 LOGGER/(6403:6403): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:15:45:098 LOGGER/(7070:7070): Worker iniciado (ID: 2)
+[INFO] 04:15:45:098 LOGGER/(7070:7070): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:15:45:098 LOGGER/(7070:7070): ANTES DE ENVIAR TEST: op=32 size=0
+[INFO] 04:15:45:142 LOGGER/(7070:7070): 9
+[INFO] 04:15:45:142 LOGGER/(7070:7070): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:16:42:782 LOGGER/(7282:7282): Worker iniciado (ID: 2)
+[ERROR] 04:16:42:783 LOGGER/(7282:7282): No se pudo conectar a 127.0.0.1:9001
+[ERROR] 04:16:42:783 LOGGER/(7282:7282): No se logro realizar la conexion con el servidor Master.
+[INFO] 04:16:55:502 LOGGER/(7359:7359): Worker iniciado (ID: 2)
+[INFO] 04:16:55:502 LOGGER/(7359:7359): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:16:55:545 LOGGER/(7359:7359): 9
+[INFO] 04:17:42:306 LOGGER/(7569:7569): Worker iniciado (ID: 2)
+[INFO] 04:17:42:306 LOGGER/(7569:7569): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:17:42:350 LOGGER/(7569:7569): 9
+[INFO] 04:17:42:350 LOGGER/(7569:7569): -1174671884
+[INFO] 04:18:50:943 LOGGER/(7738:7738): Worker iniciado (ID: 2)
+[INFO] 04:18:50:943 LOGGER/(7738:7738): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:18:50:985 LOGGER/(7738:7738): 9
+[INFO] 04:18:50:985 LOGGER/(7738:7738): -1174671884
+[INFO] 04:19:37:984 LOGGER/(7886:7886): Worker iniciado (ID: 2)
+[INFO] 04:19:37:985 LOGGER/(7886:7886): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:19:38:025 LOGGER/(7886:7886): 9
+[INFO] 04:19:38:025 LOGGER/(7886:7886): -1174671884
+[INFO] 04:20:05:554 LOGGER/(8045:8045): Worker iniciado (ID: 2)
+[INFO] 04:20:05:555 LOGGER/(8045:8045): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:20:05:599 LOGGER/(8045:8045): 9
+[INFO] 04:20:05:599 LOGGER/(8045:8045): -1174671884
+[INFO] 04:20:08:819 LOGGER/(8137:8137): Worker iniciado (ID: 2)
+[INFO] 04:20:08:819 LOGGER/(8137:8137): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:20:08:861 LOGGER/(8137:8137): 9
+[INFO] 04:20:08:861 LOGGER/(8137:8137): -1174671884
+[INFO] 04:20:37:290 LOGGER/(8290:8290): Worker iniciado (ID: 2)
+[INFO] 04:20:37:290 LOGGER/(8290:8290): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:20:37:333 LOGGER/(8290:8290): 9
+[DEBUG] 04:20:37:333 LOGGER/(8290:8290): 8
+[INFO] 04:20:37:333 LOGGER/(8290:8290): -1174671884
+[INFO] 04:21:39:600 LOGGER/(8465:8465): Worker iniciado (ID: 2)
+[INFO] 04:21:39:600 LOGGER/(8465:8465): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:21:39:641 LOGGER/(8465:8465): 9
+[DEBUG] 04:21:39:641 LOGGER/(8465:8465): 8
+[INFO] 04:21:39:641 LOGGER/(8465:8465): -1174671884
+[INFO] 04:23:04:623 LOGGER/(8887:8887): Worker iniciado (ID: 2)
+[INFO] 04:23:04:624 LOGGER/(8887:8887): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:23:04:666 LOGGER/(8887:8887): 9
+[DEBUG] 04:23:04:666 LOGGER/(8887:8887): 8
+[INFO] 04:23:04:666 LOGGER/(8887:8887): 1
+[INFO] 04:23:04:666 LOGGER/(8887:8887): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:23:04:666 LOGGER/(8887:8887): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 04:23:04:666 LOGGER/(8887:8887): Llego una interrupcion de storage
+[WARNING] 04:23:04:666 LOGGER/(8887:8887): no se entendio la respuesta de storage
+[INFO] 04:24:15:809 LOGGER/(9298:9298): Worker iniciado (ID: 2)
+[INFO] 04:24:15:810 LOGGER/(9298:9298): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 04:24:15:810 LOGGER/(9298:9298): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:24:15:853 LOGGER/(9298:9298): 9
+[DEBUG] 04:24:15:853 LOGGER/(9298:9298): 8
+[INFO] 04:24:15:853 LOGGER/(9298:9298): 1
+[INFO] 04:24:15:853 LOGGER/(9298:9298): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:24:15:853 LOGGER/(9298:9298): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 04:24:15:853 LOGGER/(9298:9298): Llego una interrupcion de storage
+[INFO] 04:25:30:447 LOGGER/(9788:9788): Worker iniciado (ID: 2)
+[INFO] 04:25:30:453 LOGGER/(9788:9788): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 04:25:30:453 LOGGER/(9788:9788): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:25:30:497 LOGGER/(9788:9788): 9
+[DEBUG] 04:25:30:497 LOGGER/(9788:9788): 8
+[INFO] 04:25:30:497 LOGGER/(9788:9788): 1
+[INFO] 04:25:30:497 LOGGER/(9788:9788): ## Query 1: Se recibe la Query. El path de operaciones es: ../query/queries/1.qry
+[INFO] 04:25:30:497 LOGGER/(9788:9788): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 04:25:30:497 LOGGER/(9788:9788): Llego una interrupcion de storage
+[INFO] 04:26:29:495 LOGGER/(10166:10166): Worker iniciado (ID: 2)
+[INFO] 04:26:29:496 LOGGER/(10166:10166): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 04:26:29:496 LOGGER/(10166:10166): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 04:26:29:545 LOGGER/(10166:10166): 9
+[DEBUG] 04:26:29:545 LOGGER/(10166:10166): 8
+[INFO] 04:26:29:545 LOGGER/(10166:10166): 1
+[INFO] 04:26:29:545 LOGGER/(10166:10166): ## Query 1: Se recibe la Query. El path de operaciones es: TP_ROOT/../query/queries/1.qry
+[INFO] 04:26:29:545 LOGGER/(10166:10166): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 04:26:29:545 LOGGER/(10166:10166): Llego una interrupcion de storage

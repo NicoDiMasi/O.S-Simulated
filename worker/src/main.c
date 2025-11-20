@@ -16,7 +16,7 @@ void* espacio_memoria;
 
 int main(int argc, char* argv[]) {
     //t_query_path* query_path = malloc(sizeof(t_query_path));
-    logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_INFO);
+    logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_DEBUG);
 
     if(argc != 2){
         log_error(logger, "Parametros insuficientes. (Uso: ./bin/worker <ID>)");
