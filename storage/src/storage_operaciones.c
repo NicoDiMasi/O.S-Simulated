@@ -104,13 +104,53 @@ int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
 int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido){
     char path_tag = obtener_path_tag(nombre_file,tag);
     char path_bloque[PATH_MAX];
-    snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%05d.dat",path_tag,numero_bloque);
+    snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat",path_tag,numero_bloque);
     contenido = leer_archivo_completo(path_bloque);
     if(contenido<= 0){
         log_warning(storage_logger,"contenido de bloque vacio");
         return EXIT_FAILURE;
     }
     log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d",nombre_file,tag,numero_bloque);
+    return EXIT_SUCCESS;
+}
+
+int eliminar_tag(char* nombre_file,char* tag){
+     char path_tag = obtener_path_tag(nombre_file,tag);
+     char path_metadata[PATH_MAX];
+     snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
+     t_config* metadata = config_create(path_metadata);
+     char** bloques = config_get_array_value(metadata, "BLOQUES");
+     config_destroy(metadata);
+     char path_physical[PATH_MAX];
+     char path_logical[PATH_MAX];
+    // Recorre y convierte a int
+    for (int i = 0; bloques[i] != NULL; i++) {
+        int bloque_fisico = atoi(bloques[i]);
+        snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
+        int bloque_libre = bloque_fisico_libre(path_physical);
+        snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
+        if(bloque_libre == 0){
+            //lo desvinculo del bloque fisico
+            unlink(path_logical);
+            //libero el espacio que consume (elimino el archivo)
+            unlink(path_logical);
+        }else if (bloque_fisico==1){            
+            //lo desvinculo del bloque fisico
+            unlink(path_logical);
+            //libero el espacio que consume (elimino el archivo)
+            unlink(path_logical);
+            //tengo que marcar en el bitmap que esta libre
+        }else{
+            return EXIT_FAILURE;
+        }
+    }
+    //elimino el path_metadata
+    unlink(path_metadata);
+    char path_dir_log[PATH_MAX];
+    snprintf(path_dir_log, PATH_MAX, "%s/logical_blocks", path_tag);
+    //elimino los directorios restantes
+    eliminar_directorio(path_dir_log);
+    eliminar_directorio(path_tag);
     return EXIT_SUCCESS;
 }
 t_list* asignar_bloques(char* path_file, char* path_tag, int block_q){
@@ -290,4 +330,30 @@ char* leer_archivo_completo(const char* path) {
 
     fclose(f);
     return buffer;  // el llamador debe hacer free(buffer)
+}
+
+int bloque_fisico_libre(const char* path_bloque) {
+    struct stat info;
+    if (stat(path_bloque, &info) == -1) {
+        perror("stat");
+        return -1; // error
+    }
+
+    // Si el número de enlaces es 1, significa que este bloque físico
+    // sólo está vinculado a un bloque lógico
+    if (info.st_nlink == 2) {
+        return 1; // se puede liberar
+    } else if(info.st_nlink <= 1){
+        return EXIT_FAILURE; // nunca estuvo referenciado (la lista esta mal cosa que no puede pasar)
+    }else {
+        return 0; // todavía está referenciado
+    }
+}
+
+void eliminar_directorio(char* path){
+    if (rmdir(path) == 0) {
+        printf("Directorio eliminado correctamente.\n");
+    } else {
+        perror("Error al eliminar el directorio");
+    }
 }
