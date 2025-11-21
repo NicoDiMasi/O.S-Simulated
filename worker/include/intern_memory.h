@@ -11,22 +11,6 @@
 #include <unistd.h>
 
 
-typedef struct{
-
-    char* nombre;
-}tabla_paginas_t;
-
-
-typedef struct nodo {
-    int valor;
-    struct nodo* siguiente;
-} nodo_t;
-
-typedef struct {
-    nodo_t* primero_en_lista;
-
-} lista_t;
-
 typedef struct {
     uint32_t nro_pagina;   // para bloque logico
     uint32_t marco;        // índice de marco en memoria_interna
@@ -35,6 +19,30 @@ typedef struct {
     bool bit_uso;          // para CLOCK-M
     uint64_t ultimo_acceso_timestamp;  // para LRU
 } entrada_pagina_t;
+
+
+typedef struct nodo {
+    entrada_pagina_t pagina; // ver si esta bueno definirla por referencia
+    struct nodo* siguiente;
+    
+} nodo_t;
+typedef struct {
+    nodo_t* primero_en_lista;
+
+} lista_entradas_t;
+typedef struct{
+
+    char* file;
+    char* tag;
+    lista_entradas_t* entradas_paginas;
+}tabla_paginas_t;
+
+
+
+
+
+
+
 
 
 
