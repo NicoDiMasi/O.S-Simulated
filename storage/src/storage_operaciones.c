@@ -101,6 +101,18 @@ int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
     return EXIT_SUCCESS;
 }
 
+int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido){
+    char path_tag = obtener_path_tag(nombre_file,tag);
+    char path_bloque[PATH_MAX];
+    snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%05d.dat",path_tag,numero_bloque);
+    contenido = leer_archivo_completo(path_bloque);
+    if(contenido<= 0){
+        log_warning(storage_logger,"contenido de bloque vacio");
+        return EXIT_FAILURE;
+    }
+    log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d",nombre_file,tag,numero_bloque);
+    return EXIT_SUCCESS;
+}
 t_list* asignar_bloques(char* path_file, char* path_tag, int block_q){
 
     // int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
@@ -254,4 +266,28 @@ void modificar_estado(const char* path, const char* nuevo_estado) {
     config_set_value(metadata, "ESTADO", nuevo_estado);
     config_save(metadata);   // guarda los cambios en el archivo
     config_destroy(metadata);
+}
+
+char* leer_archivo_completo(const char* path) {
+    FILE* f = fopen(path, "rb");
+    if (!f) {
+        perror("No se pudo abrir el archivo");
+        return NULL;
+    }
+
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    rewind(f);
+
+    char* buffer = malloc(size + 1);
+    if (!buffer) {
+        fclose(f);
+        return NULL;
+    }
+
+    fread(buffer, 1, size, f);
+    buffer[size] = '\0';  // terminador para usarlo como string
+
+    fclose(f);
+    return buffer;  // el llamador debe hacer free(buffer)
 }

@@ -84,6 +84,8 @@ void* manejar_worker(void* socket_cliente_ptr);
 // Formatea una lista a string con el siguiente formato [<val 1>, <val 2>, ..., <val n>]
 char* formatear_lista_config(t_list* lista, char* lista_asignados);
 
+//lee un archivo por completo y devuelve el contenido
+char* leer_archivo_completo(const char*);
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 // storage_estructuras.c
