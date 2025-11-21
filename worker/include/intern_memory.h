@@ -11,4 +11,38 @@
 #include <unistd.h>
 
 
+typedef struct{
+
+    char* nombre;
+}tabla_paginas_t;
+
+
+typedef struct nodo {
+    int valor;
+    struct nodo* siguiente;
+} nodo_t;
+
+typedef struct {
+    nodo_t* primero_en_lista;
+
+} lista_t;
+
+typedef struct {
+    uint32_t nro_pagina;   // para bloque logico
+    uint32_t marco;        // índice de marco en memoria_interna
+    bool presente;         // esta presnete?
+    bool modificado;       // hay que escribir en Storage si la saco
+    bool bit_uso;          // para CLOCK-M
+    uint64_t ultimo_acceso_timestamp;  // para LRU
+} entrada_pagina_t;
+
+
+
+void lista_agregar_final(lista_t*, int);
+
+void iniciar_memoria(uint32_t );
+bool lista_sacar_ultimo(lista_t*, int*);
+void lista_destruir(lista_t*);
+
 #endif //connections_worker_H_
+

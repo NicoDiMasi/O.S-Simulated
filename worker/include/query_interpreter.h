@@ -1,3 +1,6 @@
+#ifndef query_interpreter_H_
+#define query_interpreter_H_
+
 #include "utils.h"
 #include "worker.h"
 
@@ -56,3 +59,6 @@ void err_instruccion(int );
 void enviar_interrupcion(char* );
 void devolver_query();
 bool hay_interrupcion();
+
+
+#endif //query_interpreter_H_
