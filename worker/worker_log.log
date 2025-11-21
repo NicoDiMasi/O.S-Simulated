@@ -551,3 +551,20 @@
 [INFO] 04:26:29:545 LOGGER/(10166:10166): ## Query 1: Se recibe la Query. El path de operaciones es: TP_ROOT/../query/queries/1.qry
 [INFO] 04:26:29:545 LOGGER/(10166:10166): ## Query 1: FETCH - Program Counter: 0 - CREATE
 [WARNING] 04:26:29:545 LOGGER/(10166:10166): Llego una interrupcion de storage
+[INFO] 23:12:47:793 LOGGER/(51060:51060): Worker iniciado (ID: 2)
+[INFO] 23:13:18:408 LOGGER/(51326:51326): Worker iniciado (ID: 2)
+[INFO] 23:13:18:408 LOGGER/(51326:51326): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:13:18:452 LOGGER/(51326:51326): 1
+[INFO] 23:13:18:452 LOGGER/(51326:51326): ## Query 1: Se recibe la Query. El path de operaciones es: TP_ROOT/../query/queries/1.qry
+[INFO] 23:13:18:452 LOGGER/(51326:51326): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 23:13:18:452 LOGGER/(51326:51326): Llego una interrupcion de storage
+[WARNING] 23:13:18:452 LOGGER/(51326:51326): no se entendio la respuesta de storage
+[INFO] 23:15:29:221 LOGGER/(51546:51546): Worker iniciado (ID: 2)
+[INFO] 23:15:29:222 LOGGER/(51546:51546): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 23:15:29:266 LOGGER/(51546:51546): 1
+[INFO] 23:15:29:266 LOGGER/(51546:51546): ## Query 1: Se recibe la Query. El path de operaciones es: TP_ROOT/../query/queries/1.qry
+[INFO] 23:15:29:266 LOGGER/(51546:51546): ## Query 1: FETCH - Program Counter: 0 - CREATE
+[WARNING] 23:15:29:266 LOGGER/(51546:51546): Llego una interrupcion de storage
+[WARNING] 23:15:29:266 LOGGER/(51546:51546): no se entendio la respuesta de storage
+[INFO] 23:15:48:229 LOGGER/(51743:51743): Worker iniciado (ID: 2)
+[INFO] 23:28:17:602 LOGGER/(53756:53756): Worker iniciado (ID: 2)

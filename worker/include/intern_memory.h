@@ -39,18 +39,11 @@ typedef struct{
 
 
 
-
-
-
-
-
-
-
-void lista_agregar_final(lista_t*, int);
+void lista_agregar_final(lista_entradas_t*, int);
 
 void iniciar_memoria(uint32_t );
-bool lista_sacar_ultimo(lista_t*, int*);
-void lista_destruir(lista_t*);
+bool lista_sacar_ultimo(lista_entradas_t*, int*);
+void lista_destruir(lista_entradas_t*);
 
 #endif //connections_worker_H_
 
