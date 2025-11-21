@@ -36,11 +36,19 @@ typedef struct{
     char* tag;
     lista_entradas_t* entradas_paginas;
 }tabla_paginas_t;
+<<<<<<< HEAD
 void lista_agregar_final(lista_t*, int);
 void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]);
+=======
+
+
+
+void lista_agregar_final(lista_entradas_t*, int);
+
+>>>>>>> 415b20a (fix estructuras)
 void iniciar_memoria(uint32_t );
-bool lista_sacar_ultimo(lista_t*, int*);
-void lista_destruir(lista_t*);
+bool lista_sacar_ultimo(lista_entradas_t*, int*);
+void lista_destruir(lista_entradas_t*);
 
 #endif //connections_worker_H_
 
