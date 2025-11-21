@@ -18,6 +18,7 @@
 #include <math.h>
 #include <sys/mman.h>
 #include <fcntl.h>
+#include <dirent.h>
 // Defines connections
 #define BACKLOG SOMAXCONN
 
@@ -50,6 +51,11 @@ t_list* asignar_bloques(char* path_file, char* path_tag, int block_q);
 // Crea los bloques logicos de para un tag
 void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
 
+//copia el tag original en un tag destino dentro de un mismo archivo
+int tag_de_file(char*,char*,char*);
+
+//crea el directorio para el donde se encuentra el tag enviado
+char* obtener_path_tag(const char* ,const char* );
 // =========================================================================================================================================
 
 // storage_conexiones.c

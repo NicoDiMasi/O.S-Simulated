@@ -36,8 +36,9 @@ int main(int argc, char* argv[]) {
     int socket_servidor = iniciar_servidor_storage(puertoEscucha);
     log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
     //espero a que lleguen mensajes de worker
-    crear_file("prueba", "tag");
-    truncado_file("prueba", "tag", 129);
+    crear_file("prueba", "tag_1_0_0");
+    truncado_file("prueba", "tag_1_0_0", 129);
+    tag_de_file("prueba","tag_1_0_0","tag_2_0_0");
      while (1) {
          int cliente_fd = esperar_worker(socket_servidor);
          int* fd_ptr = malloc(sizeof(int));
