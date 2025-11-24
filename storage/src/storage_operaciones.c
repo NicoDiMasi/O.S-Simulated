@@ -57,8 +57,8 @@ int crear_file(char* nombre, char* nombre_tag){
 
 int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
-    if(strcmp(nombre_file, "initial_file") == 0){
-        log_error(storage_logger, "Error. No se puede eliminar el initial_file");
+    if(strcmp(nombre_file, "initial_file") == 0 && strcmp(config_get_string_value(config, "FRESH_START"), "FALSE") == 0){
+        log_error(storage_logger, "Error. No se puede modificar el initial_file");
         return EXIT_FAILURE;
     }
     char path_file[PATH_MAX];
@@ -73,7 +73,7 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
     int actual_size = config_get_int_value(metadata, "TAMANIO");
 
-    config_destroy(metadata);
+    
 
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
 
@@ -83,6 +83,21 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     } else if(tamanio > actual_size){
         int block_q = (int) ceil((double) (tamanio - actual_size)/block_size);
         crear_bloques_logicos(block_size, path_tag, block_q);
+
+        int index = 0;
+
+        char* nueva_lista = strdup(config_get_string_value(metadata, "BLOCKS")); // copiar inicial
+
+        for(int i = 0; i < block_q; i++){
+            char* vieja = nueva_lista;
+            nueva_lista = formatear_lista_config(0, vieja, index++);
+            free(vieja);   // liberar el contenido anterior
+        }
+
+        config_set_value(metadata, "BLOCKS", nueva_lista);
+        config_save(metadata);
+        config_destroy(metadata);
+        free(nueva_lista);
     }
     return EXIT_SUCCESS;
 }
@@ -153,58 +168,184 @@ int eliminar_tag(char* nombre_file,char* tag){
     eliminar_directorio(path_tag);
     return EXIT_SUCCESS;
 }
-t_list* asignar_bloques(char* path_file, char* path_tag, int block_q){
 
-    // int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
-    // int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido){
 
-    
+    if(sizeof(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
+        log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño del bloque");
+        return EXIT_FAILURE;
+    }
 
-    
-    
-    // if(libres < block_q){
-    //     log_error(storage_logger, "No hay suficientes bloques libres");
-    //     bitarray_destroy(bitmap_array);
-    //     fclose(bitmap);
-    //     return NULL;
-    // }
+    char path_tag[PATH_MAX];
+    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", config_get_string_value(config, "PUNTO_MONTAJE"), file, tag);
 
-    
+    if(access(path_tag, F_OK) == -1){
+        log_error(storage_logger, "Error. El tag no existe");
+        return EXIT_FAILURE;
+    }
 
-    // crear_bloques_logicos(lista_libres, block_size, path_tag);
+    char path_bl[PATH_MAX];
+    snprintf(path_bl, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, atoi(bloque_logico));
 
-    // return lista_libres;
+    FILE* bl = fopen(path_bl, "r");
+
+    if(bl == NULL){
+        log_error(storage_logger, "Error. El tag %s no tiene el bloque logico %s", tag, bloque_logico);
+        return EXIT_FAILURE;
+    }
+
+    fclose(bl);
+
+    char path_metadata[PATH_MAX];
+    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+
+    t_config* metadata = config_create(path_metadata);
+
+    if(strcmp(config_get_string_value(metadata, "ESTADO"), "COMMITED") == 0){
+        log_error(storage_logger, "Error. El tag %s se encuentra en estado COMMITED, no puede ser escrito", tag);
+    }
+
+    char* array_bloques_char = config_get_string_value(metadata, "BLOCKS");
+    int bloque_fisico = bloque_fisico_en_indice(array_bloques_char, atoi(bloque_logico));
+
+    if(bloque_fisico == 0){
+        bloque_fisico = asignar_bloque_fisico(path_tag);
+        log_debug(storage_logger, "bf = %d", bloque_fisico);
+
+        char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, atoi(bloque_logico));
+
+        config_set_value(metadata, "BLOCKS", lista);
+        config_save(metadata);
+        config_destroy(metadata);
+
+    } else{
+
+        char path_bf[PATH_MAX];
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+
+        struct stat info;
+
+        if(stat(path_bf, &info) == -1){
+            log_error(storage_logger, "Error al obtener las estadísticas del bloque fisico");
+            exit(EXIT_FAILURE);
+        }
+
+        if(info.st_nlink > 2){
+
+        }
+
+        FILE* bf_ptr = fopen(path_bf, "w");
+        fwrite(contenido, sizeof(contenido), 1, bf_ptr);
+        fclose(bf_ptr);
+
+    }
+    return EXIT_SUCCESS;
 }
 
-char* formatear_lista_config(t_list* lista, char* lista_asignados){
-    int buffer_size = list_size(lista) * 13 + 3 + strlen(lista_asignados);
-    char* result = malloc(buffer_size);
+int bloque_fisico_en_indice(char* lista_asignados, int index){
 
-    char* cierre = strchr(lista_asignados, ']');
-    if (cierre) {
-        int prefix_len = cierre - lista_asignados;
-        strncpy(result, lista_asignados, prefix_len);
-        result[prefix_len] = '\0';
-    } else {
-        strcpy(result, lista_asignados);
-    }
-
-    if (strlen(result) > 1 && result[strlen(result) - 1] != '[') {
-        strcat(result, ", ");
-    }
-
-    for (int i = 0; i < list_size(lista); i++) {
-        char temp[16];
-        sprintf(temp, "%d", list_get(lista, i));
-        strcat(result, temp);
-        if (i < list_size(lista) - 1){
-            strcat(result, ", ");
+    char* lista_copia = malloc(strlen(lista_asignados) + 1);
+    strcpy(lista_copia, lista_asignados);
+    // corregido el desplazamiento
+    for(int i = 0; i < BLOCK_MAX - 1; i++){
+        lista_copia[i] = lista_copia[i+1];
+        if(lista_copia[i] == ']'){
+            lista_copia[i] = '\0';
+            break;
         }
     }
-    strcat(result, "]");
 
-    return result;
+    char** array = string_split(lista_copia, ", ");
+    log_debug(storage_logger, "array[index] = %d", atoi(array[index]));
+    free(lista_copia);
+    return atoi(array[index]);
 }
+
+int asignar_bloque_fisico(char* path_tag){
+
+    int index;
+
+    int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
+    int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+
+    int cant_bloques = (int) fs_size/block_size;
+
+    char path_bitmap[PATH_MAX];
+    snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin", config_get_string_value(config, "PUNTO_MONTAJE"));
+
+    FILE* bitarray = fopen(path_bitmap, "r+");
+    char* bitarray_buffer;
+    fread(bitarray_buffer, (int) cant_bloques/8, 1, bitarray);
+
+    t_bitarray* bitmap = bitarray_create_with_mode(bitarray_buffer, (int) cant_bloques/8, LSB_FIRST);
+
+    for(int i = 1; i < cant_bloques; i++){
+        if(!bitarray_test_bit(bitmap, i)){
+            index = i;
+            bitarray_set_bit(bitmap, i);
+            break;
+        }
+    }
+
+    fseek(bitarray, 0, SEEK_SET);
+    fwrite(bitmap, (int) cant_bloques/8, 1, bitarray);
+    bitarray_destroy(bitmap);
+    fclose(bitarray);
+
+    return index;
+}
+
+char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index){
+
+    // corregido el desplazamiento
+    for(int i = 0; i < BLOCK_MAX - 1; i++){
+        lista_asignados[i] = lista_asignados[i+1];
+        if(lista_asignados[i] == ']'){
+            lista_asignados[i] = '\0';
+            break;
+        }
+    }
+    log_debug(storage_logger, "lista asignados = %s", lista_asignados);
+
+    char** array = string_split(lista_asignados, ", ");
+    int tamanio = string_array_size(array);
+
+    log_debug(storage_logger, "tamanio array = %d", tamanio);
+
+    char* nueva_lista = string_new();
+    string_append(&nueva_lista, "[");
+
+    for(int i = 0; i < tamanio; i++){
+        if(i == index){
+            char* tmp = string_itoa(nuevo_bloque);
+            string_append(&nueva_lista, tmp);
+            free(tmp);
+        } else {
+            string_append(&nueva_lista, array[i]);
+        }
+
+        if(i < tamanio - 1)
+            string_append(&nueva_lista, ", ");
+    }
+
+    // Si index está fuera del tamaño, agregar al final
+    if(index >= tamanio) {
+        if(tamanio > 0)
+            string_append(&nueva_lista, ", ");
+        char* tmp = string_itoa(nuevo_bloque);
+        string_append(&nueva_lista, tmp);
+        free(tmp);
+    }
+
+    string_append(&nueva_lista, "]");
+
+    // Liberar array del split
+    string_iterate_lines(array, free);
+    free(array);
+
+    return nueva_lista; // el llamador debe hacer free()
+}
+
 
 void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
 
