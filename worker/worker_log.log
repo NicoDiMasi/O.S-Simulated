@@ -551,3 +551,48 @@
 [INFO] 04:26:29:545 LOGGER/(10166:10166): ## Query 1: Se recibe la Query. El path de operaciones es: TP_ROOT/../query/queries/1.qry
 [INFO] 04:26:29:545 LOGGER/(10166:10166): ## Query 1: FETCH - Program Counter: 0 - CREATE
 [WARNING] 04:26:29:545 LOGGER/(10166:10166): Llego una interrupcion de storage
+[INFO] 22:34:42:354 LOGGER/(6408:6408): Worker iniciado (ID: 1)
+[ERROR] 22:34:42:358 LOGGER/(6408:6408): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 22:34:42:359 LOGGER/(6408:6408): No se logro realizar la conexion con el servidor Storage.
+[ERROR] 22:34:51:565 LOGGER/(6427:6427): Parametros insuficientes. (Uso: ./bin/worker <ID>)
+[INFO] 22:35:01:134 LOGGER/(6458:6458): Worker iniciado (ID: 2)
+[ERROR] 22:35:01:143 LOGGER/(6458:6458): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 22:35:01:149 LOGGER/(6458:6458): No se logro realizar la conexion con el servidor Storage.
+[INFO] 22:35:45:705 LOGGER/(6646:6646): Worker iniciado (ID: 2)
+[INFO] 22:35:45:709 LOGGER/(6646:6646): Worker (ID: 2) logro conectarse al servidor Storage.
+[INFO] 22:35:45:709 LOGGER/(6646:6646): Worker (ID: 2) logro conectarse al servidor Master.
+[INFO] 22:35:45:714 LOGGER/(6646:6646): -430727168
+[INFO] 01:38:13:806 LOGGER/(3218:3218): Worker iniciado (ID: 1)
+[ERROR] 01:38:13:817 LOGGER/(3218:3218): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 01:38:13:818 LOGGER/(3218:3218): No se logro realizar la conexion con el servidor Storage.
+[INFO] 01:39:14:657 LOGGER/(3402:3402): Worker iniciado (ID: 1)
+[INFO] 01:39:14:662 LOGGER/(3402:3402): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 01:39:14:663 LOGGER/(3402:3402): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 01:39:14:667 LOGGER/(3402:3402): 497568632
+[INFO] 01:39:36:077 LOGGER/(3575:3575): Worker iniciado (ID: 1)
+[INFO] 01:39:36:091 LOGGER/(3575:3575): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 01:39:36:091 LOGGER/(3575:3575): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 01:39:36:105 LOGGER/(3575:3575): -805459005
+[INFO] 02:38:12:211 LOGGER/(10461:10461): Worker iniciado (ID: 1)
+[ERROR] 02:38:12:212 LOGGER/(10461:10461): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 02:38:12:213 LOGGER/(10461:10461): No se logro realizar la conexion con el servidor Storage.
+[ERROR] 02:38:20:989 LOGGER/(10493:10493): Parametros insuficientes. (Uso: ./bin/worker <ID>)
+[INFO] 02:38:27:070 LOGGER/(10533:10533): Worker iniciado (ID: 1)
+[ERROR] 02:38:27:072 LOGGER/(10533:10533): No se pudo conectar a 127.0.0.1:9002
+[ERROR] 02:38:27:073 LOGGER/(10533:10533): No se logro realizar la conexion con el servidor Storage.
+[INFO] 02:39:05:740 LOGGER/(10680:10680): Worker iniciado (ID: 1)
+[INFO] 02:39:05:753 LOGGER/(10680:10680): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 02:39:05:754 LOGGER/(10680:10680): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 02:39:05:755 LOGGER/(10680:10680): -1773666062
+[INFO] 02:39:51:627 LOGGER/(10946:10946): Worker iniciado (ID: 1)
+[INFO] 02:39:51:635 LOGGER/(10946:10946): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 02:39:51:635 LOGGER/(10946:10946): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 02:39:51:652 LOGGER/(10946:10946): 761081637
+[INFO] 02:43:25:780 LOGGER/(11546:11546): Worker iniciado (ID: 1)
+[INFO] 02:43:25:782 LOGGER/(11546:11546): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 02:43:25:782 LOGGER/(11546:11546): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 02:43:25:783 LOGGER/(11546:11546): 401185616
+[INFO] 02:44:36:124 LOGGER/(11816:11816): Worker iniciado (ID: 1)
+[INFO] 02:44:36:125 LOGGER/(11816:11816): Worker (ID: 1) logro conectarse al servidor Storage.
+[INFO] 02:44:36:125 LOGGER/(11816:11816): Worker (ID: 1) logro conectarse al servidor Master.
+[INFO] 02:44:36:126 LOGGER/(11816:11816): 1542263122

@@ -1,6 +1,6 @@
 #include "intern_memory.h"
 
-
+int puntero = 0;
 void iniciar_memoria(uint32_t tamanio_bloque_storage){ 
    int espacio_memoria = malloc(config_global->tam_memoria);
 
@@ -8,7 +8,6 @@ void iniciar_memoria(uint32_t tamanio_bloque_storage){
 
 
 }
-
 
 
 void lista_agregar_final(lista_t* lista, int valor) {
@@ -86,4 +85,88 @@ void lista_destruir(lista_t* lista) {
     }
 
     free(lista); // si secreo con malloc
+}
+void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]){
+    int candidatoClase1 = -1;
+    int inicio = puntero;
+
+    // 1️⃣ PRIMERA VUELTA — Buscar clase 0 y 1
+    do {
+        entrada_pagina_t* f = memoria[puntero];
+
+        if (!f->bit_uso && !f->modificado) {
+            int victima = puntero;
+
+            f->nro_pagina = nuevaPagina;
+            f->bit_uso = 1;
+            f->modificado = bit_modificado;
+
+            puntero = (victima + 1) % cant_marcos;
+            return;
+        }
+
+        if (!f->bit_uso && f->modificado && candidatoClase1 == -1) {
+            candidatoClase1 = puntero;
+        }
+
+        puntero = (puntero + 1) % cant_marcos;
+
+    } while (puntero != inicio);
+
+    // 2️⃣ SI ENCONTRÉ CLASE 1 → REEMPLAZO
+    if (candidatoClase1 != -1) {
+        entrada_pagina_t* f = memoria[candidatoClase1];
+
+        f->nro_pagina = nuevaPagina;
+        f->bit_uso = 1;
+        f->modificado = bit_modificado;
+
+        puntero = (candidatoClase1 + 1) % cant_marcos;
+        return;
+    }
+    //NO HUBO CLASE 0 NI 1 → LIMPIO R
+    for (int i = 0; i < cant_marcos; i++)
+        memoria[i]->bit_uso = 0;
+
+    candidatoClase1 = -1;
+    inicio = puntero;
+
+    //SEGUNDA VUELTA — Ahora deben aparecer clase 0 o 1
+    do {
+        entrada_pagina_t* f = memoria[puntero];
+
+        // Clase 0
+        if (!f->bit_uso && !f->modificado) {
+            int victima = puntero;
+
+            f->nro_pagina = nuevaPagina;
+            f->bit_uso = 1;
+            f->modificado = bit_modificado;
+
+            puntero = (victima + 1) % cant_marcos;
+            return;
+        }
+
+        // Clase 1
+        if (!f->bit_uso && f->modificado && candidatoClase1 == -1) {
+            candidatoClase1 = puntero;
+        }
+
+        puntero = (puntero + 1) % cant_marcos;
+
+    } while (puntero != inicio);
+
+    // 5️⃣ CLASE 1 COMO ÚLTIMA OPCIÓN
+    if (candidatoClase1 != -1) {
+        entrada_pagina_t* f = memoria[candidatoClase1];
+
+        f->nro_pagina = nuevaPagina;
+        f->bit_uso = 1;
+        f->modificado = bit_modificado;
+
+        puntero = (candidatoClase1 + 1) % cant_marcos;
+        return;
+    }
+
+    printf("ERROR: no se encontró víctima.\n");
 }
