@@ -1,19 +1,10 @@
 #include "intern_memory.h"
 
-<<<<<<< HEAD
 int puntero = 0;
-void iniciar_memoria(uint32_t tamanio_bloque_storage){ 
-   int espacio_memoria = malloc(config_global->tam_memoria);
-=======
-
-<<<<<<< HEAD
 // void iniciar_memoria(uint32_t tamanio_bloque_storage){ 
 //    int espacio_memoria = malloc(config_global->tam_memoria);
->>>>>>> 415b20a (fix estructuras)
-=======
 void iniciar_memoria(uint32_t tam_bloque_storage){ 
-   espacio_memoria = malloc(config_global->tam_memoria);
->>>>>>> df9a018 (avanzo con memoria interna)
+   int espacio_memoria = malloc(config_global->tam_memoria);
 
    uint32_t tam_memoria = config_global->tam_memoria;
 
@@ -37,15 +28,11 @@ void acceso_memoria(t_list* list, uint32_t direccion_base){
    uint32_t direccion_logica = direccion_base + desplazamiento;
    uint32_t numero_pagina = direccion_logica / tam_pagina;
    desplazamiento = direccion_logica % tam_pagina;
+}
 
-<<<<<<< HEAD
-<<<<<<< HEAD
 void lista_agregar_final(lista_t* lista, int valor) {
-=======
-
 // void lista_agregar_final(lista_entradas_t* lista, int valor) {
->>>>>>> 415b20a (fix estructuras)
-=======
+ 
    pagina = buscar_entrada(list, numero_pagina);
 
    //Si no esta es porque es el primer intento de acceso a la pagina, por lo que la agrego a la tabla (no tendra marco todavia).
@@ -59,7 +46,6 @@ void lista_agregar_final(lista_t* lista, int valor) {
       pagina->ultimo_acceso_timestamp = current_time;
       list_add(list, pagina);
    }
->>>>>>> df9a018 (avanzo con memoria interna)
 
    //Busco el marco
    if(pagina->presente){
@@ -88,10 +74,6 @@ entrada_pagina_t* buscar_entrada(t_list* lista, uint32_t n_pagina) {
 
     return NULL; 
 }
-
-<<<<<<< HEAD
-// }
-
 
 // bool lista_sacar_ultimo(lista_entradas_t* lista, int* valor_sacado) {
 
@@ -137,14 +119,14 @@ entrada_pagina_t* buscar_entrada(t_list* lista, uint32_t n_pagina) {
 //         actual = siguiente;
 //     }
 
-<<<<<<< HEAD
-    free(lista); // si secreo con malloc
-}
+
+//    free(lista); // si secreo con malloc
+//}
 void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]){
     int candidatoClase1 = -1;
     int inicio = puntero;
 
-    // 1️⃣ PRIMERA VUELTA — Buscar clase 0 y 1
+    // PRIMERA VUELTA — Buscar clase 0 y 1
     do {
         entrada_pagina_t* f = memoria[puntero];
 
@@ -167,7 +149,7 @@ void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modif
 
     } while (puntero != inicio);
 
-    // 2️⃣ SI ENCONTRÉ CLASE 1 → REEMPLAZO
+    // SI ENCONTRÉ CLASE 1 → REEMPLAZO
     if (candidatoClase1 != -1) {
         entrada_pagina_t* f = memoria[candidatoClase1];
 
@@ -210,7 +192,7 @@ void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modif
 
     } while (puntero != inicio);
 
-    // 5️⃣ CLASE 1 COMO ÚLTIMA OPCIÓN
+    // CLASE 1 COMO ÚLTIMA OPCIÓN
     if (candidatoClase1 != -1) {
         entrada_pagina_t* f = memoria[candidatoClase1];
 
@@ -224,9 +206,3 @@ void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modif
 
     printf("ERROR: no se encontró víctima.\n");
 }
-=======
-//     free(lista); // si secreo con malloc
-// }
->>>>>>> 415b20a (fix estructuras)
-=======
->>>>>>> df9a018 (avanzo con memoria interna)
