@@ -2,17 +2,20 @@
 #include "utils.h"
 #include "query_interpreter.h"
 
-
-//globales
 t_log* logger;
 uint32_t Worker_ID;
 worker_config *config_global;
 query_t *query = NULL;
-
 int socket_master;
 int socket_storage;
-void* espacio_memoria;
+uint32_t tam_bloque;
 
+uint8_t* espacio_memoria;
+uint32_t tam_pagina;
+uint32_t cant_marcos;
+
+//array dinamico ya que el tam_pagina y tam_memoria puede cambiar
+bool* marcos_ocupados; 
 
 int main(int argc, char* argv[]) {
     //t_query_path* query_path = malloc(sizeof(t_query_path));
@@ -36,9 +39,11 @@ int main(int argc, char* argv[]) {
     query_interpreter();
 
 
-    //free(ruta_absoluta);
     log_destroy(logger);
     destruir_config(config_global);
+    free(espacio_memoria);
+    free(marcos_ocupados);
+
     close(socket_master);
     close(socket_storage);
 
