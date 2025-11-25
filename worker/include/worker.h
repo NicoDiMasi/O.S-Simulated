@@ -25,8 +25,12 @@ extern worker_config *config_global;
 extern int socket_master;
 extern int socket_storage;
 extern int query_id;
-extern void* espacio_memoria;
 
+extern uint8_t* espacio_memoria;
+extern uint32_t tam_pagina;
+extern uint32_t cant_marcos;
+extern uint32_t tam_bloque;
+extern bool* marcos_ocupados;
 
 void inicializar_worker();
 void cargar_configuracion_worker(char*);

@@ -9,6 +9,8 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <time.h>
+
 
 
 typedef struct {
@@ -18,32 +20,21 @@ typedef struct {
     bool modificado;       // hay que escribir en Storage si la saco
     bool bit_uso;          // para CLOCK-M
     uint64_t ultimo_acceso_timestamp;  // para LRU
-} entrada_pagina_t;
+}entrada_pagina_t;
 
 
-typedef struct nodo {
-    entrada_pagina_t pagina; // ver si esta bueno definirla por referencia
-    struct nodo* siguiente;
-    
-} nodo_t;
-typedef struct {
-    nodo_t* primero_en_lista;
 
-} lista_entradas_t;
 typedef struct{
 
     char* file;
     char* tag;
-    lista_entradas_t* entradas_paginas;
+    t_list* entradas_paginas;
 }tabla_paginas_t;
 
 
-
-void lista_agregar_final(lista_entradas_t*, int);
-
-void iniciar_memoria(uint32_t );
-bool lista_sacar_ultimo(lista_entradas_t*, int*);
-void lista_destruir(lista_entradas_t*);
+void acceso_memoria(t_list*, uint32_t );
+entrada_pagina_t* buscar_entrada(t_list*, uint32_t );
 
 #endif //connections_worker_H_
+
 

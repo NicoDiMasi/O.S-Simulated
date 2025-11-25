@@ -39,7 +39,9 @@ void query_interpreter(){
 
         free(stream);
     }
-    log_info(logger,"%d",query->id);
+
+    send(socket_storage,&query->id,sizeof(uint32_t),MSG_WAITALL);
+
     sprintf(query->path, "%s/%d.qry", config_global->path_queries, query->id);
     
     FILE* fp = fopen(query->path,"r+");
@@ -66,15 +68,16 @@ void query_interpreter(){
         }
         
         if(hay_interrupcion()){
-            log_info(logger,"## Query %d: Desalojada por pedido del Master",query->id);
+            log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
             devolver_query();
         }
     }
     
-    free(line);   // libero buffer
+    free(line);
     fclose(fp);
     free(query->path);
     free(query);
+    //tengo que eliminar la tabla de paginas del archivo aca?
 
 } 
 

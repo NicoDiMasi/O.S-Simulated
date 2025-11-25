@@ -49,7 +49,6 @@ extern query_t *query;
 
 
 
-
 void query_interpreter();
 void procesar_linea(char*,int);
 void separar_segun_delimitador(char*,char* palabra[],char*);
