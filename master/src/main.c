@@ -26,7 +26,7 @@ int main(int argc, char *argv[])
 
     int server_fd = iniciar_servidor(puerto_escucha, logger);
     //log_info(logger, "Servidor escuchando en puerto %d", puerto_escucha);
-
+    inicializar_estructuras();
     while (1)
     {
         int cliente_fd = esperar_cliente(server_fd, logger);

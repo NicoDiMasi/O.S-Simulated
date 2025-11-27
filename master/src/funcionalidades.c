@@ -52,7 +52,6 @@ void inicializar_estructuras(void)
         EXEC = list_create();
     if (EXIT == NULL)
         EXIT = list_create();
-
     log_info(logger, "Estructuras inicializadas correctamente");
 }
 
@@ -502,23 +501,25 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 }
 void *manejar_cliente_query(void *socket_cliente_ptr)
 {  
-    int socket_query = *(int *)socket_cliente_ptr;
+    //query ahora es un puntero asi que hay que liberarlo antes de eliminar la lista
+    int* socket_query = malloc(sizeof(int));
+    *socket_query = *(int*)socket_cliente_ptr;
     list_add(query_conectadas, socket_query);
     t_paquete *paquete_del_query = malloc(sizeof(t_paquete));
     paquete_del_query->buffer = malloc(sizeof(t_buffer));
 
-    enviar_handshake(socket_query, HANDSHAKE_MASTER);
+    enviar_handshake(*socket_query, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
-    recv(socket_query, &(paquete_del_query->codigo_operacion), sizeof(uint8_t), 0);
-    recv(socket_query, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
+    recv(*socket_query, &(paquete_del_query->codigo_operacion), sizeof(uint8_t), 0);
+    recv(*socket_query, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
     paquete_del_query->buffer->stream = malloc(paquete_del_query->buffer->size);
-    recv(socket_query, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);
+    recv(*socket_query, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);
 
     if (paquete_del_query->codigo_operacion == RECIBIR_PATH)
     {
         // importante despues liberar query y paquete_del_query
         t_query_path *query = deserializar_query_path(paquete_del_query->buffer);
-        if (query->prioridad < q_control->prioridad || q_control != NULL)
+        if (q_control != NULL && query->prioridad < q_control->prioridad)
         {
             enviar_handshake(socket_auxiliar1, DESALOJAR_QUERY);
         }
@@ -529,7 +530,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
         // UNA VEZ CREADA LA QUERY LA ASCOCIA AL SOCKET
         char msj1[1000];
-        sprintf(msj1, "%d", socket_query);
+        sprintf(msj1, "%d", *socket_query);
         dictionary_put(asociador_, msj1, query_creada->pid);
 
         if (strcmp(alg_planificacion, "FIFO") == 0)
@@ -549,7 +550,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
     }
     if (paquete_del_query->codigo_operacion == LECTURA)
     {
-        enviar_mensaje(mensaje_lectura, socket_query);
+        enviar_mensaje(mensaje_lectura, *socket_query);
         log_info(logger, "Mensaje de lectura enviado: %s", mensaje_lectura);
     }
 
@@ -557,9 +558,9 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
     free(paquete_del_query->buffer);
     free(paquete_del_query);
 
-    if (socket_query == -1)
+    if (*socket_query == -1)
     {
-        uint32_t id_query = dictionary_get(asociador_socket_query, socket_query);
+        uint32_t id_query = dictionary_get(asociador_socket_query, *socket_query);
         if (verifica_query_lista(id_query, READY) == true)
         {
             t_query *q_sale = buscar_query_por_pid(READY, id_query);
