@@ -106,12 +106,11 @@ entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagi
 bool hay_marco_libre(uint32_t* posicion){
 
     //hay en RAM -> devuelvo marco disp
-    int tamanio = sizeof(marcos_ocupados);
 
-    for(int i=0;i<tamanio;i++){
+    for(int i=0;i<cant_marcos;i++){
         if(marcos_ocupados[i] == 0){
             marcos_ocupados[i] = 1;
-            posicion = i;
+            *posicion = i;
             return true;
         }
     }
