@@ -25,23 +25,16 @@ typedef struct {
 
 
 typedef struct{
-
-    char* file;
-    char* tag;
     t_list* entradas_paginas;
+    uint32_t paginas_presentes;
 }tabla_paginas_t;
 
 
-void acceso_memoria(t_list*, uint32_t );
-entrada_pagina_t* buscar_entrada(t_list*, uint32_t );
-void lista_agregar_final(lista_t*, int);
-void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]);
-void lista_agregar_final(lista_entradas_t*, int);
-
-
 void iniciar_memoria(uint32_t );
-bool lista_sacar_ultimo(lista_entradas_t*, int*);
-void lista_destruir(lista_entradas_t*);
+void acceso_memoria(char*, char*,uint32_t );
+entrada_pagina_t* buscar_entrada(tabla_paginas_t*, uint32_t );
+bool hay_marco_libre(uint32_t*);
+void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]);
 
 
 #endif //connections_worker_H_

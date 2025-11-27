@@ -1,72 +1,99 @@
 #include "intern_memory.h"
 
 int puntero = 0;
-// void iniciar_memoria(uint32_t tamanio_bloque_storage){ 
-//    int espacio_memoria = malloc(config_global->tam_memoria);
+
 void iniciar_memoria(uint32_t tam_bloque_storage){ 
    int espacio_memoria = malloc(config_global->tam_memoria);
 
    uint32_t tam_memoria = config_global->tam_memoria;
 
+   map_tabla_paginas = dictionary_create();
+
    tam_pagina = tam_bloque_storage;
-
    cant_marcos = tam_memoria / tam_pagina;
+   marcos_ocupados = calloc(cant_marcos, sizeof(bool)); 
 
-   marcos_ocupados = calloc(cant_marcos, sizeof(bool));
+
 }
 
 //pensar donde se hace el list_destroy_and_destroy_elements(lista, free); para la tabla de paginas con cada proceso. ELIMINAR ESTE COMENTARIO UNA VEZ SOLUCIONADO
-void acceso_memoria(t_list* list, uint32_t direccion_base){
+void acceso_memoria(char* file, char* tag, uint32_t direccion_base){
 
-   time_t current_time;
-   current_time = time(NULL);
+    time_t current_time;
+    current_time = time(NULL);
+
+    char clave[70] = "";
+    strcat(clave,file);
+    strcat(clave,":");  
+    strcat(clave,tag);
+    log_debug(logger,"%s",clave);   
+
+    tabla_paginas_t* tabla_paginas = dictionary_get(map_tabla_paginas, clave);  
+
+    //si NO hay tabla de paginas asociada -> la creo.
+    if(tabla_paginas == NULL){
+        tabla_paginas = malloc(sizeof(tabla_paginas_t));
+        tabla_paginas->entradas_paginas = list_create();
+        tabla_paginas->paginas_presentes = 0;
+        dictionary_put(map_tabla_paginas, clave, tabla_paginas);
+    }   
+
+    
+    uint32_t marco = 0; //ver dsp
+    uint32_t desplazamiento = 0; //ver dsp
+    uint32_t direccion_logica = direccion_base + desplazamiento;
+    uint32_t numero_pagina = direccion_logica / tam_pagina;
+    desplazamiento = direccion_logica % tam_pagina; 
+
+    entrada_pagina_t* pagina = buscar_entrada(tabla_paginas, numero_pagina);    
+
+    //Si no esta es porque es el primer acceso de pagina -> creo la pagina
+    if(pagina == NULL){
+        pagina = malloc(sizeof(entrada_pagina_t));
+        pagina->nro_pagina = numero_pagina;
+        pagina->marco = 0;
+        pagina->presente = false;
+        pagina->bit_uso = false;
+        pagina->modificado = false;
+        pagina->ultimo_acceso_timestamp = current_time;
+    }   
+
+    
+    //Busco el marco para meter en ram
+    if(pagina->presente){
+        marco = pagina->marco;
+    }
+    //Page Fault
+    else{
+        if(hay_marco_libre(&marco)){
+            marco = pagina->marco;
+            //paginas presentes conseguirlo del largo de la lista de la tabla de paginas una vez que temrina el flujo.
+        }
+        //No hay lugar en ram -> Algoritmo de reemplazo
+        else{
+
+        }
+        
+    }   
+
+    uint32_t direccion_fisica = (marco * tam_pagina) + desplazamiento;
+
+    if(1){// marco correctamente asignado
+
+        list_add(tabla_paginas->entradas_paginas,pagina);
+    }
 
 
-   entrada_pagina_t* pagina;
 
-   uint32_t desplazamiento, marco;
-   uint32_t direccion_logica = direccion_base + desplazamiento;
-   uint32_t numero_pagina = direccion_logica / tam_pagina;
-   desplazamiento = direccion_logica % tam_pagina;
+    //bifurcar por read o write
+
 }
 
-void lista_agregar_final(lista_t* lista, int valor) {
-// void lista_agregar_final(lista_entradas_t* lista, int valor) {
- 
-   pagina = buscar_entrada(list, numero_pagina);
-
-   //Si no esta es porque es el primer intento de acceso a la pagina, por lo que la agrego a la tabla (no tendra marco todavia).
-   if(pagina == NULL){
-      pagina = malloc(sizeof(entrada_pagina_t));
-      pagina->nro_pagina = numero_pagina;
-      pagina->marco = -1;
-      pagina->presente = false;
-      pagina->bit_uso = false;
-      pagina->modificado = false;
-      pagina->ultimo_acceso_timestamp = current_time;
-      list_add(list, pagina);
-   }
-
-   //Busco el marco
-   if(pagina->presente){
-      marco = pagina->marco;
-   }
-   //Page Fault
-   else{
-
-   }
-
-   uint32_t direccion_fisica = (marco * tam_pagina) + desplazamiento;
-
-   //bifurcar por read o write
-
-}
-
-entrada_pagina_t* buscar_entrada(t_list* lista, uint32_t n_pagina) {
-    int size = list_size(lista);
+entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
+    int size = list_size(tabla_paginas->entradas_paginas);
 
     for (int i = 0; i < size; i++) {
-        entrada_pagina_t* pagina = (entrada_pagina_t*) list_get(lista, i);
+        entrada_pagina_t* pagina = (entrada_pagina_t*) list_get(tabla_paginas->entradas_paginas, i);
         if (pagina->nro_pagina == n_pagina) {
             return pagina;   
         }
@@ -75,53 +102,23 @@ entrada_pagina_t* buscar_entrada(t_list* lista, uint32_t n_pagina) {
     return NULL; 
 }
 
-// bool lista_sacar_ultimo(lista_entradas_t* lista, int* valor_sacado) {
 
+bool hay_marco_libre(uint32_t* posicion){
 
-//    //caso 1 = lista vacia
+    //hay en RAM -> devuelvo marco disp
+    int tamanio = sizeof(marcos_ocupados);
 
-//    if(lista->primero_en_lista == NULL){  //lista vacia
-//       return false;
-//    }
+    for(int i=0;i<tamanio;i++){
+        if(marcos_ocupados[i] == 0){
+            marcos_ocupados[i] = 1;
+            posicion = i;
+            return true;
+        }
+    }
 
-//    //caso 2 = un solo nodo
+    return false;
+}
 
-//    if(lista->primero_en_lista->siguiente == NULL){
-//       valor_sacado = lista->primero_en_lista->valor;
-//       return true;
-//    }
-
-//    //caso 3 = varios nodos
-
-//    nodo_t* ultimo = malloc(sizeof(nodo_t));
-//    lista->primero_en_lista = ultimo;
-
-//    while(ultimo->siguiente != NULL){
-
-//       ultimo = ultimo->siguiente;
-
-//    }
-//    valor_sacado = ultimo->valor;
-//    free(ultimo);
-//    return true;
-   
-// }
-
-// void lista_destruir(lista_entradas_t* lista) {
-//     nodo_t* actual = lista->primero_en_lista;
-//     while (actual != NULL) {
-//         nodo_t* siguiente = actual->siguiente;
-
-//         // si el nodo tiene algo dinamico adentro, se libera aca antes del nodo
-//         // free(actual->lo_que_sea);
-
-//         free(actual);
-//         actual = siguiente;
-//     }
-
-
-//    free(lista); // si secreo con malloc
-//}
 void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]){
     int candidatoClase1 = -1;
     int inicio = puntero;
@@ -205,4 +202,11 @@ void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modif
     }
 
     printf("ERROR: no se encontró víctima.\n");
+}
+
+
+void destruir_memoria(){
+    free(marcos_ocupados);
+    free(espacio_memoria);
+    //ver de destruir la tabla de paginas, la lista, y sus paginas.
 }

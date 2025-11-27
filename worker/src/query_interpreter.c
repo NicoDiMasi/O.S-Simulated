@@ -101,7 +101,6 @@ void procesar_linea(char* linea,int pc){
 
     t_paquete *p_instruccion;
 
-    //Probar tambien 1 a 1 comunicacion con storage (modificando el query file)
     switch (obtener_tipo_instruccion(instruccion[0])) {
     case CREATE:
         p_instruccion = crear_paquete(CREATE_FILE);

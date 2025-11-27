@@ -27,10 +27,12 @@ extern int socket_storage;
 extern int query_id;
 
 extern uint8_t* espacio_memoria;
+
 extern uint32_t tam_pagina;
 extern uint32_t cant_marcos;
 extern uint32_t tam_bloque;
 extern bool* marcos_ocupados;
+extern t_dictionary* map_tabla_paginas;
 
 void inicializar_worker();
 void cargar_configuracion_worker(char*);

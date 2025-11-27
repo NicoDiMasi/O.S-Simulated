@@ -13,6 +13,7 @@ uint32_t tam_bloque;
 uint8_t* espacio_memoria;
 uint32_t tam_pagina;
 uint32_t cant_marcos;
+t_dictionary* map_tabla_paginas;
 
 //array dinamico ya que el tam_pagina y tam_memoria puede cambiar
 bool* marcos_ocupados; 
@@ -33,11 +34,10 @@ int main(int argc, char* argv[]) {
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
     
 
-    //inicializar_worker(argv[1]);
+    inicializar_worker(argv[1]);
     inicializar_worker("worker.config");
 
     query_interpreter();
-
 
     log_destroy(logger);
     destruir_config(config_global);
@@ -47,17 +47,14 @@ int main(int argc, char* argv[]) {
     close(socket_master);
     close(socket_storage);
 
+
+
+    //entorno de preuba de memoria
+    // cargar_configuracion_worker("worker.config");
+    // iniciar_memoria(128);
+    // acceso_memoria("file", "tag", 1);
+
+    // destruir_memoria();
     return 0;
 }
 
-
-char* concatenate(const char* str1, const char* str2) {
-    char* result = malloc(strlen(str1) + strlen(str2) + 1);
-    if (result == NULL) {
-        log_error(logger,"Error al crear la cadena concatenada");
-        return NULL;
-    }
-    strcpy(result, str1);
-    strcat(result, str2);
-    return result;
-}
