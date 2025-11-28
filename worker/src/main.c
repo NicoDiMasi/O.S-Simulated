@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
     
 
-    inicializar_worker(argv[1]);
+    //inicializar_worker(argv[1]);
     inicializar_worker("worker.config");
 
     query_interpreter();

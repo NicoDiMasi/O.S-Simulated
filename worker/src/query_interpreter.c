@@ -23,7 +23,7 @@ void query_interpreter(){
 
 
     uint32_t op = recibir_operacion(socket_master);
-
+    log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
     if(op == EJECUTAR_QUERY){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
@@ -32,11 +32,15 @@ void query_interpreter(){
 
         int desplazamiento = 0;
 
-        memcpy(&query->id, stream + desplazamiento, sizeof(uint32_t));
+        memcpy(&(query->id), stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
 
-        memcpy(&query->pc, stream + desplazamiento, sizeof(uint32_t));
+        memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t));
 
+        for (uint32_t i = 0; i < buffer_size; i++) {
+        log_info(logger,"%02X ", ((unsigned char*)stream)[i]);
+        }
+        printf("\n");
         free(stream);
     }
 

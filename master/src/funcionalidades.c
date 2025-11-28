@@ -429,18 +429,18 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
     // COMENTO LA SOLUCION PARA CONECTAR CON QUERY_CONTROL (ALEX)
     // Solucion temporaria - Esto lo tenemos que hacer cuando se chequee que hay query disponible.
-    // case TEST:
-    // {
+    case TEST:
+    {
 
-    //     uint32_t queryID_mock = 1; // simula queryID
-    //     uint32_t queryPC_mock = 0; // simula queryPC
-    //     t_paquete *paqueteTest = crear_paquete(EJECUTAR_QUERY);
-    //     agregar_uint32_a_paquete(paqueteTest, queryID_mock);
-    //     agregar_uint32_a_paquete(paqueteTest, queryPC_mock);
-    //     enviar_paquete(paqueteTest, socket_worker);
-    //     eliminar_paquete(paqueteTest);
-    //     break;
-    // }
+        uint32_t queryID_mock = 1; // simula queryID
+        uint32_t queryPC_mock = 0; // simula queryPC
+        t_paquete *paqueteTest = crear_paquete(EJECUTAR_QUERY);
+        agregar_uint32_a_paquete(paqueteTest, queryID_mock);
+        agregar_uint32_a_paquete(paqueteTest, queryPC_mock);
+        enviar_paquete(paqueteTest, socket_worker);
+        eliminar_paquete(paqueteTest);
+        break;
+    }
     case ENVIAR_PATH:
     {
         int query_id = 3;
@@ -510,7 +510,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
     enviar_handshake(*socket_query, HANDSHAKE_MASTER);
     free(socket_cliente_ptr);
-    recv(*socket_query, &(paquete_del_query->codigo_operacion), sizeof(uint8_t), 0);
+    recv(*socket_query, &(paquete_del_query->codigo_operacion), sizeof(uint32_t), 0);
     recv(*socket_query, &(paquete_del_query->buffer->size), sizeof(uint32_t), 0);
     paquete_del_query->buffer->stream = malloc(paquete_del_query->buffer->size);
     recv(*socket_query, paquete_del_query->buffer->stream, paquete_del_query->buffer->size, 0);

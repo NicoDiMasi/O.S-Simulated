@@ -21,6 +21,7 @@ void inicializar_worker(char* archivo_config){
 
 void cargar_configuracion_worker(char* archivo_config){
     
+    printf("%s",archivo_config);
     t_config *config_temp;
 
 	config_temp = config_create(archivo_config);

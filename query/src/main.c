@@ -151,6 +151,7 @@ void esperar_master(int socket_master){
 
             default:
                 log_warning(query_logger, "Operación desconocida (%d) recibida.", op_code);
+                abort();
                 break;
         }
     }

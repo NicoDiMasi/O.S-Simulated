@@ -27,7 +27,7 @@ typedef struct
 
 typedef struct
 {
-	u_int32_t codigo_operacion;
+	uint32_t codigo_operacion;
 	t_buffer* buffer;
     
 } t_paquete;
