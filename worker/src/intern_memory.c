@@ -67,7 +67,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //Page Fault
     else{
         if(hay_marco_libre(&marco)){
-            marco = pagina->marco;
+            pagina->marco = marco;
             //paginas presentes conseguirlo del largo de la lista de la tabla de paginas una vez que temrina el flujo.
         }
         //No hay lugar en ram -> Algoritmo de reemplazo
@@ -110,6 +110,20 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
         default:
             break;
     }
+
+
+    //pendientes
+    
+    //Traer desde Storage cuando hay page fault.
+    //
+    //Actualizar metadatos (bit_uso, timestamp, modificado).
+    //
+    //Multi-página (while por páginas).
+    //
+    //Contador paginas_presentes.
+    //
+    //Destructor (list_destroy_and_destroy_elements).
+
 }
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
