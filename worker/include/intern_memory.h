@@ -17,9 +17,9 @@ typedef struct {
     uint32_t nro_pagina;   // para bloque logico
     uint32_t marco;        // índice de marco en memoria_interna
     bool presente;         // esta presnete?
-    int  modificado;       // hay que escribir en Storage si la saco
-    int  bit_uso;          // para CLOCK-M
-    uint64_t ultimo_acceso_timestamp;  // para LRU
+    int  modificado;       // para reemplazo (CLOCK-M)
+    int  bit_uso;          // para reemplazo (CLOCK-M)
+    uint64_t ultimo_acceso_timestamp;  // para reemplazo (LRU)
 }entrada_pagina_t;
 
 
@@ -31,7 +31,8 @@ typedef struct{
 
 
 void iniciar_memoria(uint32_t );
-void acceso_memoria(char*, char*,uint32_t );
+void acceso_memoria(char*, char*,uint32_t, op_code, uint8_t , char* );
+
 entrada_pagina_t* buscar_entrada(tabla_paginas_t*, uint32_t );
 bool hay_marco_libre(uint32_t*);
 void clock_modificado_reemplazar(int cant_marcos, int nuevaPagina, int bit_modificado,entrada_pagina_t* memoria[]);

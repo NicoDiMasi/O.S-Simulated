@@ -3,21 +3,21 @@
 int puntero = 0;
 
 void iniciar_memoria(uint32_t tam_bloque_storage){ 
-   int espacio_memoria = malloc(config_global->tam_memoria);
+    espacio_memoria = calloc(config_global->tam_memoria, sizeof(uint8_t));
 
-   uint32_t tam_memoria = config_global->tam_memoria;
+    uint32_t tam_memoria = config_global->tam_memoria;  
 
-   map_tabla_paginas = dictionary_create();
+    map_tabla_paginas = dictionary_create();    
+    tam_pagina = tam_bloque_storage;
+    cant_marcos = tam_memoria / tam_pagina;
+    marcos_ocupados = calloc(cant_marcos, sizeof(bool)); 
 
-   tam_pagina = tam_bloque_storage;
-   cant_marcos = tam_memoria / tam_pagina;
-   marcos_ocupados = calloc(cant_marcos, sizeof(bool)); 
-
+    log_info(logger,"Memoria Interna creada: Tamanio = %d Bytes - Marcos = %d", tam_memoria, cant_marcos);
 
 }
 
 //pensar donde se hace el list_destroy_and_destroy_elements(lista, free); para la tabla de paginas con cada proceso. ELIMINAR ESTE COMENTARIO UNA VEZ SOLUCIONADO
-void acceso_memoria(char* file, char* tag, uint32_t direccion_base){
+void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, uint8_t tamanio_lectura, char* contenido_escritura){
 
     time_t current_time;
     current_time = time(NULL);
@@ -26,7 +26,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base){
     strcat(clave,file);
     strcat(clave,":");  
     strcat(clave,tag);
-    log_debug(logger,"%s",clave);   
+    //log_debug(logger,"%s",clave);   
 
     tabla_paginas_t* tabla_paginas = dictionary_get(map_tabla_paginas, clave);  
 
@@ -36,14 +36,14 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base){
         tabla_paginas->entradas_paginas = list_create();
         tabla_paginas->paginas_presentes = 0;
         dictionary_put(map_tabla_paginas, clave, tabla_paginas);
-    }   
+    }
 
     
-    uint32_t marco = 0; //ver dsp
-    uint32_t desplazamiento = 0; //ver dsp
-    uint32_t direccion_logica = direccion_base + desplazamiento;
+    uint32_t marco = 0; 
+
+    uint32_t direccion_logica = direccion_base;
     uint32_t numero_pagina = direccion_logica / tam_pagina;
-    desplazamiento = direccion_logica % tam_pagina; 
+    uint32_t desplazamiento = direccion_logica % tam_pagina; 
 
     entrada_pagina_t* pagina = buscar_entrada(tabla_paginas, numero_pagina);    
 
@@ -57,9 +57,10 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base){
         pagina->modificado = false;
         pagina->ultimo_acceso_timestamp = current_time;
     }   
-
+    list_add(tabla_paginas->entradas_paginas,pagina);
     
     //Busco el marco para meter en ram
+
     if(pagina->presente){
         marco = pagina->marco;
     }
@@ -71,22 +72,44 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base){
         }
         //No hay lugar en ram -> Algoritmo de reemplazo
         else{
-
+            //1.algoritmo de reemplazo, saco una pagina de la RAM.
+            //2.si fue modificada mandar la pagina a storage, y ponerle el presente en false
+            //3.marco = pagina->marco;
         }
-        
+        pagina->presente = true;
     }   
 
     uint32_t direccion_fisica = (marco * tam_pagina) + desplazamiento;
 
-    if(1){// marco correctamente asignado
+    //bifurca por read o write
+    switch(op){
+        case LECTURA:
+            uint8_t* buffer_bytes = calloc(tamanio_lectura, sizeof(uint8_t));
+            memcpy(buffer_bytes, espacio_memoria + direccion_fisica, tamanio_lectura);
 
-        list_add(tabla_paginas->entradas_paginas,pagina);
+            //test lectura
+            for (int i = 0; i < tamanio_lectura; i++){
+                printf("%d - ",buffer_bytes[i]);
+            }
+            printf("\n");
+            
+            // t_paquete* paquete;
+            // paquete = crear_paquete(LECTURA);
+            // agregar_a_paquete(paquete, buffer_bytes, tamanio_lectura);
+            // enviar_paquete(paquete, socket_master);
+            
+            // free(buffer_bytes);
+            // eliminar_paquete(paquete);
+            break;
+        case ESCRITURA:
+
+            uint32_t tamanio_escritura = strlen(contenido_escritura);
+            memcpy(espacio_memoria + direccion_fisica, contenido_escritura, tamanio_escritura);
+
+            break;
+        default:
+            break;
     }
-
-
-
-    //bifurcar por read o write
-
 }
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
@@ -111,6 +134,12 @@ bool hay_marco_libre(uint32_t* posicion){
         if(marcos_ocupados[i] == 0){
             marcos_ocupados[i] = 1;
             *posicion = i;
+            printf("Marcos: ");
+            for(int j=0;j<cant_marcos;j++){
+                printf("%d",marcos_ocupados[j]);
+
+            }
+            printf("\n");
             return true;
         }
     }

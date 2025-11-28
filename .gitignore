@@ -15,3 +15,11 @@ build/
 
 
 /Testing/
+
+#Gente tienen que hacer esto para que deje de trackear estos archivos verga, cambien el "worker" por el modulo que consideren.
+#git rm --cached -r worker/bin
+#git rm --cached -r worker/obj
+#git rm --cached worker/worker_log.log
+#git add .gitignore
+#git commit -m "Dejo de trackear bin/ obj/ y logs"
+#git push origin main

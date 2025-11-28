@@ -51,10 +51,14 @@ int main(int argc, char* argv[]) {
 
     //entorno de preuba de memoria
     // cargar_configuracion_worker("worker.config");
-    // iniciar_memoria(128);
-    // acceso_memoria("file", "tag", 1);
-
+    // iniciar_memoria(1024);
+    // acceso_memoria("file", "tag", 1, ESCRITURA, 0, "H");
+    // acceso_memoria("file", "tag", 1, LECTURA, 6, "");
+    // acceso_memoria("file", "tag", 2, ESCRITURA, 0, "A");
+    // acceso_memoria("file", "tag", 1, LECTURA, 6, "");
     // destruir_memoria();
+
+
     return 0;
 }
 
