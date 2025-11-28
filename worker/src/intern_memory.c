@@ -124,6 +124,8 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //
     //Destructor (list_destroy_and_destroy_elements).
 
+    ;
+
 }
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
