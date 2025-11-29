@@ -15,16 +15,17 @@ void query_interpreter(){
     query->path = malloc(256);
 
     //recibo query
-
+    uint32_t protocolo = ENVIAR_QUERY;
     //solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
-    t_paquete *paquete = crear_paquete(TEST);
-    enviar_paquete(paquete,socket_master);
-    eliminar_paquete(paquete);
+   //t_paquete *paquete = crear_paquete(TEST);
+    send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
+    //enviar_paquete(paquete,socket_master);
+    //eliminar_paquete(paquete);
 
 
     uint32_t op = recibir_operacion(socket_master);
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
-    if(op == EJECUTAR_QUERY){
+    if(op == RECIBIR_QUERY){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
         void* stream = malloc(buffer_size);
@@ -36,11 +37,6 @@ void query_interpreter(){
         desplazamiento += sizeof(uint32_t);
 
         memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t));
-
-        for (uint32_t i = 0; i < buffer_size; i++) {
-        log_info(logger,"%02X ", ((unsigned char*)stream)[i]);
-        }
-        printf("\n");
         free(stream);
     }
 

@@ -90,7 +90,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, u
 // ------------ SERIALIZACIÓN ------------
 void serializar_query(t_paquete *paquete, t_query *query)
 {
-    // Cargo el PID
+    // Cargo el ID
     paquete->buffer->stream = realloc(paquete->buffer->stream, paquete->buffer->size + sizeof(uint32_t));
     memcpy(paquete->buffer->stream + paquete->buffer->size, &query->pid, sizeof(uint32_t));
     paquete->buffer->size += sizeof(uint32_t);
@@ -203,7 +203,7 @@ t_query *gestiona_envios(char *alg_planificacion)
     {
         t_query *query_desencolada = algoritmo_FIFO(2, NULL);
         list_add(READY, query_desencolada);
-        query_sacada_de_ready = list_get(READY, query_desencolada->pid);
+        query_sacada_de_ready = list_get(READY, 0);
         return query_sacada_de_ready;
     }
     else
@@ -403,11 +403,11 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
     // solucion alex 26/10
 
-    socket_auxiliar1 = socket_worker;
-    enviar_handshake(socket_worker, HANDSHAKE_MASTER);
-    t_paquete *paquete_del_worker = malloc(sizeof(t_paquete));
-    paquete_del_worker->buffer = malloc(sizeof(t_buffer));
-    free(socket_cliente_ptr);
+    // socket_auxiliar1 = socket_worker;
+    // enviar_handshake(socket_worker, HANDSHAKE_MASTER);
+    // t_paquete *paquete_del_worker = malloc(sizeof(t_paquete));
+    // paquete_del_worker->buffer = malloc(sizeof(t_buffer));
+    // free(socket_cliente_ptr);
 
     // int query_id = recibir_handshake(socket_worker);
 
@@ -418,14 +418,14 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     switch (op_code)
     {
 
-    case ENVIO_WORKER_ID:
-    {
-        // lo comento que me tira error de compilacion
+    // case ENVIO_WORKER_ID:
+    // {
+    //     // lo comento que me tira error de compilacion
 
-        t_worker_id *work_id = deserializar_worker_id(paquete_del_worker->buffer);
-        log_info(logger, "ID DE WORKER RECIBIDO=%d", work_id->worker_ID);
-        worker_actual = work_id->worker_ID;
-    }
+    //     t_worker_id *work_id = deserializar_worker_id(paquete_del_worker->buffer);
+    //     log_info(logger, "ID DE WORKER RECIBIDO=%d", work_id->worker_ID);
+    //     worker_actual = work_id->worker_ID;
+    // }
 
     // COMENTO LA SOLUCION PARA CONECTAR CON QUERY_CONTROL (ALEX)
     // Solucion temporaria - Esto lo tenemos que hacer cuando se chequee que hay query disponible.
@@ -631,7 +631,9 @@ void armar_query(uint32_t worker_id)
     set_estado(query_desencolada, 2);
     t_list *l1 = list_get(READY, query_desencolada->pid);
     list_add(EXEC, query_desencolada);
-    serializar_query(paquete1, query_desencolada);
+    //serializar_query(paquete1, query_desencolada);
+    agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
+    agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
     enviar_paquete(paquete1, socket_auxiliar1);
     log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
     eliminar_paquete(paquete1);
