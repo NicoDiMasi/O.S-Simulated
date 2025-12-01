@@ -1,6 +1,6 @@
 #include "intern_memory.h"
 
-int puntero = 0;
+
 uint32_t acceso_tick = 0;
 
 //array dinamico ya que el tam_pagina y tam_memoria puede cambiar
@@ -199,54 +199,6 @@ entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagi
     return NULL; 
 }
 
-void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina){
-    t_paquete* paquete = crear_paquete(READ_BLOCK);
-    agregar_a_paquete(paquete, file, strlen(file) + 1);
-    agregar_a_paquete(paquete, tag, strlen(tag) + 1);
-    agregar_uint32_a_paquete(paquete, numero_pagina);
-    enviar_paquete(paquete, socket_storage);
-    eliminar_paquete(paquete);
-
-    void* pagina = malloc(tam_pagina);
-
-    if (recibir_operacion(socket_storage) == ENVIO_BYTES_BLOQUE) {
-        uint32_t buffer_size;
-        recv(socket_storage, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
-
-        if (buffer_size != tam_pagina) {
-            log_error(logger, "Storage devolvió %u bytes y esperaba %u", buffer_size, tam_pagina);
-            free(pagina);
-            return NULL;
-        }
-
-        recv(socket_storage, pagina, buffer_size, MSG_WAITALL);
-
-        return pagina;
-    }
-    else {
-        log_error(logger, "Fallo el pedido de pagina a Storage (Op equivocada)");
-        free(pagina);
-        return NULL;
-    }
-}
-
-void enviar_pagina_a_storage(entrada_pagina_t* victima) {
-    char* file = victima->tabla_de_paginas->file;
-    char* tag  = victima->tabla_de_paginas->tag;
-    uint32_t nro_pagina = victima->nro_pagina;
-    void* origen = espacio_memoria + victima->marco * tam_pagina;
-
-    t_paquete* paquete = crear_paquete(WRITE_BLOCK);
-    agregar_a_paquete(paquete, file, strlen(file) + 1);
-    agregar_a_paquete(paquete, tag,  strlen(tag)  + 1);
-    agregar_uint32_a_paquete(paquete, nro_pagina);
-    agregar_a_paquete(paquete, origen, tam_pagina);
-    enviar_paquete(paquete, socket_storage);
-    eliminar_paquete(paquete);
-
-}
-
-
 bool hay_marco_libre(uint32_t* posicion){
 
     //hay en RAM -> devuelvo marco disp
@@ -267,89 +219,6 @@ bool hay_marco_libre(uint32_t* posicion){
     return false;
 }
 
-
-int LRU_reemplazar(entrada_pagina_t** marcos_ocupados){
-
-    uint32_t tiempo_entrada_menor = 99999999;
-    int pagina_mas_antigua = 0;
-
-    for(int i=0;i<cant_marcos;i++){
-        entrada_pagina_t* pagina = marcos_ocupados[i];
-        uint32_t tiempo_entrada = pagina->ultimo_acceso_timestamp;
-        
-        if(tiempo_entrada < tiempo_entrada_menor){
-            tiempo_entrada_menor = tiempo_entrada;
-            pagina_mas_antigua = i;
-        }
-    }
-    return pagina_mas_antigua;
-}
-
-//Devuelve la posicion de la pagina a reemplazar.
-int clock_modificado_reemplazar(entrada_pagina_t** marcos_ocupados){
-    int candidatoClase1 = -1;
-    int inicio = puntero;
-
-    // PRIMERA VUELTA — Buscar clase 0 y 1
-    do {
-        entrada_pagina_t* f = marcos_ocupados[puntero];
-
-        if (!f->bit_uso && !f->modificado) {
-            int victima = puntero;
-            puntero = (victima + 1) % cant_marcos;
-            return victima;
-        }
-
-        if (!f->bit_uso && f->modificado && candidatoClase1 == -1) {
-            candidatoClase1 = puntero;
-        }
-
-        puntero = (puntero + 1) % cant_marcos;
-
-    } while (puntero != inicio);
-    // No encontre Clase 0
-    // Si encontre Clase 1 → La devuelvo
-    if (candidatoClase1 != -1) {
-        puntero = (candidatoClase1 + 1) % cant_marcos;
-        return candidatoClase1;
-    }
-    //No hubo Clase 0 ni 1 → Modifico bit_uso
-    for (int i = 0; i < cant_marcos; i++)
-        marcos_ocupados[i]->bit_uso = 0;
-
-    candidatoClase1 = -1;
-    inicio = puntero;
-
-    //SEGUNDA VUELTA — Ahora deben aparecer clase 0 o 1
-    do {
-        entrada_pagina_t* f = marcos_ocupados[puntero];
-
-        // Clase 0
-        if (!f->bit_uso && !f->modificado) {
-            int victima = puntero;
-
-            puntero = (victima + 1) % cant_marcos;
-            return victima;
-        }
-
-        // Clase 1
-        if (!f->bit_uso && f->modificado && candidatoClase1 == -1) {
-            candidatoClase1 = puntero;
-        }
-
-        puntero = (puntero + 1) % cant_marcos;
-
-    } while (puntero != inicio);
-
-    // CLASE 1 COMO ÚLTIMA OPCIÓN
-    if (candidatoClase1 != -1) {
-        puntero = (candidatoClase1 + 1) % cant_marcos;
-        return candidatoClase1;
-    }
-
-    log_error(logger,"No se encontró víctima.\n");
-    return -1;
-}
 
 
 

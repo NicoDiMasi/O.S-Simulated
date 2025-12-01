@@ -620,6 +620,7 @@ bool verifica_query_lista(uint32_t pid, t_list *lista)
 void armar_query(uint32_t worker_id)
 {
     t_paquete *paquete1 = crear_paquete(RECIBIR_QUERY);
+    //ACA muere 1/12
     t_query *query_desencolada = gestiona_envios(alg_planificacion);
     if (q_control != NULL)
     {

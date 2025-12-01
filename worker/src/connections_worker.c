@@ -7,15 +7,14 @@ void conectar_a_master(char *ip, int puerto){
     if(socket_master == -1){
         log_error(logger,"No se logro realizar la conexion con el servidor Master.");
         exit(EXIT_FAILURE);
-    }  
-    else
-        log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
+    } 
     
     
     enviar_handshake(socket_master,HANDSHAKE_WORKER);
     
 
     if(recibir_handshake(socket_master) == HANDSHAKE_MASTER){
+        log_info(logger, "Worker (ID: %d) logro conectarse al servidor Master.", Worker_ID);
         int bytes;
         bytes = send(socket_master, &Worker_ID, sizeof(uint32_t), 0);
         if(bytes <=0){

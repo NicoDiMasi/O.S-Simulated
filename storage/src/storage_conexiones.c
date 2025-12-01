@@ -35,6 +35,9 @@ void* manejar_worker(void* socket_cliente_ptr) {
     char buffer[1024];
     int bytes_recibidos;
 
+    (void)buffer;
+    (void)bytes_recibidos;
+
     
     //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
      while(1){

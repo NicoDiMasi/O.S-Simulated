@@ -149,7 +149,7 @@ void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
     int offset = (int) ceil((double) config_get_int_value(metadata, "TAMANIO")/block_size);
     config_destroy(metadata);
     free(metadata_path);
-    log_debug(storage_logger, config_get_string_value(config, "PUNTO_MONTAJE"));
+    log_debug(storage_logger,"%s", config_get_string_value(config, "PUNTO_MONTAJE"));
     snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block0.dat", config_get_string_value(config, "PUNTO_MONTAJE"));
 
     for (int i = 0; i < block_q; i++) {

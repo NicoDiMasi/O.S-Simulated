@@ -18,23 +18,23 @@ t_dictionary* map_tabla_paginas;
 
 
 int main(int argc, char* argv[]) {
-    //t_query_path* query_path = malloc(sizeof(t_query_path));
+    char* query_path;
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_DEBUG);
 
-    if(argc != 2){
-        log_error(logger, "Parametros insuficientes. (Uso: ./bin/worker <ID>)");
+    if(argc != 3){
+        log_error(logger, "Parametros insuficientes. (Uso: ./bin/worker <ID> <worker.config>)");
         return 0;
     }
-    
+
     config_global = malloc(sizeof(worker_config));
     char* endptr;
 
     Worker_ID = (uint32_t) strtol(argv[1], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
-    
 
-    //inicializar_worker(argv[1]);
-    inicializar_worker("worker.config");
+
+    inicializar_worker(argv[2]);
+    //inicializar_worker("worker.config");
 
     query_interpreter();
 
