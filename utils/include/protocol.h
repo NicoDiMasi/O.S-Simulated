@@ -36,6 +36,7 @@ typedef enum {
 	COMMIT_TAG,
 	WRITE_BLOCK,
 	READ_BLOCK,
+	ENVIO_BYTES_BLOQUE,
 	DELETE_TAG,
 	//Protocolos de respuestas/errores
 	NO_FILE,

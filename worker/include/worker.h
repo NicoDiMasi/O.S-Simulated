@@ -4,6 +4,7 @@
 
 // Bibliotecas static utils
 #include "utils.h"
+#include "intern_memory.h"
 
 
 typedef struct {
@@ -18,6 +19,8 @@ typedef struct {
     char* log_level;
 } worker_config; 
 
+
+
 //globales
 extern t_log* logger;
 extern uint32_t Worker_ID;
@@ -31,7 +34,6 @@ extern uint8_t* espacio_memoria;
 extern uint32_t tam_pagina;
 extern uint32_t cant_marcos;
 extern uint32_t tam_bloque;
-extern bool* marcos_ocupados;
 extern t_dictionary* map_tabla_paginas;
 
 void inicializar_worker();
