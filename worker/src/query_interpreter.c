@@ -137,12 +137,6 @@ void procesar_linea(char* linea,int pc){
         contenido = instruccion[3];
         acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
 
-        if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        }
-        else{
-            err_instruccion(respuesta);
-        }         
         break;      
 
     case READ: //incompleto
