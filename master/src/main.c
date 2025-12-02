@@ -39,7 +39,6 @@ int main(int argc, char *argv[])
         {
         case HANDSHAKE_WORKER:
             pthread_t thread_master;
-            log_debug(logger,"%d",*fd_ptr);
             pthread_create(&thread_master, NULL, manejar_cliente_worker, fd_ptr);
             pthread_detach(thread_master);
             break;

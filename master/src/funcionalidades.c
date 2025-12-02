@@ -412,13 +412,14 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
     dictionary_put(sockets_worker,string_itoa(worker_id),&socket_worker);
 
-    uint32_t op_code = recibir_operacion(socket_worker);
+    while(1){
+        uint32_t op_code = recibir_operacion(socket_worker);
 
-    log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op_code), op_code);
-    fflush(stdout);
+        log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op_code), op_code);
+        fflush(stdout);
 
-    switch (op_code)
-    {
+        switch (op_code)
+        {
 
     // case ENVIO_WORKER_ID:
     // {
@@ -431,63 +432,52 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
     // COMENTO LA SOLUCION PARA CONECTAR CON QUERY_CONTROL (ALEX)
     // Solucion temporaria - Esto lo tenemos que hacer cuando se chequee que hay query disponible.
-    case TEST:
-    {
+        case ENVIAR_PATH:
+        {
+            int query_id = 3;
+            t_paquete *paquete = crear_paquete(RECIBIR_PATH);
+            log_info(logger, "Codigo operacion enviado: %u", RECIBIR_PATH);
+            agregar_a_paquete(paquete, path_recibido, strlen(path_recibido));
+            agregar_uint32_a_paquete(paquete, query_id);
+            enviar_paquete(paquete, socket_worker);
+            log_info(logger, "Path enviado a Worker: %s", path_recibido);
+            eliminar_paquete(paquete);
+            break;
+        }
+        case ENVIAR_QUERY:
+        {
+            armar_query(worker_id);
 
-        uint32_t queryID_mock = 1; // simula queryID
-        uint32_t queryPC_mock = 0; // simula queryPC
-        t_paquete *paqueteTest = crear_paquete(EJECUTAR_QUERY);
-        agregar_uint32_a_paquete(paqueteTest, queryID_mock);
-        agregar_uint32_a_paquete(paqueteTest, queryPC_mock);
-        enviar_paquete(paqueteTest, socket_worker);
-        eliminar_paquete(paqueteTest);
+            break;
+        }
+        case DEVOLVER_QUERY:
+        {
+            t_paquete *paquete_recibido = recibir_paquete(socket_worker);
+            t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
+            t_query *query_buscada = buscar_query_por_pid(EXEC, query_vuelta_de_worker->pid);
+            set_estado(query_buscada, 1);
+            algoritmo_prioridades(1, query_buscada);
+            armar_query(worker_id);
+            free(query_buscada);
+            break;
+        }
+        case FINALIZAR_QUERY:
+        {
+            uint32_t guarda_id;
+            recv(socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
+            int socket_query_buscado = list_get(query_conectadas, guarda_id);
+            armar_query(worker_id);
+            enviar_handshake(socket_query_buscado, EXIT_QUERY);
+            free(socket_query_buscado);
+        }
+        case LECTURA:
+            mensaje_lectura = recibir_mensaje(socket_worker);
+        default:
+            log_warning(logger, "Operación desconocida en worker.");
+            abort();
         break;
+        }
     }
-    case ENVIAR_PATH:
-    {
-        int query_id = 3;
-        t_paquete *paquete = crear_paquete(RECIBIR_PATH);
-        log_info(logger, "Codigo operacion enviado: %u", RECIBIR_PATH);
-        agregar_a_paquete(paquete, path_recibido, strlen(path_recibido));
-        agregar_uint32_a_paquete(paquete, query_id);
-        enviar_paquete(paquete, socket_worker);
-        log_info(logger, "Path enviado a Worker: %s", path_recibido);
-        eliminar_paquete(paquete);
-        break;
-    }
-    case ENVIAR_QUERY:
-    {
-        armar_query(worker_id);
-
-        break;
-    }
-    case DEVOLVER_QUERY:
-    {
-        t_paquete *paquete_recibido = recibir_paquete(socket_worker);
-        t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
-        t_query *query_buscada = buscar_query_por_pid(EXEC, query_vuelta_de_worker->pid);
-        set_estado(query_buscada, 1);
-        algoritmo_prioridades(1, query_buscada);
-        armar_query(worker_id);
-        free(query_buscada);
-        break;
-    }
-    case FINALIZAR_QUERY:
-    {
-        uint32_t guarda_id;
-        recv(socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
-        int socket_query_buscado = list_get(query_conectadas, guarda_id);
-        armar_query(worker_id);
-        enviar_handshake(socket_query_buscado, EXIT_QUERY);
-        free(socket_query_buscado);
-    }
-    case LECTURA:
-        mensaje_lectura = recibir_mensaje(socket_worker);
-    default:
-        log_warning(logger, "Operación desconocida en worker.");
-        break;
-    }
-
     if (socket_worker == -1)
     {
         int query_id = dictionary_get(asociador_, worker_id);
@@ -637,13 +627,13 @@ void armar_query(uint32_t worker_id)
     //serializar_query(paquete1, query_desencolada);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
+    agregar_a_paquete(paquete1, query_desencolada->path, query_desencolada->path_length);
     int* socket_worker = dictionary_get(sockets_worker, string_itoa(worker_id));
     log_debug(logger,"%d",*socket_worker);
     enviar_paquete(paquete1, *socket_worker);
     log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
     eliminar_paquete(paquete1);
     //free(l1);
-    log_info(logger, "Codigo operacion enviado: %u", RECIBIR_QUERY);
 }
 
 int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id)
