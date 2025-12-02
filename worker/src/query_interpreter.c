@@ -96,7 +96,7 @@ void procesar_linea(char* linea,int pc){
     
     char* file_name = archivo[0];
     char* file_tag = archivo[1];
-    uint32_t direccion_base, file_size;
+    uint32_t direccion_base, file_size, tamanio_lectura;
     char* contenido;
 
     t_paquete *p_instruccion;
@@ -135,7 +135,7 @@ void procesar_linea(char* linea,int pc){
     case WRITE: //incompleto
         direccion_base = atoi(instruccion[2]);
         contenido = instruccion[3];
-
+        acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
 
         if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
@@ -147,7 +147,8 @@ void procesar_linea(char* linea,int pc){
 
     case READ: //incompleto
         direccion_base = atoi(instruccion[2]);
-        file_size = atoi(instruccion[3]);
+        tamanio_lectura = atoi(instruccion[3]); 
+        acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
         break;        
 
     case TAG:
