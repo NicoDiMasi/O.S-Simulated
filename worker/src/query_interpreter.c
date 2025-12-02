@@ -13,16 +13,10 @@ void query_interpreter(){
 
     query = malloc(sizeof(query_t));
     query->path = malloc(256);
-    printf("no paso");
-    //recibo query
+
     uint32_t protocolo = ENVIAR_QUERY;
-    //solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
-   //t_paquete *paquete = crear_paquete(TEST);
+
     send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
-    //enviar_paquete(paquete,socket_master);
-    //eliminar_paquete(paquete);
-    log_debug(logger,"%d",socket_master);
-    printf("paso");
 
     uint32_t op = recibir_operacion(socket_master);
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
@@ -38,12 +32,20 @@ void query_interpreter(){
         desplazamiento += sizeof(uint32_t);
 
         memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        memcpy(&(query->path_size), stream + desplazamiento, sizeof(uint32_t));
+        desplazamiento += sizeof(uint32_t);
+
+        query->query_name = malloc(query->path_size);
+        memcpy(query->query_name, stream + desplazamiento, query->path_size);
+        
         free(stream);
-    }
+    }   
 
     send(socket_storage,&query->id,sizeof(uint32_t),MSG_WAITALL);
 
-    sprintf(query->path, "%s/%d.qry", config_global->path_queries, query->id);
+    sprintf(query->path, "%s/%s", config_global->path_queries, query->query_name);
     
     FILE* fp = fopen(query->path,"r+");
     char *line = NULL;
@@ -299,16 +301,27 @@ void recorrer_array(char* array[]){
 
 bool hay_interrupcion(){
 
-    uint32_t op_code;
-    int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
+    
+    fd_set readfds;
+    FD_ZERO(&readfds);
+    FD_SET(socket_master, &readfds);
 
-    if(bytes == sizeof(uint32_t) && op_code == FINALIZAR_QUERY){
-        recibir_operacion(socket_master) == FINALIZAR_QUERY;
-        return true;
+    struct timeval timeout;
+    timeout.tv_sec = 0;
+    timeout.tv_usec = 0; // no esperar
+
+    int ready = select(socket_master + 1, &readfds, NULL, NULL, &timeout);
+    if (ready > 0 && FD_ISSET(socket_master, &readfds)) {
+        uint32_t op_code;
+        int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
+
+        if(bytes == sizeof(uint32_t) && op_code == FINALIZAR_QUERY){
+            recibir_operacion(socket_master) == FINALIZAR_QUERY;
+            return true;
+        }
+        else
+            return false;
     }
-    else
-        return false;
-
 }
 
 void devolver_query(){

@@ -34,6 +34,8 @@ typedef struct{
 typedef struct{
     uint32_t id;
     char* path;
+    char* query_name;
+    int path_size;
     uint32_t pc;
 }query_t;
 
