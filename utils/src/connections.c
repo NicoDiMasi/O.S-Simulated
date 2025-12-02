@@ -220,7 +220,7 @@ void eliminar_paquete(t_paquete* paquete)
 }
 
 uint32_t recibir_operacion(int socket_cliente)
-{
+{   
     uint32_t op_code;
     int bytes = recv(socket_cliente, &op_code, sizeof(uint32_t), MSG_WAITALL);
     if (bytes == sizeof(uint32_t)) {

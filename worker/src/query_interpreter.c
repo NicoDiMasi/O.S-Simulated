@@ -13,7 +13,7 @@ void query_interpreter(){
 
     query = malloc(sizeof(query_t));
     query->path = malloc(256);
-
+    printf("no paso");
     //recibo query
     uint32_t protocolo = ENVIAR_QUERY;
     //solucion temporal la de TEST - luego implementar que el master orqueste el tema de las queries.
@@ -21,7 +21,8 @@ void query_interpreter(){
     send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
     //enviar_paquete(paquete,socket_master);
     //eliminar_paquete(paquete);
-
+    log_debug(logger,"%d",socket_master);
+    printf("paso");
 
     uint32_t op = recibir_operacion(socket_master);
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
@@ -132,14 +133,14 @@ void procesar_linea(char* linea,int pc){
         }         
         break;
 
-    case WRITE: //incompleto
+    case WRITE: 
         direccion_base = atoi(instruccion[2]);
         contenido = instruccion[3];
         acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
 
         break;      
 
-    case READ: //incompleto
+    case READ: 
         direccion_base = atoi(instruccion[2]);
         tamanio_lectura = atoi(instruccion[3]); 
         acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
@@ -168,7 +169,7 @@ void procesar_linea(char* linea,int pc){
         } 
         break;
         
-    case COMMIT:
+    case COMMIT: // incompleta
         p_instruccion = crear_paquete(COMMIT_TAG);
         agregar_a_paquete(p_instruccion, file_name, strlen(file_name) + 1);
         agregar_a_paquete(p_instruccion,file_tag, strlen(file_tag) + 1);
@@ -184,7 +185,7 @@ void procesar_linea(char* linea,int pc){
         }         
         break;
 
-    case FLUSH:
+    case FLUSH:  // incompleta
 
 
         break;

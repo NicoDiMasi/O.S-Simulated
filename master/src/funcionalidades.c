@@ -14,6 +14,9 @@ t_query *q_control;
 t_list *query_conectadas = NULL;
 t_dictionary *asociador_ = NULL;
 t_dictionary *asociador_socket_query = NULL;
+
+t_dictionary* sockets_worker = NULL;
+
 // Sockets y datos auxiliares
 int socket_auxiliar = 0;
 int socket_auxiliar1 = 0;
@@ -40,14 +43,19 @@ void inicializar_estructuras(void)
     if (query_conectadas == NULL)
         query_conectadas = list_create();
 
+
+    
+
     // Esto es un diccionario que asocia los sockets workers con las query_ID enviadas
     if (asociador_ == NULL)
         asociador_ = dictionary_create();
     if (asociador_socket_query == NULL)
         asociador_socket_query = dictionary_create();
+    if(sockets_worker == NULL)
+        sockets_worker = dictionary_create();
     // cola de ready y otras para gestiones
     if (READY == NULL)
-        READY == list_create();
+        READY = list_create();
     if (EXEC == NULL)
         EXEC = list_create();
     if (EXIT == NULL)
@@ -401,17 +409,11 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     // Hay query disponible? -> hay worker disponible? -> poner a laburar al worker.
     log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d", worker_id, cantidad_workers);
 
-    // solucion alex 26/10
 
-    // socket_auxiliar1 = socket_worker;
-    // enviar_handshake(socket_worker, HANDSHAKE_MASTER);
-    // t_paquete *paquete_del_worker = malloc(sizeof(t_paquete));
-    // paquete_del_worker->buffer = malloc(sizeof(t_buffer));
-    // free(socket_cliente_ptr);
-
-    // int query_id = recibir_handshake(socket_worker);
+    dictionary_put(sockets_worker,string_itoa(worker_id),&socket_worker);
 
     uint32_t op_code = recibir_operacion(socket_worker);
+
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op_code), op_code);
     fflush(stdout);
 
@@ -626,20 +628,21 @@ void armar_query(uint32_t worker_id)
     {
         q_control = query_desencolada;
     }
-    char msj[1000];
-    sprintf(msj, "%d", socket_auxiliar1);
-    dictionary_put(asociador_, msj, query_desencolada->pid);
+    //char msj[1000];
+    //sprintf(msj, "%d", dictionary_get(sockets_worker, worker_id));
+    dictionary_put(asociador_, string_itoa(worker_id), query_desencolada->pid);
     set_estado(query_desencolada, 2);
-    t_list *l1 = list_get(READY, query_desencolada->pid);
+    //t_list *l1 = list_get(READY, query_desencolada->pid - 1);
     list_add(EXEC, query_desencolada);
     //serializar_query(paquete1, query_desencolada);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
-    enviar_paquete(paquete1, socket_auxiliar1);
+    int* socket_worker = dictionary_get(sockets_worker, string_itoa(worker_id));
+    log_debug(logger,"%d",*socket_worker);
+    enviar_paquete(paquete1, *socket_worker);
     log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
     eliminar_paquete(paquete1);
-    free(l1);
-    free(paquete1);
+    //free(l1);
     log_info(logger, "Codigo operacion enviado: %u", RECIBIR_QUERY);
 }
 
