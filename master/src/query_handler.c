@@ -250,7 +250,7 @@ t_query_path *deserializar_query_path(t_buffer *buffer)
     memcpy(&(query->query_size), stream, sizeof(uint32_t));
     stream += sizeof(uint32_t);
 
-    query->query_path = malloc(query->query_size);
+    query->query_path = malloc(query->query_size + 1);
     memcpy(query->query_path, stream, query->query_size);
     query->query_path[query->query_size] = '\0'; // null-terminator
     stream += query->query_size;

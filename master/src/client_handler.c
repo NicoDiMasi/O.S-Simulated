@@ -111,7 +111,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
     if (paquete_del_query->codigo_operacion == RECIBIR_PATH)
     {
         // importante despues liberar query y paquete_del_query
-        t_query_path *query = deserializar_query_path(paquete_del_query->buffer);
+        t_query_path* query = deserializar_query_path(paquete_del_query->buffer);
         if (q_control != NULL && query->prioridad < q_control->prioridad)
         {
             enviar_handshake(socket_auxiliar1, DESALOJAR_QUERY);

@@ -112,6 +112,7 @@ t_query* gestiona_envios(char *alg_planificacion);
 /* Serialización */
 void serializar_query(t_paquete* paquete, t_query* query);
 t_query* deserializar_query(t_buffer* buffer);
+t_query_path* deserializar_query_path(t_buffer* buffer);
 void armar_query(uint32_t worker_id);
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);
