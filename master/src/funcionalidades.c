@@ -350,6 +350,8 @@ t_query *algoritmo_prioridades(int op, t_query *query)
 void set_estado(t_query *query, int dato)
 {
     free(query->estado);
+    query->estado = NULL;
+
     switch (dato)
     {
     case 1:
@@ -363,10 +365,12 @@ void set_estado(t_query *query, int dato)
         break;
     case 4:
         query->estado = strdup("ERROR");
+        break;   // ← FALTABA ESTE BREAK
     default:
-        log_info(logger, "El estado ingresado es invalido ");
-        break;
+        log_info(logger, "El estado ingresado es invalido");
+        return;  // ← NO SIGAS SI NO ASIGNASTE ESTADO
     }
+
     query->estado_length = strlen(query->estado) + 1;
 }
 
@@ -450,7 +454,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
             break;
         }
-        case DEVOLVER_QUERY:
+        case FINALIZAR_QUERY:
         {
             t_paquete *paquete_recibido = recibir_paquete(socket_worker);
             t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
@@ -461,11 +465,11 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             free(query_buscada);
             break;
         }
-        case FINALIZAR_QUERY:
+        case DEVOLVER_QUERY:
         {
             uint32_t guarda_id;
             recv(socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
-            int socket_query_buscado = list_get(query_conectadas, guarda_id);
+            int socket_query_buscado = obtener_socket_por_queryid(asociador_socket_query, guarda_id);
             armar_query(worker_id);
             enviar_handshake(socket_query_buscado, EXIT_QUERY);
             free(socket_query_buscado);
@@ -480,12 +484,12 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     }
     if (socket_worker == -1)
     {
-        int query_id = dictionary_get(asociador_, worker_id);
-        int socket_query_ = list_get(query_conectadas, query_id);
-        enviar_handshake(socket_query_, EXIT_QUERY);
+        uint32_t* query_id = dictionary_get(sockets_worker, string_itoa(worker_id));
+        int socket_query = obtener_socket_por_queryid(asociador_socket_query, query_id);
+        enviar_handshake(socket_query, EXIT_QUERY);
         t_query *query_eror = buscar_query_por_pid(EXEC, query_id);
         set_estado(query_eror, 4); // SETEA LA QUERY COMO ERROR
-        list_add(EXEC, query_eror);
+        list_add(EXIT, query_eror);
         cantidad_workers--;
         log_info(logger, "## Se desconecta el Worker %d - Se finaliza la Query %d - Cantidad total de Workers: %d", worker_id, query_id, cantidad_workers);
     }
@@ -520,10 +524,8 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
         t_query *query_creada = crear_query(query->query_path, "READY", query->prioridad, 0);
 
-        // UNA VEZ CREADA LA QUERY LA ASCOCIA AL SOCKET
-        char msj1[1000];
-        sprintf(msj1, "%d", *socket_query);
-        dictionary_put(asociador_, msj1, query_creada->pid);
+        // UNA VEZ CREADA LA QUERY, ASOCIA SOCKET_QUERY AL QUERY->ID
+        dictionary_put(asociador_socket_query,string_itoa(socket_query), query_creada->pid);
 
         if (strcmp(alg_planificacion, "FIFO") == 0)
         {
@@ -550,20 +552,20 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
     free(paquete_del_query->buffer);
     free(paquete_del_query);
 
-    if (*socket_query == -1)
-    {
-        uint32_t id_query = dictionary_get(asociador_socket_query, *socket_query);
+    if (socket_query == -1)
+    {   uint32_t* id_query = dictionary_get(asociador_socket_query, string_itoa(socket_query));
         if (verifica_query_lista(id_query, READY) == true)
         {
             t_query *q_sale = buscar_query_por_pid(READY, id_query);
             set_estado(q_sale, 3);
+            log_info(logger, "Se desconecto la query: %d", q_sale->pid);
             list_add(EXIT, q_sale);
             free(q_sale);
         }
         else if (verifica_query_lista(id_query, EXEC) == true)
         {
             t_query *q_sale = buscar_query_por_pid(EXEC, id_query);
-            int socket_worker_buscador = obtener_socket_por_queryid(asociador_, q_sale->pid);
+            int* socket_worker_buscador = obtener_socket_por_queryid(sockets_worker, q_sale->pid);
             t_paquete *paquete2 = crear_paquete(QUERY_DESCONECTADA);
             agregar_uint32_a_paquete(paquete2, q_sale->pid);
             enviar_paquete(paquete2, socket_worker_buscador);
@@ -579,7 +581,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
             free(q_sale);
             free(paquete2);
             free(socket_worker_buscador);
-        }
+        } 
     }
     return NULL;
 }
