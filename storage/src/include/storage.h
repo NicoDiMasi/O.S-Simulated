@@ -18,12 +18,14 @@
 #include <math.h>
 #include <sys/mman.h>
 #include <fcntl.h>
+#include <dirent.h>
 // Defines connections
 #define BACKLOG SOMAXCONN
 
 // Defines operaciones
 #define DEF_METADATA "TAMANIO=0\nBLOCKS=[]\nESTADO=WORK_IN_PROGRESS"
 #define PATH_MAX 300
+#define BLOCK_MAX 1024
 
 // Variables globales
 extern t_log *storageDebugger_logger;
@@ -45,10 +47,25 @@ int crear_file(char* nombre, char* nombre_tag);
 int truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
 
 // Busca los bloques libres y los asigna a un tag de un archivo
-t_list* asignar_bloques(char* path_file, char* path_tag, int block_q);
+int asignar_bloque_fisico(char* path_tag);
 
 // Crea los bloques logicos de para un tag
 void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
+
+//copia el tag original en un tag destino dentro de un mismo archivo
+int tag_de_file(char*,char*,char*);
+
+//crea el directorio para el donde se encuentra el tag enviado
+char* obtener_path_tag(const char* ,const char* );
+
+// Escribe el contenido en un bloque fisico asociado a un bloque logico
+int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido);
+
+// Formatea una nueva lista compatible con la libreria config
+char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index);
+
+// Retorna el numero de bloque fisico que tiene asignado un bloque logico (index)
+int bloque_fisico_en_indice(char* lista_asignados, int index);
 
 // =========================================================================================================================================
 
@@ -75,9 +92,8 @@ int esperar_worker(int socket_servidor);
 // Manejar conexion con worker
 void* manejar_worker(void* socket_cliente_ptr);
 
-// Formatea una lista a string con el siguiente formato [<val 1>, <val 2>, ..., <val n>]
-char* formatear_lista_config(t_list* lista, char* lista_asignados);
-
+//lee un archivo por completo y devuelve el contenido
+char* leer_archivo_completo(const char*);
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 // storage_estructuras.c
