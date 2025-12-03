@@ -23,14 +23,6 @@
 
 #define BACKLOG SOMAXCONN
 
-/* Logger global */
-extern char *alg_planificacion;
-extern int puerto_escucha;
-extern int64_t tiempo_aging;
-extern char *log_level_;
-extern t_log *logger;
-extern char *path_recibido;
-
 /* =========================
    ESTRUCTURAS
    ========================= */
@@ -63,6 +55,45 @@ typedef struct Nodo {
     t_query* query;
     struct Nodo* siguiente;
 } Nodo;
+
+
+/* Logger global */
+extern char *alg_planificacion;
+extern int puerto_escucha;
+extern int64_t tiempo_aging;
+extern char *log_level_;
+extern t_log *logger;
+extern char *path_recibido;
+
+
+// Path actual recibido desde el módulo Query
+
+// Listas y colas globales
+extern t_list *lista_ready;
+extern t_queue *cola_ready ;
+extern t_list *READY ;
+extern t_list *EXEC ;
+extern t_list *EXIT ;
+extern t_query *q_control;
+extern t_list *query_conectadas ;
+extern t_dictionary *asociador_ ;
+extern t_dictionary *asociador_socket_query ;
+ 
+extern t_dictionary* sockets_worker;
+ 
+    // Sockets y datos auxiliares
+extern int socket_auxiliar;
+extern int socket_auxiliar1 ;
+extern char *mensaje_lectura ;
+ 
+ // Datos del Worker y planificador
+extern uint32_t worker_actual ;
+extern uint32_t cantidad_workers ;
+
+ // Contadores auxiliares
+extern uint32_t pc_auxiliar;
+extern uint32_t pc_base;
+
 
 //paquetes
 t_paquete* recibir_paquete(int socket_cliente);

@@ -4,7 +4,7 @@ char *alg_planificacion;
 int puerto_escucha;
 int64_t tiempo_aging;
 char *log_level_;
-t_log *logger; // Definición solo aquí
+t_log *logger; 
 
 int main(int argc, char *argv[])
 {
@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
     log_level_ = config_get_string_value(config, "LOG_LEVEL");
 
     int server_fd = iniciar_servidor(puerto_escucha, logger);
-    //log_info(logger, "Servidor escuchando en puerto %d", puerto_escucha);
+
     inicializar_estructuras();
     while (1)
     {
