@@ -51,7 +51,7 @@ int crear_file(char* nombre, char* nombre_tag){
         log_error(storage_logger, "Error al crear el archivo de metadata para el tag %s", nombre_tag);
         exit(EXIT_FAILURE);
     }
-
+    log_debug(storage_logger,"##<%d> - File Creado <%s>:<%s>",query_id,nombre,nombre_tag);
     return EXIT_SUCCESS;
 }
 
@@ -99,6 +99,7 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         config_destroy(metadata);
         free(nueva_lista);
     }
+    log_debug(storage_logger,"##<%d> - File Truncado <%s>:<%s> - Tamaño: <%d>",query_id,nombre_file,nombre_tag,tamanio);
     return EXIT_SUCCESS;
 }
 
@@ -113,6 +114,7 @@ int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
     free(path_original);
     free(path_destino);
     //faltaria hacer los casos por si no funciona
+    log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,nombre_file,tag_destino);
     return EXIT_SUCCESS;
 }
 
@@ -130,7 +132,7 @@ int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido
 }
 
 int eliminar_tag(char* nombre_file,char* tag){
-     char path_tag = obtener_path_tag(nombre_file,tag);
+     char* path_tag = obtener_path_tag(nombre_file,tag);
      char path_metadata[PATH_MAX];
      snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
      t_config* metadata = config_create(path_metadata);
@@ -166,6 +168,7 @@ int eliminar_tag(char* nombre_file,char* tag){
     //elimino los directorios restantes
     eliminar_directorio(path_dir_log);
     eliminar_directorio(path_tag);
+    log_debug(storage_logger,"##<%d> - Tag Eliminado <%s>:<%s>",query_id,nombre_file,tag);
     return EXIT_SUCCESS;
 }
 

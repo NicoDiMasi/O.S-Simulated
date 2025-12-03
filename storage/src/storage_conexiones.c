@@ -2,6 +2,7 @@
 #define _POSIX_C_SOURCE 200112L
 
 #include "include/storage.h"
+int query_id;
 
 int iniciar_servidor_storage(char *puerto_escucha) {
    int socket_servidor = iniciar_servidor(atoi(puerto_escucha), storage_logger);
@@ -23,11 +24,11 @@ int esperar_worker(int socket_servidor) {
 }
 
 void* manejar_worker(void* socket_cliente_ptr) {
-    int worker_id;
+    
     int socket_cliente = *(int*)socket_cliente_ptr;
     send(socket_cliente,&tam_bloque,sizeof(uint32_t),0);
-    recv(socket_cliente,&worker_id,sizeof(uint32_t),0);
-    log_debug(storage_logger,"Recibo la query con ID %d",worker_id);
+    recv(socket_cliente,&query_id,sizeof(uint32_t),0);
+    log_debug(storage_logger,"Recibo la query con ID %d",query_id);
     t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
     paquete_de_worker->buffer = malloc(sizeof(t_buffer));
     free(socket_cliente_ptr);
@@ -41,7 +42,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
     
     //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
      while(1){
-
+        t_operaciones* operacion = malloc(sizeof(t_operaciones));
         recv(socket_cliente, &(paquete_de_worker->codigo_operacion), sizeof(uint32_t), 0);
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), 0);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
@@ -51,37 +52,146 @@ void* manejar_worker(void* socket_cliente_ptr) {
 
         switch (op_code_storage)
         {
-        case CREATE_FILE:
-                enviar_handshake(socket_cliente,ALL_OK);
+        case CREATE_FILE:{ 
+                void *stream = paquete_de_worker->buffer->stream;
+
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
+
+                if(crear_file(operacion->name_file,operacion->tag)==EXIT_SUCCESS)                
+                    enviar_handshake(socket_cliente,ALL_OK);
+                else
+                    enviar_handshake(socket_cliente,FILE_EXIST);
             break;
-        case TRUNCATE_FILE:
+        }
+        case TRUNCATE_FILE:{
+                void *stream = paquete_de_worker->buffer->stream;
                 
-                enviar_handshake(socket_cliente,ALL_OK);
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
+                stream += operacion->size_tag;
+
+                memcpy(&(operacion->tamanio), stream, sizeof(uint32_t));
+                if(truncado_file(operacion->name_file,operacion->tag,operacion->tamanio)==EXIT_SUCCESS)
+                    enviar_handshake(socket_cliente,ALL_OK);
+                else
+                    enviar_handshake(socket_cliente,FILE_EXIST);
             break;
-        case TAG_FILE:
+        }
+        case TAG_FILE:{
+                void *stream = paquete_de_worker->buffer->stream;
                 
-                enviar_handshake(socket_cliente,ALL_OK);
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
+                stream += operacion->size_tag;
+
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->file_destino = malloc(operacion->size_file);
+                memcpy(operacion->file_destino, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag_destino = malloc(operacion->size_tag);
+                memcpy(operacion->tag_destino, stream, operacion->size_tag);
+                
+                if(tag_de_file(operacion->name_file,operacion->tag,operacion->tag_destino)==EXIT_SUCCESS)
+                    enviar_handshake(socket_cliente,ALL_OK);
+                else
+                    enviar_handshake(socket_cliente,FILE_EXIST);
             break;
-        case COMMIT_TAG:
+        }
+        case COMMIT_TAG:{
+                void *stream = paquete_de_worker->buffer->stream;
+
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
                 
+                //hay que crear la funcion commit :/
                 enviar_handshake(socket_cliente,NO_FILE);
             break;
-        case WRITE_BLOCK:
+        }
+        case WRITE_BLOCK:{
                 
                 enviar_handshake(socket_cliente,ALL_OK);
             break;
-        case READ_BLOCK:
+        }
+        case READ_BLOCK:{
                 
                 enviar_handshake(socket_cliente,ALL_OK);
             break;
-        case DELETE_TAG:
-                
-                enviar_handshake(socket_cliente,ALL_OK);
-            break;    
+        }
+        case DELETE_TAG:{
+                void *stream = paquete_de_worker->buffer->stream;
+
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
+
+                //corregir operacion DELTE TAG
+                //if(eliminar_tag(operacion->name_file,operacion->tag)==EXIT_SUCCESS)
+                    enviar_handshake(socket_cliente,ALL_OK);
+                //else
+                    //enviar_handshake(socket_cliente,FILE_EXIST);
+            break; 
+        }   
         default:
             //log_error(storage_logger,"No se reconoce el codigo de operacion");
             break;
         }
+        free(operacion);
     }
     free(paquete_de_worker);
     log_info(storage_logger, "Cliente desconectado.");

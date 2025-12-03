@@ -33,7 +33,19 @@ extern t_log *storage_logger;
 extern t_config *config;
 extern t_config* superblock_config;
 extern int tam_bloque;
+extern int query_id;
 
+typedef struct{
+char* name_file;
+char* tag;
+int tamanio;
+char* file_destino;
+char* tag_destino;
+char* contenido;
+uint32_t size_file;
+uint32_t size_tag;
+uint32_t size_contenido;
+}t_operaciones;
 // =========================================================================================================================================
 
 // Prototipos
