@@ -136,7 +136,7 @@ int eliminar_tag(char* nombre_file,char* tag){
      char path_metadata[PATH_MAX];
      snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
      t_config* metadata = config_create(path_metadata);
-     char** bloques = config_get_array_value(metadata, "BLOQUES");
+     char** bloques = config_get_array_value(metadata, "BLOCKS");
      config_destroy(metadata);
      char path_physical[PATH_MAX];
      char path_logical[PATH_MAX];
@@ -151,15 +151,15 @@ int eliminar_tag(char* nombre_file,char* tag){
             unlink(path_logical);
             //libero el espacio que consume (elimino el archivo)
             unlink(path_logical);
-        }else if (bloque_fisico==1){            
+        }//else if (bloque_fisico==1){            
             //lo desvinculo del bloque fisico
             unlink(path_logical);
             //libero el espacio que consume (elimino el archivo)
             unlink(path_logical);
             //tengo que marcar en el bitmap que esta libre
-        }else{
-            return EXIT_FAILURE;
-        }
+        // }else{
+        //     return EXIT_FAILURE;
+        // }
     }
     //elimino el path_metadata
     unlink(path_metadata);

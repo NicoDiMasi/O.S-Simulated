@@ -181,14 +181,15 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 memcpy(operacion->tag, stream, operacion->size_tag);
 
                 //corregir operacion DELTE TAG
-                //if(eliminar_tag(operacion->name_file,operacion->tag)==EXIT_SUCCESS)
+                if(eliminar_tag(operacion->name_file,operacion->tag)==EXIT_SUCCESS)
                     enviar_handshake(socket_cliente,ALL_OK);
-                //else
-                    //enviar_handshake(socket_cliente,FILE_EXIST);
+                else
+                    enviar_handshake(socket_cliente,FILE_EXIST);
             break; 
         }   
         default:
-            //log_error(storage_logger,"No se reconoce el codigo de operacion");
+            log_error(storage_logger,"No se reconoce el codigo de operacion");
+            abort();
             break;
         }
         free(operacion);
