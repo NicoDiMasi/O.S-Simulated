@@ -196,17 +196,18 @@ int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id)
     {
         char *key = list_get(keys, i);         // "1234" (string con el socket)
         void *val = dictionary_get(dict, key); // puntero a uint32_t guardado
-        if (val == NULL)
-            continue;
-
-        uint32_t stored_pid = *((uint32_t *)val);
-        if (stored_pid == query_id)
-        {
-            socket_result = atoi(key); // convertimos la clave (string) a int socket
-            break;
+        if (val != NULL){
+            uint32_t stored_pid = *((uint32_t *)val);
+            
+            if (stored_pid == query_id){
+                socket_result = atoi(key);// convertimos la clave (string) a int socket
+            }
+                 
         }
     }
-
+    for (int i = 0; i < list_size(keys); i++) {
+    free(list_get(keys, i));
+    }
     list_destroy(keys); // destruye la lista de claves (no libera las claves en sí)
     return socket_result;
 }

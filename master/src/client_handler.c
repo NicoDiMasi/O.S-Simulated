@@ -19,7 +19,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
     // Hay query disponible? -> hay worker disponible? -> poner a laburar al worker.
     log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d", worker_id, cantidad_workers);
 
-
+    
     dictionary_put(sockets_worker,string_itoa(worker_id),&socket_worker);
 
     while(1){
@@ -60,13 +60,14 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             break;
         }
         case DEVOLVER_QUERY:
-        {
+        { 
+            uint32_t basura;
+            recv(socket_worker, &basura, sizeof(uint32_t), MSG_WAITALL);
             uint32_t guarda_id;
             recv(socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
             int socket_query_buscado = obtener_socket_por_queryid(asociador_socket_query, guarda_id);
             armar_query(worker_id);
             enviar_handshake(socket_query_buscado, EXIT_QUERY);
-            free(socket_query_buscado);
         }
         case LECTURA:
             mensaje_lectura = recibir_mensaje(socket_worker);
@@ -118,11 +119,13 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
         }
         log_info(logger, "se recibio el querypath:%s,con la prioridad:%d", query->query_path, query->prioridad);
         path_recibido = query->query_path;
-
+        
         t_query *query_creada = crear_query(query->query_path, "READY", query->prioridad, 0);
 
         // UNA VEZ CREADA LA QUERY, ASOCIA SOCKET_QUERY AL QUERY->ID
-        dictionary_put(asociador_socket_query,string_itoa(socket_query), query_creada->pid);
+        uint32_t* pid = malloc(sizeof(uint32_t));
+        *pid = query_creada->pid;
+        dictionary_put(asociador_socket_query,string_itoa(socket_query), pid);
 
         if (strcmp(alg_planificacion, "FIFO") == 0)
         {
