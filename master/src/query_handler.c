@@ -40,15 +40,15 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
 
 void armar_query(uint32_t worker_id)
 {
-    t_paquete *paquete1 = crear_paquete(RECIBIR_QUERY);
+
     t_query *query_desencolada = gestiona_envios(alg_planificacion);
 
 
     //esto que hace??
-    if (q_control != NULL)
-    {
-        q_control = query_desencolada;
-    }
+    // if (query_mayor_prioridad != NULL)
+    // {
+    //     query_mayor_prioridad = query_desencolada;
+    // }
 
 
     //Asocio el socket Worker con la Query(ID).
@@ -57,11 +57,12 @@ void armar_query(uint32_t worker_id)
 
     list_add(EXEC, query_desencolada);
 
+    t_paquete *paquete1 = crear_paquete(RECIBIR_QUERY);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
     agregar_a_paquete(paquete1, query_desencolada->path, query_desencolada->path_length);
 
-    int* socket_worker = dictionary_get(socketWorker_por_workerID, string_itoa(worker_id));
+    int* socket_worker = dictionary_get(workerID_por_socketWorker, string_itoa(worker_id));
     log_debug(logger,"%d",*socket_worker);
     enviar_paquete(paquete1, *socket_worker);
 

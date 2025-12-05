@@ -289,7 +289,7 @@ const char* opcode_to_string(op_code code) {
         case HANDSHAKE_STORAGE:     return "HANDSHAKE_STORAGE";
 
         // Query & Master
-        case CREAR_QUERY:           return "CREAR_QUERY";
+        case CREAR_QUERY_A_MASTER:  return "CREAR_QUERY_A_MASTER";
         case OK:                    return "OK";
         case MENSAJE:               return "MENSAJE";
         case EXIT_QUERY:            return "EXIT_QUERY";
@@ -305,7 +305,7 @@ const char* opcode_to_string(op_code code) {
 
         // Worker -> Master
         case INTERRUPCION_DESDE_WORKER: return "INTERRUPCION_DESDE_WORKER";
-        case CREAR_QUERY_A_MASTER:      return "CREAR_QUERY_A_MASTER";
+
         case PIDO_QUERY_A_MASTER:       return "PIDO_QUERY_A_MASTER";
         case PIDO_QUERY_A_MASTER2:      return "PIDO_QUERY_A_MASTER2";
         case DEVOLVER_QUERY_A_MASTER:   return "DEVOLVER_QUERY_A_MASTER";

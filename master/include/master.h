@@ -63,8 +63,6 @@ extern int puerto_escucha;
 extern int64_t tiempo_aging;
 extern char *log_level_;
 extern t_log *logger;
-extern char *path_recibido;
-
 
 // Path actual recibido desde el módulo Query
 
@@ -74,12 +72,12 @@ extern t_queue *cola_ready ;
 extern t_list *READY ;
 extern t_list *EXEC ;
 extern t_list *EXIT ;
-extern t_query *q_control;
+extern t_query *query_mayor_prioridad;
 extern t_list *query_conectadas ;
 extern t_dictionary *socketWorker_por_query ;
 extern t_dictionary *socketQuery_por_query ;
  
-extern t_dictionary* socketWorker_por_workerID;
+extern t_dictionary* workerID_por_socketWorker;
  
     // Sockets y datos auxiliares
 extern int socket_auxiliar;

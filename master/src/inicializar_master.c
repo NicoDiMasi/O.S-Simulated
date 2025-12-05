@@ -10,11 +10,11 @@ t_queue *cola_ready = NULL;
 t_list *READY = NULL;
 t_list *EXEC = NULL;
 t_list *EXIT = NULL;
-t_query *q_control;
+t_query *query_mayor_prioridad;
 t_list *query_conectadas = NULL;
 t_dictionary *socketWorker_por_query = NULL;
 t_dictionary *socketQuery_por_query = NULL;
-t_dictionary* socketWorker_por_workerID = NULL;
+t_dictionary* workerID_por_socketWorker = NULL;
 
 // Sockets y datos auxiliares
 int socket_auxiliar = 0;
@@ -52,8 +52,8 @@ void inicializar_estructuras(void)
     //este no se
     if (socketQuery_por_query == NULL)
         socketQuery_por_query = dictionary_create();
-    if(socketWorker_por_workerID == NULL)
-        socketWorker_por_workerID = dictionary_create();
+    if(workerID_por_socketWorker == NULL)
+        workerID_por_socketWorker = dictionary_create();
     // cola de ready y otras para gestiones
     if (READY == NULL)
         READY = list_create();
