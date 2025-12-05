@@ -151,11 +151,11 @@ int eliminar_tag(char* nombre_file,char* tag){
             unlink(path_logical);
             //libero el espacio que consume (elimino el archivo)
             unlink(path_logical);
-        }//else if (bloque_fisico==1){            
+        }//else if (bloque_libre==1){            
             //lo desvinculo del bloque fisico
             unlink(path_logical);
             //libero el espacio que consume (elimino el archivo)
-            unlink(path_logical);
+            //unlink(path_logical);
             //tengo que marcar en el bitmap que esta libre
         // }else{
         //     return EXIT_FAILURE;

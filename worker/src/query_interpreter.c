@@ -68,8 +68,10 @@ void query_interpreter(){
     while ((read = getline(&line, &size, fp)) != -1) {
 
         if(line[0] != '\n'){
-            procesar_linea(line,query->pc);
-            query->pc++;
+            if(procesar_linea(line,query->pc)==EXIT_SUCCESS)
+                query->pc++;
+            else
+                break;
         }
         
         if(hay_interrupcion()){
@@ -87,7 +89,7 @@ void query_interpreter(){
 } 
 
 
-void procesar_linea(char* linea,int pc){
+int procesar_linea(char* linea,int pc){
 
     char* instruccion[5] = {0};
     char* archivo[2]= {0};
@@ -215,7 +217,8 @@ void procesar_linea(char* linea,int pc){
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
     default:
         break;
-    } 
+    }
+    return EXIT_SUCCESS; 
 }
 
 

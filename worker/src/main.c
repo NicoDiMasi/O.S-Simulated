@@ -36,8 +36,10 @@ int main(int argc, char* argv[]) {
 
     inicializar_worker(argv[2]);
     //inicializar_worker("worker.config");
-
-    query_interpreter();
+    while(1){
+        query_interpreter();
+    }
+    
 
     log_destroy(logger);
     destruir_config(config_global);

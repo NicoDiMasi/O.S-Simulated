@@ -26,6 +26,10 @@ typedef struct{
     char* contenido;
 } t_mensaje;
 
+typedef struct{
+    uint32_t tamanio_mensaje;
+    char* mensaje;
+}t_finalizar;
 
 
 
