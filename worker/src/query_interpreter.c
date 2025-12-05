@@ -66,13 +66,16 @@ void query_interpreter(){
     while ((read = getline(&line, &size, fp)) != -1) {
 
         if(line[0] != '\n'){
-            procesar_linea(line,query->pc);
-            query->pc++;
+            if(procesar_linea(line,query->pc)==EXIT_SUCCESS)
+                query->pc++;
+            else
+                break;
         }
         
         if(hay_interrupcion()){
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
             devolver_query();
+            break;
         }
     }
     
@@ -85,7 +88,7 @@ void query_interpreter(){
 } 
 
 
-void procesar_linea(char* linea,int pc){
+int procesar_linea(char* linea,int pc){
 
     char* instruccion[5] = {0};
     char* archivo[2]= {0};
@@ -208,12 +211,14 @@ void procesar_linea(char* linea,int pc){
         break;
     case END:
         devolver_query();
+        return EXIT_QUERY;
         break;
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
     default:
         break;
-    } 
+    }
+    return EXIT_SUCCESS; 
 }
 
 

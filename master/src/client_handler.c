@@ -67,7 +67,11 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             recv(socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
             int socket_query_buscado = obtener_socket_por_queryid(asociador_socket_query, guarda_id);
             armar_query(worker_id);
-            enviar_handshake(socket_query_buscado, EXIT_QUERY);
+            t_paquete *paquete = crear_paquete(EXIT_QUERY);
+            char* mensaje = "FINALIZO LA QUERY";
+            agregar_a_paquete(paquete,mensaje,strlen(mensaje + 1));
+            enviar_paquete(paquete,socket_query_buscado);
+            eliminar_paquete(paquete);
         }
         case LECTURA:
             mensaje_lectura = recibir_mensaje(socket_worker);
@@ -125,7 +129,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
         // UNA VEZ CREADA LA QUERY, ASOCIA SOCKET_QUERY AL QUERY->ID
         uint32_t* pid = malloc(sizeof(uint32_t));
         *pid = query_creada->pid;
-        dictionary_put(asociador_socket_query,string_itoa(socket_query), pid);
+        dictionary_put(asociador_socket_query,string_itoa(*socket_query), pid);
 
         if (strcmp(alg_planificacion, "FIFO") == 0)
         {

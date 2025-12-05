@@ -28,6 +28,10 @@ typedef struct{
     char* contenido;
 } t_mensaje;
 
+typedef struct{
+    uint32_t tamanio_mensaje;
+    char* mensaje;
+}t_finalizar;
 
 void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger);
 void esperar_master(int socket_master);
