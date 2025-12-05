@@ -48,11 +48,16 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             char* key_wSK = string_itoa(*socket_worker); 
             dictionary_put(socketWorker_por_query, key_wSK, query_desencolada);
             free(key_wSK);
+            query_desencolada->workerID = worker_id;
             set_estado(query_desencolada, 2);
             list_add(EXEC, query_desencolada);
 
             t_paquete* paquete = crear_paquete(ENVIO_QUERY_A_WORKER);
-            //seguir de aca
+            agregar_uint32_a_paquete(paquete,query_desencolada->pid);
+            agregar_uint32_a_paquete(paquete,query_desencolada->pc);
+            agregar_a_paquete(paquete,query_desencolada->path,query_desencolada->path_length);
+            enviar_paquete(paquete,*socket_worker);
+            eliminar_paquete(paquete);
 
             log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
 
@@ -246,8 +251,8 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 seguir = false;
                 break;
             }
-            close(*socket_query);
-            free(socket_query);
+            //close(*socket_query);
+            //free(socket_query);
         }   
 
         // Limpieza final: sacar de la lista, cerrar socket, liberar puntero
