@@ -4,8 +4,8 @@
 
 
 //reever todo el flujo
-void *manejar_cliente_worker(void *socket_cliente_ptr)
-{
+void *manejar_cliente_worker(void *socket_cliente_ptr){
+
     cantidad_workers++;
     //al final del hilo debo de hacer free(socket_worker) y nada mas, no destruir el diccionario con free.;
     int* socket_worker = socket_cliente_ptr;
@@ -42,7 +42,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
 
         switch (op){
 
-        case PIDO_QUERY:{ //mandoquery1
+        case PIDO_QUERY_A_MASTER:{ //este no va
 
             int query_id = 3;
             t_paquete *paquete = crear_paquete(ENVIO_QUERY_A_WORKER);
@@ -54,13 +54,14 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             eliminar_paquete(paquete);
             break;
         }
-        case ENVIAR_QUERY2: //mandoquery2? ver con cual conecta en worker.
+    
+        case PIDO_QUERY_A_MASTER2: //va este
         {
             armar_query(worker_id);
 
             break;
         }
-        case FINALIZAR_QUERY: // hacer desde 0, recibir_paquete no funciona x ej
+        case FINALIZAR_QUERY_A_MASTER: // hacer desde 0, recibir_paquete no funciona x ej
         {
             t_paquete *paquete_recibido = recibir_paquete(*socket_worker);
             t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
@@ -71,7 +72,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             free(query_buscada);
             break;
         }
-        case DEVOLVER_QUERY:
+        case DEVOLVER_QUERY_A_MASTER:
         {
             uint32_t basura;
             recv(*socket_worker, &basura, sizeof(uint32_t), MSG_WAITALL);
@@ -82,7 +83,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             enviar_handshake(socket_query_buscado, EXIT_QUERY);
             break;
         }
-        case LECTURA:{
+        case LECTURA_A_MASTER:{ //aca hacer lo de enviarle la lectura a QueryControl
 
             mensaje_lectura = recibir_mensaje(*socket_worker);
             break;
@@ -107,7 +108,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
             abort();
             break;
         }
-        
+
     }
 
     return NULL;
@@ -136,7 +137,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
         switch (op){
 
-            case CREAR_QUERY:
+            case CREAR_QUERY_A_MASTER:
             {
                 // Recibo los datos de la query
 
@@ -147,7 +148,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 // Reservamos memoria para el stream y lo recibimos
                 void* stream = malloc(buffer_size);
                 recv(*socket_query, stream, buffer_size, MSG_WAITALL);
-
+                
                 uint32_t desplazamiento = 0;
                 uint32_t path_size, prioridad;
 
@@ -190,14 +191,6 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 break;
             }
 
-            case LECTURA:
-            {
-                // Ejemplo: si desde Query te mandan otro paquete para lectura
-                t_paquete *paquete = recibir_paquete(*socket_query);
-                // procesar lectura...
-                eliminar_paquete(paquete);
-                break;
-            }
 
             case QUERY_DESCONECTADA:
             {

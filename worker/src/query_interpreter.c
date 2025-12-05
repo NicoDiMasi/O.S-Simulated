@@ -14,7 +14,7 @@ void query_interpreter(){
     query = malloc(sizeof(query_t));
     query->path = malloc(256);
 
-    uint32_t protocolo = PIDO_QUERY;
+    uint32_t protocolo = PIDO_QUERY_A_MASTER;
 
     send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
 
@@ -74,7 +74,7 @@ void query_interpreter(){
         
         if(hay_interrupcion()){
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
-            devolver_query();
+            devolver_query(DEVOLVER_QUERY_A_MASTER); 
         }
     }
     
@@ -209,7 +209,7 @@ void procesar_linea(char* linea,int pc){
         }    
         break;
     case END:
-        devolver_query();
+        devolver_query(FINALIZAR_QUERY_A_MASTER);
         break;
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
@@ -246,8 +246,8 @@ void err_instruccion(int interrupcion_recibida){
 
 void enviar_interrupcion(char* mensaje){
      t_paquete* paquete;
-     enviar_handshake(socket_master,DEVOLVER_QUERY);
-     paquete = crear_paquete(DEVOLVER_QUERY);
+     enviar_handshake(socket_master,INTERRUPCION_DESDE_WORKER);
+     paquete = crear_paquete(INTERRUPCION_DESDE_WORKER);
      agregar_a_paquete(paquete,mensaje,strlen(mensaje));
      enviar_paquete(paquete,socket_master);
      eliminar_paquete(paquete);
@@ -317,8 +317,8 @@ bool hay_interrupcion(){
         uint32_t op_code;
         int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
 
-        if(bytes == sizeof(uint32_t) && op_code == FINALIZAR_QUERY){
-            recibir_operacion(socket_master) == FINALIZAR_QUERY;
+        if(bytes == sizeof(uint32_t) && op_code == INTERRUPCION_DESDE_MASTER){
+            recibir_operacion(socket_master) == INTERRUPCION_DESDE_MASTER;
             return true;
         }
         else
@@ -326,9 +326,10 @@ bool hay_interrupcion(){
     }
 }
 
-void devolver_query(){
+void devolver_query(op_code op){
+    //si es interrupcion -> mencionar motivo
 
-    t_paquete* paquete = crear_paquete(DEVOLVER_QUERY);
+    t_paquete* paquete = crear_paquete(op);
     agregar_uint32_a_paquete(paquete, query->id);
     enviar_paquete(paquete,socket_master);
     eliminar_paquete(paquete);
