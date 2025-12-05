@@ -10,7 +10,7 @@ typedef enum {
 	HANDSHAKE_STORAGE,
 
 	//Query & Master
-    RECIBIR_PATH,
+    CREAR_QUERY,
 	OK,
 	MENSAJE,
 	EXIT_QUERY,
@@ -18,8 +18,9 @@ typedef enum {
 	//Master & Worker
 	ENVIO_WORKER_ID,
 	EJECUTAR_QUERY,
-	ENVIAR_PATH,
-	ENVIAR_QUERY,
+	ENVIO_QUERY_A_WORKER,
+	PIDO_QUERY,
+	ENVIAR_QUERY2,
 	RECIBIR_QUERY,
 	FINALIZAR_QUERY,
 	DEVOLVER_QUERY,
@@ -28,6 +29,7 @@ typedef enum {
 	DESALOJAR_QUERY,
 	QUERY_DESCONECTADA,
 	RECIBIR_CONTEXTO,
+	WORKER_DESCONECTADO,
 	//Worker & Storage
 	//Protocolos de funciones/ordenes
 	CREATE_FILE,

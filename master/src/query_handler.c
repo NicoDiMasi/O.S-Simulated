@@ -1,7 +1,8 @@
 #include <master.h>
 #include <time.h>
 #include <pthread.h>
-
+#include <string.h>
+#include <commons/string.h>
 
 //Aca puse todas las funciones que manejan querys, hay un par que no se usan pero las deje.
 
@@ -12,7 +13,7 @@ void asignar_pid_unico(t_query *query)
     query->pid = ++contador;
 }
 
-t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, uint32_t pc)
+t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
 {
     if (!path || !estado)
         return NULL;
@@ -29,7 +30,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, u
     query->estado = strdup(estado);
     query->estado_length = strlen(estado) + 1;
 
-    query->pc = pc;
+    query->pc = 0;
     query->prioridad = prioridad;
     query->prioridad_inicial = prioridad;
     query->tiempo_ready = temporal_create();
@@ -40,28 +41,33 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad, u
 void armar_query(uint32_t worker_id)
 {
     t_paquete *paquete1 = crear_paquete(RECIBIR_QUERY);
-    //ACA muere 1/12
     t_query *query_desencolada = gestiona_envios(alg_planificacion);
+
+
+    //esto que hace??
     if (q_control != NULL)
     {
         q_control = query_desencolada;
     }
-    //char msj[1000];
-    //sprintf(msj, "%d", dictionary_get(sockets_worker, worker_id));
-    dictionary_put(asociador_, string_itoa(worker_id), query_desencolada->pid);
+
+
+    //Asocio el socket Worker con la Query(ID).
+    dictionary_put(socketWorker_por_query, string_itoa(worker_id), query_desencolada);
     set_estado(query_desencolada, 2);
-    //t_list *l1 = list_get(READY, query_desencolada->pid - 1);
+
     list_add(EXEC, query_desencolada);
-    //serializar_query(paquete1, query_desencolada);
+
     agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
     agregar_a_paquete(paquete1, query_desencolada->path, query_desencolada->path_length);
-    int* socket_worker = dictionary_get(sockets_worker, string_itoa(worker_id));
+
+    int* socket_worker = dictionary_get(socketWorker_por_workerID, string_itoa(worker_id));
     log_debug(logger,"%d",*socket_worker);
     enviar_paquete(paquete1, *socket_worker);
+
     log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
     eliminar_paquete(paquete1);
-    //free(l1);
+
 }
 
 
@@ -97,14 +103,12 @@ void set_estado(t_query *query, int dato)
 // Busca query por id y la retorna
 t_query *buscar_query_por_pid(t_list *lista, uint32_t pid)
 {
-    if (lista == NULL || list_is_empty(lista))
-    {
+    if (lista == NULL || list_is_empty(lista)){
         log_warning(logger, "La lista está vacía, no se puede buscar PID %u", pid);
         return NULL;
     }
 
-    for (int i = 0; i < list_size(lista); i++)
-    {
+    for (int i = 0; i < list_size(lista); i++){
         t_query *query = list_get(lista, i);
         if (query->pid == pid)
         {
@@ -120,26 +124,26 @@ t_query *buscar_query_por_pid(t_list *lista, uint32_t pid)
 bool verifica_query_lista(uint32_t pid, t_list *lista)
 {
 
-    if (lista == NULL || list_is_empty(lista))
-    {
+    if (lista == NULL || list_is_empty(lista)){
         log_warning(logger, "La lista está vacía");
         return NULL;
     }
 
-    for (int i = 0; i < list_size(lista); i++)
-    {
+    for (int i = 0; i < list_size(lista); i++){
+
         t_query *query = buscar_query_por_pid(lista, pid);
-        if (query->pid == pid)
-        {
+
+        if (query->pid == pid){
             log_info(logger, "Se encontró la query con PID %u", pid);
             return true;
         }
-        else
-        {
+        else{
             log_info(logger, "No se encontró ninguna query con PID %u", pid);
             return false;
         }
     }
+
+    return false;
 }
 
 
@@ -170,14 +174,14 @@ t_query *gestiona_envios(char *alg_planificacion)
     t_query *query_sacada_de_ready;
     if (strcmp(alg_planificacion, "FIFO") == 0)
     {
-        t_query *query_desencolada = algoritmo_FIFO(2, NULL);
+        t_query *query_desencolada = algoritmo_FIFO(DESENCOLAR, NULL);
         list_add(READY, query_desencolada);
         query_sacada_de_ready = list_get(READY, 0);
         return query_sacada_de_ready;
     }
     else
     {
-        t_query *query_desencolada1 = algoritmo_prioridades(2, NULL);
+        t_query *query_desencolada1 = algoritmo_prioridades(DESENCOLAR, NULL);
         list_add(READY, query_desencolada1);
         query_sacada_de_ready = list_get(READY, query_desencolada1->pid);
         return query_desencolada1;
@@ -240,51 +244,3 @@ t_query *deserializar_query(t_buffer *buffer)
 
     return query;
 }
-
-
-
-t_query_path *deserializar_query_path(t_buffer *buffer)
-{
-    t_query_path *query = malloc(sizeof(t_query_path));
-    void *stream = buffer->stream;
-
-    memcpy(&(query->query_size), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
-
-    query->query_path = malloc(query->query_size + 1);
-    memcpy(query->query_path, stream, query->query_size);
-    query->query_path[query->query_size] = '\0'; // null-terminator
-    stream += query->query_size;
-
-    memcpy(&(query->prioridad), stream, sizeof(uint32_t));
-
-    return query;
-}
-
-
-t_worker_id *deserializar_worker_id(t_buffer *buffer) //este quedo aca
-{
-    t_worker_id *id = malloc(sizeof(t_query_path));
-    void *stream = buffer->stream;
-
-    memcpy(&(id->query_size), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
-
-    memcpy(&(id->worker_ID), stream, sizeof(uint32_t));
-
-    return id;
-}
-
-
-// ------------ ENVÍO / RECEPCIÓN ------------
-// void enviar_query(int socket_fd, t_query *query)
-// {
-//     uint32_t size;
-//     void *paquete = serializar_query(query, &size);
-//     if (!paquete)
-//         return;
-
-//     send(socket_fd, &size, sizeof(uint32_t), 0);
-//     send(socket_fd, paquete, size, 0);
-//     free(paquete);
-// }

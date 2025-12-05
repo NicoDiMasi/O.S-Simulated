@@ -259,25 +259,6 @@ void* serializar_paquete(t_paquete* paquete, size_t bytes)
 }
 
 
-void enviar_mensaje(char* mensaje, int socket_cliente)
-{
-	t_paquete* paquete = malloc(sizeof(t_paquete));
-
-	paquete->codigo_operacion = RECIBIR_PATH;
-	paquete->buffer = malloc(sizeof(t_buffer));
-	paquete->buffer->size = strlen(mensaje) + 1;
-	paquete->buffer->stream = malloc(paquete->buffer->size);
-	memcpy(paquete->buffer->stream, mensaje, paquete->buffer->size);
-
-	int bytes = paquete->buffer->size + 2*sizeof(int);
-
-	void* a_enviar = serializar_paquete(paquete, bytes);
-
-	send(socket_cliente, a_enviar, bytes, 0);
-
-	free(a_enviar);
-	eliminar_paquete(paquete);
-}
 
 char* recibir_mensaje(int socket_cliente)
 {   
@@ -307,7 +288,7 @@ const char* opcode_to_string(op_code code) {
         case HANDSHAKE_STORAGE:     return "HANDSHAKE_STORAGE";
 
         // Query & Master
-        case RECIBIR_PATH:   return "RECIBIR_PATH";
+        //case RECIBIR_PATH:   return "RECIBIR_PATH";
         case OK:             return "OK";
         case MENSAJE:        return "MENSAJE";
         case EXIT_QUERY:     return "EXIT_QUERY";
@@ -315,8 +296,8 @@ const char* opcode_to_string(op_code code) {
         // Master & Worker
         case ENVIO_WORKER_ID:  return "ENVIO_WORKER_ID";
         case EJECUTAR_QUERY:   return "EJECUTAR_QUERY";
-        case ENVIAR_PATH:      return "ENVIAR_PATH";
-        case ENVIAR_QUERY:     return "ENVIAR_QUERY";
+        //case ENVIAR_PATH:      return "ENVIAR_PATH";
+        //case ENVIAR_QUERY:     return "ENVIAR_QUERY";
         case RECIBIR_QUERY:    return "RECIBIR_QUERY";
         case FINALIZAR_QUERY:  return "FINALIZAR_QUERY";
         case DEVOLVER_QUERY:   return "DEVOLVER_QUERY";

@@ -29,26 +29,27 @@ int main(int argc, char *argv[])
     inicializar_estructuras();
     while (1)
     {
-        int cliente_fd = esperar_cliente(server_fd, logger);
-        int *fd_ptr = malloc(sizeof(int));
-        *fd_ptr = cliente_fd;
+        int *conexion_puntero = malloc(sizeof(int));
+        *conexion_puntero = esperar_cliente(server_fd, logger);
 
-        int op_code = recibir_handshake(*fd_ptr); // <- cambio importante
+        int op_code = recibir_handshake(*conexion_puntero); // <- cambio importante
 
         switch (op_code)
         {
         case HANDSHAKE_WORKER:
             pthread_t thread_master;
-            pthread_create(&thread_master, NULL, manejar_cliente_worker, fd_ptr);
+            pthread_create(&thread_master, NULL, manejar_cliente_worker, conexion_puntero);
             pthread_detach(thread_master);
             break;
         case HANDSHAKE_QUERYMASTER:
             log_info(logger, "Se conecto Query");
             pthread_t thread_query;
-            pthread_create(&thread_query, NULL, manejar_cliente_query, fd_ptr);
+            pthread_create(&thread_query, NULL, manejar_cliente_query, conexion_puntero);
             pthread_detach(thread_query);
+
             break;
         default:
+            
             break;
         }
     }

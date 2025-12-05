@@ -18,8 +18,6 @@
 #include<readline/readline.h>
 
 
-t_log* iniciar_logger(void);
-t_config* iniciar_config(void);
 
 typedef struct{
     uint32_t file_tag_length;
@@ -29,10 +27,15 @@ typedef struct{
 } t_mensaje;
 
 
-void conectar_master(char* ip,int puerto,char* archivo_query,int prioridad,t_log* query_logger);
+
+
+t_log* iniciar_logger(void);
+t_config* iniciar_config(void);
+int conectar_master(char* ip,int puerto,char* archivo_query,int prioridad);
 void esperar_master(int socket_master);
 // int crear_conexion(char *ip, char* puerto);
 void terminar_programa(int conexion, t_log* logger, t_config* config);
+t_mensaje* mensaje_deserializar(t_buffer* buffer);
 
 
 
