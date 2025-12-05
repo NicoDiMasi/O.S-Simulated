@@ -19,6 +19,7 @@ t_dictionary* map_tabla_paginas;
 
 int main(int argc, char* argv[]) {
     char* query_path;
+
     logger = log_create("worker_log.log", "LOGGER", 1, LOG_LEVEL_DEBUG);
 
     if(argc != 3){

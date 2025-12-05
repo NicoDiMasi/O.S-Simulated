@@ -58,7 +58,7 @@ tipo_instruccion obtener_tipo_instruccion(char* );
 void recorrer_array(char*[]);
 void err_instruccion(int );
 void enviar_interrupcion(char* );
-void devolver_query();
+void devolver_query(op_code op);
 bool hay_interrupcion();
 
 

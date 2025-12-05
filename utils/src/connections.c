@@ -279,6 +279,7 @@ void recibir_exactamente(int socket, void* destino, size_t tamanio) {
     }
 }
 
+
 const char* opcode_to_string(op_code code) {
     switch (code) {
         // HANDSHAKES
@@ -288,41 +289,53 @@ const char* opcode_to_string(op_code code) {
         case HANDSHAKE_STORAGE:     return "HANDSHAKE_STORAGE";
 
         // Query & Master
-        //case RECIBIR_PATH:   return "RECIBIR_PATH";
-        case OK:             return "OK";
-        case MENSAJE:        return "MENSAJE";
-        case EXIT_QUERY:     return "EXIT_QUERY";
+        case CREAR_QUERY:           return "CREAR_QUERY";
+        case OK:                    return "OK";
+        case MENSAJE:               return "MENSAJE";
+        case EXIT_QUERY:            return "EXIT_QUERY";
 
-        // Master & Worker
-        case ENVIO_WORKER_ID:  return "ENVIO_WORKER_ID";
-        case EJECUTAR_QUERY:   return "EJECUTAR_QUERY";
-        //case ENVIAR_PATH:      return "ENVIAR_PATH";
-        //case ENVIAR_QUERY:     return "ENVIAR_QUERY";
-        case RECIBIR_QUERY:    return "RECIBIR_QUERY";
-        case FINALIZAR_QUERY:  return "FINALIZAR_QUERY";
-        case DEVOLVER_QUERY:   return "DEVOLVER_QUERY";
-        case LECTURA:          return "LECTURA";
-        case DESALOJAR_QUERY:  return "DESALOJAR_QUERY";
+        // Master -> Worker
+        case ENVIO_QUERY_A_WORKER:      return "ENVIO_QUERY_A_WORKER";
+        case RECIBIR_QUERY:             return "RECIBIR_QUERY";
+        case DESALOJAR_QUERY:           return "DESALOJAR_QUERY";
+        case QUERY_DESCONECTADA:        return "QUERY_DESCONECTADA";
+        case RECIBIR_CONTEXTO:          return "RECIBIR_CONTEXTO";
+        case WORKER_DESCONECTADO:       return "WORKER_DESCONECTADO";
+        case INTERRUPCION_DESDE_MASTER: return "INTERRUPCION_DESDE_MASTER";
+
+        // Worker -> Master
+        case INTERRUPCION_DESDE_WORKER: return "INTERRUPCION_DESDE_WORKER";
+        case CREAR_QUERY_A_MASTER:      return "CREAR_QUERY_A_MASTER";
+        case PIDO_QUERY_A_MASTER:       return "PIDO_QUERY_A_MASTER";
+        case PIDO_QUERY_A_MASTER2:      return "PIDO_QUERY_A_MASTER2";
+        case DEVOLVER_QUERY_A_MASTER:   return "DEVOLVER_QUERY_A_MASTER";
+        case FINALIZAR_QUERY_A_MASTER:  return "FINALIZAR_QUERY_A_MASTER";
+        case LECTURA_A_MASTER:          return "LECTURA_A_MASTER";
+
+        // Worker (instrucciones hacia Master/Storage)
+        case LECTURA:               return "LECTURA";
+        case ESCRITURA:             return "ESCRITURA";
 
         // Worker & Storage (órdenes)
-        case CREATE_FILE:   return "CREATE_FILE";
-        case TRUNCATE_FILE: return "TRUNCATE_FILE";
-        case TAG_FILE:      return "TAG_FILE";
-        case COMMIT_TAG:    return "COMMIT_TAG";
-        case WRITE_BLOCK:   return "WRITE_BLOCK";
-        case READ_BLOCK:    return "READ_BLOCK";
-        case DELETE_TAG:    return "DELETE_TAG";
+        case CREATE_FILE:           return "CREATE_FILE";
+        case TRUNCATE_FILE:         return "TRUNCATE_FILE";
+        case TAG_FILE:              return "TAG_FILE";
+        case COMMIT_TAG:            return "COMMIT_TAG";
+        case WRITE_BLOCK:           return "WRITE_BLOCK";
+        case READ_BLOCK:            return "READ_BLOCK";
+        case ENVIO_BYTES_BLOQUE:    return "ENVIO_BYTES_BLOQUE";
+        case DELETE_TAG:            return "DELETE_TAG";
 
         // Worker & Storage (respuestas/errores)
-        case NO_FILE:         return "NO_FILE";
-        case FILE_EXIST:      return "FILE_EXIST";
-        case NO_STORAGE:      return "NO_STORAGE";
-        case BLOCKED_WRITE:   return "BLOCKED_WRITE";
-        case NO_TAG_STORAGE:  return "NO_TAG_STORAGE";
-        case ALL_OK:          return "ALL_OK";
+        case NO_FILE:               return "NO_FILE";
+        case FILE_EXIST:            return "FILE_EXIST";
+        case NO_STORAGE:            return "NO_STORAGE";
+        case BLOCKED_WRITE:         return "BLOCKED_WRITE";
+        case NO_TAG_STORAGE:        return "NO_TAG_STORAGE";
+        case ALL_OK:                return "ALL_OK";
 
         // Test / default
-        case TEST: return "TEST";
-        default:   return "UNKNOWN_OP_CODE";
+        case TEST:                  return "TEST";
+        default:                    return "UNKNOWN_OP_CODE";
     }
 }

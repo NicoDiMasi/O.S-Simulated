@@ -14,7 +14,6 @@ t_query *q_control;
 t_list *query_conectadas = NULL;
 t_dictionary *socketWorker_por_query = NULL;
 t_dictionary *socketQuery_por_query = NULL;
-
 t_dictionary* socketWorker_por_workerID = NULL;
 
 // Sockets y datos auxiliares
