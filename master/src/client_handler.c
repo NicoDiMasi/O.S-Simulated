@@ -203,44 +203,56 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
             {
                 //3. Manejo de caída del cliente Query: si estaba en READY la doy de baja; si estaba en EXEC, coordino con el Worker para recuperar contexto, la termino y limpio todo.
                 // // lógica especial si decidís manejar eso por mensaje
-                // seguir = false;
-                // //     uint32_t *id_query = dictionary_get(socketQuery_por_query, string_itoa(socket_query));
-                // if (verifica_query_lista(id_query, READY) == true)
-                // {
-                //     t_query *q_sale = buscar_query_por_pid(READY, id_query);
-                //     set_estado(q_sale, 3);
-                //     log_info(logger, "Se desconecto la query: %d", q_sale->pid);
-                //     list_add(EXIT, q_sale);
-                //     free(q_sale);
-                // }
-                // else if (verifica_query_lista(id_query, EXEC) == true){
-                //     t_query *q_sale = buscar_query_por_pid(EXEC, id_query);
-                //     //int *socket_worker_buscador = obtener_socket_por_queryid(*socketWorker_por_workerID, q_sale->pid);
-                //     t_paquete *paquete2 = crear_paquete(QUERY_DESCONECTADA);
-                //     agregar_uint32_a_paquete(paquete2, q_sale->pid);
-                //     enviar_paquete(paquete2, socket_worker_buscador);
-                //     if (recibir_operacion(socket_worker_buscador) == RECIBIR_CONTEXTO)
-                //     {
-                //         t_paquete *paquete_recibido_contexto = recibir_paquete(socket_worker_buscador);
-                //         t_query *query_vuelta_de_worker2 = deserializar_query(paquete_recibido_contexto->buffer);
-                //         q_sale->pc = query_vuelta_de_worker2->pc;
-                //     }
-                //     set_estado(q_sale, 3);
-                //     log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", q_sale->pid, q_sale->prioridad, cantidad_workers);
-                //     list_add(EXIT, q_sale);
-                //     free(q_sale);
-                //     free(paquete2);
-                //     free(socket_worker_buscador);
-                //     close(*socket_query);
-                //     free(socket_query);
-                //     break;
+                seguir = false;
+                char *key = string_itoa(*socket_query);
+                t_query *query_a_desconectar = dictionary_get(socketQuery_por_query, key);
+                if(query_a_desconectar == NULL){
+                   log_warning(logger, "Error al obtener la query del diccionario (cuando de desconecta)");
+                   abort();
                 }
-            
+                uint32_t id_query = query_a_desconectar->pid;
+                free(key);
+                if (verifica_query_lista(id_query, READY) == true)
+                { 
+                   list_remove_element(READY, query_a_desconectar);
+                   set_estado(query_a_desconectar, 3);
+                   list_add(EXIT, query_a_desconectar); // LO MANDA A EXIT
+                   log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", query_a_desconectar->pid, query_a_desconectar->prioridad, cantidad_workers);  // EXIT
+                }
+                // SI LA QUERY MUERE(DESCONECTA) YA SE TIENE LA QEURY EN LA LISTA EXEC, ESTA MISMA SE REMUEVE Y SE LE EJECUTA
+                // EL DESALOJO A WORKER MEDIANTE UNA INTERRUPCION
+                else if (verifica_query_lista(id_query, EXEC) == true){
+                    char *key2 = string_itoa(query_a_desconectar->workerID);
+                    list_remove_element(EXEC, query_a_desconectar);
+                    int *socket_worker_buscador = dictionary_get(socketWorker_por_workerID, key2);
+                    if(socket_worker_buscador == NULL){
+                     log_warning(logger, "Error al obtener el socket worker del diccionario (cuando de desconecta)");
+                     abort();
+                    }
+                    enviar_handshake(*socket_worker_buscador, INTERRUPCION_DESDE_MASTER);
+                    free(key2);
+                    if(recibir_operacion(*socket_worker_buscador) == DEVOLVER_QUERY_A_MASTER)
+                    {   
+                        uint32_t tamanio;
+                        void* buffer = recibir_buffer(&tamanio, *socket_worker_buscador);
+                        
+                        memcpy(query_a_desconectar->pc, buffer, tamanio);
+                        free(buffer);
+                    }
+                    set_estado(query_a_desconectar, 3); //LO PONE EN EXIT
+                    list_add(EXIT, query_a_desconectar);
+                    log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", query_a_desconectar->pid, query_a_desconectar->prioridad, cantidad_workers);
+                    free(socket_worker_buscador);
+                }
+                break;
+            }
             default:
                 log_warning(logger, "Operación desconocida de Query: %s (%d)", opcode_to_string(op),op);
                 seguir = false;
                 break;
             }
+            close(*socket_query);
+            free(socket_query);
         }   
 
         // Limpieza final: sacar de la lista, cerrar socket, liberar puntero
@@ -294,8 +306,6 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 // free(paquete_del_query->buffer->stream);
 // free(paquete_del_query->buffer);
 // free(paquete_del_query);
-
-
 
 
 
