@@ -91,16 +91,23 @@ void *manejar_cliente_worker(void *socket_cliente_ptr)
         // Che, entonces..Aca se me cerro la conexion con un Worker-> Tengo que eliminar al worker de mis numeros, y desconectar a la Query con Error e informar al Query Control
         // Worker Desconexion -> Buscar con socket Worker la query -> Buscar ocn la query el socket Query.
         case WORKER_DESCONECTADO:{  
-            //usar dictionary_remove(socketWorker_por_workerID, key_wID);
 
-            //int *socket_worker_guardado = dictionary_get(asociador_socketWorker_query, *socket_worker,);
-            //int socket_query = obtener_socket_por_queryid(socketQuery_por_query, *query_id);
-            //enviar_handshake(socket_query, EXIT_QUERY);
-            // t_query *query_eror = buscar_query_por_pid(EXEC, *query_id);
-            // set_estado(query_eror, 4); // SETEA LA QUERY COMO ERROR
-            // list_add(EXIT, query_eror);
-            // cantidad_workers--;
-            // log_info(logger, "## Se desconecta el Worker %d - Se finaliza la Query %d - Cantidad total de Workers: %d", worker_id, *query_id, cantidad_workers);
+            char* key = string_itoa(socket_worker);
+
+             // Obtenemos el valor
+            t_query* query_recuperada = (t_query*) dictionary_get(EXEC, key);
+
+            int *socket_worker_guardado = dictionary_get(socketWorker_por_query, key);
+
+            dictionary_remove(socketWorker_por_workerID,key);
+            // Liberamos la copia de la clave (string_itoa hace malloc)
+            free(key);
+
+            enviar_handshake(query_recuperada->socket_query, EXIT_QUERY);
+            set_estado(query_recuperada, 4); // SETEA LA QUERY COMO ERROR
+            list_add(EXIT, query_recuperada);
+            cantidad_workers--;
+            log_info(logger, "## Se desconecta el Worker %d - Se finaliza la Query %d - Cantidad total de Workers: %d", worker_id, (query_recuperada->pid), cantidad_workers);
         }
         default:
             log_warning(logger, "Operación desconocida en worker.");
