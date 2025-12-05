@@ -63,15 +63,30 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             break;
         }
-        case FINALIZAR_QUERY_A_MASTER: // hacer desde 0, recibir_paquete no funciona x ej
+        case FINALIZAR_QUERY_A_MASTER: // FALTARIA RECIBIR MOTIVO (LA FUNCION RECIBE UNA QUERY QUE TERMINO DESDE WORKER) LA FUNCION DESENCOLA DE EXEC Y ENCOLA EN END. A LA VEZ LE INDICA A QUERY QUE TERMINE
         {
-            t_paquete *paquete_recibido = recibir_paquete(*socket_worker);
-            t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
-            t_query *query_buscada = buscar_query_por_pid(EXEC, query_vuelta_de_worker->pid);
-            set_estado(query_buscada, 1);
-            algoritmo_prioridades(ENCOLAR, query_buscada);
-            armar_query(worker_id);
-            free(query_buscada);
+            uint32_t buffer_size;
+            recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+            
+             // Reservamos memoria para el stream y lo recibimos
+            void* stream = malloc(buffer_size);
+            recv(*socket_worker, stream, buffer_size, MSG_WAITALL);
+            uint32_t pid;
+            memcpy(&(pid), stream, sizeof(uint32_t));
+            //t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
+            t_query *query_finalizada = buscar_query_por_pid(EXEC, pid);
+            set_estado(query_finalizada, 3);
+            algoritmo_prioridades(ENCOLAR, query_finalizada);
+            free(stream);
+            t_paquete* paquete_a_enviar = crear_paquete(EXIT_QUERY);
+            char* motivo = "FINALIZO LA QUERY";
+            agregar_a_paquete(paquete_a_enviar,motivo,strlen(motivo) +  1);
+            enviar_paquete(paquete_a_enviar,query_finalizada->socket_query);
+            eliminar_paquete(paquete_a_enviar);
+            //CERRAR CONEXION CON QUERY Y LIBERAR EL SOCKET
+            close(query_finalizada->socket_query);
+            query_finalizada->socket_query = NULL;
+            //faltaria remover de diccionarios
             break;
         }
         case DEVOLVER_QUERY_A_MASTER:

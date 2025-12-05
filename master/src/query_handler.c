@@ -240,8 +240,8 @@ t_query *deserializar_query(t_buffer *buffer)
     memcpy(&(query->pid), buffer->stream + offset, sizeof(uint32_t));
     offset += sizeof(uint32_t);
 
-    memcpy(&(query->pc), buffer->stream + offset, sizeof(uint32_t));
-    offset += sizeof(uint32_t);
+    //memcpy(&(query->pc), buffer->stream + offset, sizeof(uint32_t));
+    
 
     return query;
 }

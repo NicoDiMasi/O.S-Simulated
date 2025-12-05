@@ -85,7 +85,7 @@ void esperar_master(int socket_master){
         switch (op_code) {
             // Acordar codigos de operacion con master para saber si es una lectura o fin de query
             
-            case MENSAJE: //  Lectura realizada
+            case MENSAJE:{ //  Lectura realizada
                 t_buffer* buffer = recibir_buffer(&size, socket_master);
                 t_mensaje* mensaje = mensaje_deserializar(buffer);
                 char* File_tag = mensaje->file_tag;
@@ -93,14 +93,30 @@ void esperar_master(int socket_master){
                 log_info(query_logger, "## Lectura realizada: File <%s>, contenido: <%s>",File_tag,contenido);
                 free(buffer);
                 break;
-
-            case EXIT_QUERY:  // Fin de query
+            }
+            case EXIT_QUERY:{  // Fin de query
                 
-                char* motivo = recibir_buffer(&size, socket_master);
-                log_info(query_logger, "## Query Finalizada - %s", motivo);
-                free(motivo);
-                return; // Salta al final para terminar
+                uint32_t buffer_size;
+                recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+            
+                // Reservamos memoria para el stream y lo recibimos
+                void* stream = malloc(buffer_size);
+                recv(socket_master, stream, buffer_size, MSG_WAITALL);
+                
+                uint32_t desplazamiento = 0;
+                uint32_t mensaje_size;
+                
 
+                memcpy(&(mensaje_size), stream + desplazamiento, sizeof(uint32_t));
+                desplazamiento += sizeof(uint32_t);
+
+                char* mensaje = malloc(mensaje_size); //hacerle free dsp
+                memcpy(mensaje, stream + desplazamiento, mensaje_size);
+                log_info(query_logger, "## Query Finalizada - %s", mensaje);
+                free(stream);
+                free(mensaje);
+                return; // Salta al final para terminar
+            }
             case -1:
             log_error(query_logger, "El Master se desconectó. Terminando programa.");
 			abort();
