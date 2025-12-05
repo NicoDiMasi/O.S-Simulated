@@ -14,13 +14,15 @@ void query_interpreter(){
     query = malloc(sizeof(query_t));
     query->path = malloc(256);
 
-    uint32_t protocolo = ENVIAR_QUERY;
+    uint32_t protocolo = PIDO_QUERY;
 
     send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
 
     uint32_t op = recibir_operacion(socket_master);
+
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
-    if(op == RECIBIR_QUERY){
+
+    if(op == ENVIO_QUERY_A_WORKER){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
         void* stream = malloc(buffer_size);

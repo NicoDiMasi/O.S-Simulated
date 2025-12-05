@@ -5,11 +5,11 @@
 
 
 // Algoritmo de planificación con prioridades y aging
-t_query *algoritmo_prioridades(int op, t_query *query)
+t_query *algoritmo_prioridades(alg_accion accion, t_query *query)
 {
-    switch (op)
+    switch (accion)
     {
-    case 1:
+    case ENCOLAR:
     { // Encolar
         if (lista_ready == NULL)
             lista_ready = list_create();
@@ -28,11 +28,10 @@ t_query *algoritmo_prioridades(int op, t_query *query)
         if (i == list_size(lista_ready))
             list_add(lista_ready, query);
 
-        free(path_recibido);
         return NULL;
     }
 
-    case 2:
+    case DESENCOLAR:
     {
         // Desencolar con aging
         if (lista_ready == NULL || list_is_empty(lista_ready))
@@ -84,15 +83,12 @@ t_query *algoritmo_prioridades(int op, t_query *query)
 }
 
 // Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
-t_query *algoritmo_FIFO(int op, t_query *query)
+t_query *algoritmo_FIFO(alg_accion accion, t_query *query)
 {
-    switch (op)
+    switch (accion)
     {
-    case 1: // Crear y encolar
+    case ENCOLAR: // Crear y encolar
     {
-        if (!path_recibido)
-            return NULL;
-
         if (cola_ready == NULL)
             cola_ready = queue_create(); // inicializa la cola si no existe
 
@@ -100,11 +96,10 @@ t_query *algoritmo_FIFO(int op, t_query *query)
             return NULL;
 
         queue_push(cola_ready, query); // ✅ encola el proceso
-        // free(path_recibido);           // liberamos el path recibido
 
         return NULL;
     }
-    case 2: // Desencolar (siguiente a ejecutar)
+    case DESENCOLAR: // Desencolar (siguiente a ejecutar)
     {
         if (cola_ready == NULL || queue_is_empty(cola_ready))
             return NULL;

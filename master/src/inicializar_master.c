@@ -12,10 +12,10 @@ t_list *EXEC = NULL;
 t_list *EXIT = NULL;
 t_query *q_control;
 t_list *query_conectadas = NULL;
-t_dictionary *asociador_ = NULL;
-t_dictionary *asociador_socket_query = NULL;
+t_dictionary *socketWorker_por_query = NULL;
+t_dictionary *socketQuery_por_query = NULL;
 
-t_dictionary* sockets_worker = NULL;
+t_dictionary* socketWorker_por_workerID = NULL;
 
 // Sockets y datos auxiliares
 int socket_auxiliar = 0;
@@ -46,13 +46,15 @@ void inicializar_estructuras(void)
 
     
 
-    // Esto es un diccionario que asocia los sockets workers con las query_ID enviadas
-    if (asociador_ == NULL)
-        asociador_ = dictionary_create();
-    if (asociador_socket_query == NULL)
-        asociador_socket_query = dictionary_create();
-    if(sockets_worker == NULL)
-        sockets_worker = dictionary_create();
+    // Esto es un diccionario que asocia los sockets workers con el struct QUERY query enviadas
+    if (socketWorker_por_query == NULL)
+        socketWorker_por_query = dictionary_create();
+
+    //este no se
+    if (socketQuery_por_query == NULL)
+        socketQuery_por_query = dictionary_create();
+    if(socketWorker_por_workerID == NULL)
+        socketWorker_por_workerID = dictionary_create();
     // cola de ready y otras para gestiones
     if (READY == NULL)
         READY = list_create();
@@ -62,3 +64,11 @@ void inicializar_estructuras(void)
         EXIT = list_create();
     log_info(logger, "Estructuras inicializadas correctamente");
 }
+
+// void destruir_entry(char *key, void *value) {
+//     free(key);
+//     destruir_query(value);   // o free(value) si corresponde
+// }
+
+//dictionary_iterator(socketQuery_por_query, destruir_entry);
+//dictionary_destroy(socketQuery_por_query);
