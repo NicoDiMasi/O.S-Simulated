@@ -85,8 +85,13 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             eliminar_paquete(paquete_a_enviar);
             //CERRAR CONEXION CON QUERY Y LIBERAR EL SOCKET
             close(query_finalizada->socket_query);
-            query_finalizada->socket_query = NULL;
+            query_finalizada->socket_query = -1;
             //faltaria remover de diccionarios
+            char* key = string_itoa(*socket_worker);
+            dictionary_remove(socketWorker_por_query,key);
+            free(key);
+            
+            
             break;
         }
         case DEVOLVER_QUERY_A_MASTER:
@@ -114,16 +119,24 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
              // Obtenemos el valor
             t_query* query_recuperada = dictionary_get(socketWorker_por_query, key);
-
+            if(query_recuperada==NULL){
+                log_warning(logger,"no se encontro la query");
+                abort();
+            }
             dictionary_remove(socketWorker_por_query,key);
+            char* key2 = string_itoa(query_recuperada->workerID);
+            dictionary_remove(workerID_por_socketWorker,key2);
             // Liberamos la copia de la clave (string_itoa hace malloc)
             free(key);
+            free(key2);
 
             enviar_handshake(query_recuperada->socket_query, EXIT_ERROR_QUERY);
             set_estado(query_recuperada, 4); // SETEA LA QUERY COMO ERROR
             list_add(EXIT, query_recuperada);
             cantidad_workers--;
+            seguir = false;
             log_info(logger, "## Se desconecta el Worker %d - Se finaliza la Query %d - Cantidad total de Workers: %d", worker_id, (query_recuperada->pid), cantidad_workers);
+            break;
         }
         default:
             log_warning(logger, "Operación desconocida en worker.");
@@ -199,7 +212,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
                 char* key_skQ = string_itoa(*socket_query); 
                 dictionary_put(socketQuery_por_query, key_skQ, query_creada);
-                free(key_skQ);
+                //free(key_skQ);  esto se libera cuando destruyas el diccionario
 
                 if (strcmp(alg_planificacion, "FIFO") == 0){
                     algoritmo_FIFO(ENCOLAR, query_creada);
@@ -226,6 +239,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                    abort();
                 }
                 uint32_t id_query = query_a_desconectar->pid;
+                dictionary_remove(socketQuery_por_query,key);
                 free(key);
                 if (verifica_query_lista(id_query, READY) == true)
                 { 
@@ -245,6 +259,8 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                      abort();
                     }
                     enviar_handshake(*socket_worker_buscador, INTERRUPCION_DESDE_MASTER);
+                    dictionary_remove(workerID_por_socketWorker,key2);
+
                     free(key2);
                     if(recibir_operacion(*socket_worker_buscador) == DEVOLVER_QUERY_A_MASTER)
                     {   
