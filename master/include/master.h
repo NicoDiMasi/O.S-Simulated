@@ -32,8 +32,12 @@ typedef struct
 {  uint32_t query_size;
    uint32_t worker_ID;
 }t_worker_id;
-
-
+typedef struct{
+    uint32_t file_tag_length;
+    char* file_tag;
+    uint32_t contenido_length;
+    char* contenido;
+} t_mensaje;
 typedef struct {
     uint32_t pid;                   // Identificador único
     char* path;                     // Ruta del archivo/query a ejecutar
@@ -113,8 +117,9 @@ t_query* gestiona_envios(char *alg_planificacion);
 void serializar_query(t_paquete* paquete, t_query* query);
 t_query* deserializar_query(t_buffer* buffer);
 void armar_query(uint32_t worker_id);
-
-
+t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer);
+t_buffer* mensaje_serializado(t_mensaje* mensaje);
+int enviar_buffer(void* buffer, int socket_cliente);
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);
 void set_estado(t_query *query, int dato );
