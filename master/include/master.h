@@ -32,12 +32,8 @@ typedef struct
 {  uint32_t query_size;
    uint32_t worker_ID;
 }t_worker_id;
-typedef struct{
-    uint32_t file_tag_length;
-    char* file_tag;
-    uint32_t contenido_length;
-    char* contenido;
-} t_mensaje;
+
+
 typedef struct {
     uint32_t pid;                   // Identificador único
     char* path;                     // Ruta del archivo/query a ejecutar
@@ -52,14 +48,17 @@ typedef struct {
     int socket_query;
     int workerID;
 } t_query;
-
-/* Nodo de lista para colas */
-
 typedef enum{
     ENCOLAR,
     DESENCOLAR
 }alg_accion;
 
+typedef struct{
+    uint32_t file_tag_length;
+    char* file_tag;
+    uint32_t contenido_length;
+    char* contenido;
+} t_mensaje;
 
 /* Logger global */
 extern char *alg_planificacion;
@@ -74,29 +73,17 @@ extern t_log *logger;
 extern t_list *lista_ready; // alg prioridades
 extern t_queue *cola_ready ; // alg fifo
 
-extern t_list *READY ;
-extern t_list *EXEC ;
-extern t_list *EXIT ;
-extern t_query *query_mayor_prioridad;
+extern t_list *READY ; //mutex
+extern t_list *EXEC ; //mutex
+extern t_list *EXIT ; //mutex
 
 extern t_dictionary *socketWorker_por_query ;
 extern t_dictionary *socketQuery_por_query ;
  
 extern t_dictionary* workerID_por_socketWorker;
  
-// Sockets y datos auxiliares
-extern int socket_auxiliar;
-extern int socket_auxiliar1 ;
-extern char *mensaje_lectura ;
- 
  // Datos del Worker y planificador
-extern uint32_t worker_actual ;
 extern uint32_t cantidad_workers ;
-
- // Contadores auxiliares
-extern uint32_t pc_auxiliar;
-extern uint32_t pc_base;
-
 
 //paquetes
 t_paquete* recibir_paquete(int socket_cliente);
@@ -120,7 +107,7 @@ t_query* deserializar_query(t_buffer* buffer);
 void armar_query(uint32_t worker_id);
 t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer);
 t_buffer* mensaje_serializado(t_mensaje* mensaje);
-int enviar_buffer(void* buffer, int socket_cliente);
+
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);
 void set_estado(t_query *query, int dato );
@@ -129,12 +116,9 @@ void set_estado(t_query *query, int dato );
 t_query *crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
-int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
-int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
+
 void inicializar_estructuras(void);
 
-/* Timestamp */
-uint64_t obtener_timestamp();
 bool verifica_query_lista(uint32_t pid, t_list *lista);
 
 //destruccion

@@ -1,10 +1,24 @@
 #include <master.h>
+#include <semaphore.h>
 
 char *alg_planificacion;
 int puerto_escucha;
 int64_t tiempo_aging;
 char *log_level_;
 t_log *logger; 
+
+
+sem_t hay_queries_ready;   // contador de queries en READY
+sem_t mutex_ready;         // "candado" para la lista READY
+sem_t mutex_exec;
+sem_t mutex_exit;
+sem_t mutex_colaready;   // para FIFO
+sem_t mutex_listaready;  // para prioridades
+
+sem_t mutex_dict_socketWorker_por_query;
+sem_t mutex_dict_socketQuery_por_query;
+sem_t mutex_dict_workerID_por_socketWorker;
+
 
 int main(int argc, char *argv[])
 {

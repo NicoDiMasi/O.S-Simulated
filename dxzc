@@ -1,0 +1,111 @@
+[1mdiff --git a/master/include/master.h b/master/include/master.h[m
+[1mindex 629e9f5..a46b9a2 100644[m
+[1m--- a/master/include/master.h[m
+[1m+++ b/master/include/master.h[m
+[36m@@ -23,17 +23,6 @@[m
+ [m
+ #define BACKLOG SOMAXCONN[m
+ [m
+[31m-/* =========================[m
+[31m-   ESTRUCTURAS[m
+[31m-   ========================= */[m
+[31m-[m
+[31m-/* query de un proceso/query */[m
+[31m-typedef struct[m
+[31m-{  uint32_t query_size;[m
+[31m-   uint32_t worker_ID;[m
+[31m-}t_worker_id;[m
+[31m-[m
+[31m-[m
+ typedef struct {[m
+     uint32_t pid;                   // Identificador único[m
+     char* path;                     // Ruta del archivo/query a ejecutar[m
+[36m@@ -48,9 +37,6 @@[m [mtypedef struct {[m
+     int socket_query;[m
+     int workerID;[m
+ } t_query;[m
+[31m-[m
+[31m-/* Nodo de lista para colas */[m
+[31m-[m
+ typedef enum{[m
+     ENCOLAR,[m
+     DESENCOLAR[m
+[36m@@ -70,30 +56,18 @@[m [mextern t_log *logger;[m
+ extern t_list *lista_ready; // alg prioridades[m
+ extern t_queue *cola_ready ; // alg fifo[m
+ [m
+[31m-extern t_list *READY ;[m
+[31m-extern t_list *EXEC ;[m
+[31m-extern t_list *EXIT ;[m
+[31m-extern t_query *query_mayor_prioridad;[m
+[32m+[m[32mextern t_list *READY ; //mutex[m
+[32m+[m[32mextern t_list *EXEC ; //mutex[m
+[32m+[m[32mextern t_list *EXIT ; //mutex[m
+ [m
+ extern t_dictionary *socketWorker_por_query ;[m
+ extern t_dictionary *socketQuery_por_query ;[m
+  [m
+ extern t_dictionary* workerID_por_socketWorker;[m
+  [m
+[31m-// Sockets y datos auxiliares[m
+[31m-extern int socket_auxiliar;[m
+[31m-extern int socket_auxiliar1 ;[m
+[31m-extern char *mensaje_lectura ;[m
+[31m- [m
+  // Datos del Worker y planificador[m
+[31m-extern uint32_t worker_actual ;[m
+ extern uint32_t cantidad_workers ;[m
+ [m
+[31m- // Contadores auxiliares[m
+[31m-extern uint32_t pc_auxiliar;[m
+[31m-extern uint32_t pc_base;[m
+[31m-[m
+[31m-[m
+ //paquetes[m
+ t_paquete* recibir_paquete(int socket_cliente);[m
+ [m
+[36m@@ -125,11 +99,8 @@[m [mt_query *crear_query(const char *path, const char *estado, uint32_t prioridad);[m
+ void liberar_query(t_query* query);[m
+ t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);[m
+ int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);[m
+[31m-int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);[m
+ void inicializar_estructuras(void);[m
+ [m
+[31m-/* Timestamp */[m
+[31m-uint64_t obtener_timestamp();[m
+ bool verifica_query_lista(uint32_t pid, t_list *lista);[m
+ [m
+ //destruccion[m
+[1mdiff --git a/master/src/algoritmos_plani.c b/master/src/algoritmos_plani.c[m
+[1mindex 537540d..45f955b 100644[m
+[1m--- a/master/src/algoritmos_plani.c[m
+[1m+++ b/master/src/algoritmos_plani.c[m
+[36m@@ -90,6 +90,7 @@[m [mt_query *algoritmo_FIFO(alg_accion accion, t_query *query)[m
+     case ENCOLAR:{// Crear y encolar[m
+ [m
+         queue_push(cola_ready, query); // ✅ encola el proceso[m
+[32m+[m[41m        [m
+ [m
+         return NULL;[m
+     }[m
+[1mdiff --git a/master/src/client_handler.c b/master/src/client_handler.c[m
+[1mindex cf1b9b8..0bcc00c 100755[m
+[1m--- a/master/src/client_handler.c[m
+[1m+++ b/master/src/client_handler.c[m
+[36m@@ -43,15 +43,14 @@[m [mvoid *manejar_cliente_worker(void *socket_cliente_ptr){[m
+ [m
+         case PIDO_QUERY_A_MASTER: //va este[m
+         {[m
+[31m-            //armar_query(worker_id);[m
+[32m+[m[32m            //gestiona envios actualiza las listas READY-EXEC[m
+             t_query *query_desencolada = gestiona_envios(alg_planificacion);[m
+             char* key_wSK = string_itoa(*socket_worker); [m
+             dictionary_put(socketWorker_por_query, key_wSK, query_desencolada);[m
+             free(key_wSK);[m
+             query_desencolada->workerID = worker_id;[m
+             set_estado(query_desencolada, 2);[m
+[31m-            [m
+[31m-[m
+[32m+[m[41m        [m
+             t_paquete* paquete = crear_paquete(ENVIO_QUERY_A_WORKER);[m
+             agregar_uint32_a_paquete(paquete,query_desenc

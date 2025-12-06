@@ -2,8 +2,6 @@
 #include <time.h>
 #include <pthread.h>
 
-// Path actual recibido desde el módulo Query
-char *path_recibido = NULL;
 // Listas y colas globales
 
 t_list *lista_ready = NULL; // prioridades
@@ -12,23 +10,12 @@ t_list *READY = NULL;
 t_list *EXEC = NULL;
 t_list *EXIT = NULL;
 
-t_query *query_mayor_prioridad;
-
 t_dictionary *socketWorker_por_query = NULL;
 t_dictionary *socketQuery_por_query = NULL;
 t_dictionary* workerID_por_socketWorker = NULL;
 
-// Sockets y datos auxiliares
-int socket_auxiliar = 0;
-int socket_auxiliar1 = 0;
-char *mensaje_lectura = NULL;
-
-// Datos del Worker y planificador
-uint32_t worker_actual = 0;
 uint32_t cantidad_workers = 0;
-// Contadores auxiliares
-uint32_t pc_auxiliar = 0;
-uint32_t pc_base = 0;
+
 
 // ------------ INICIALIZACIÓN ------------
 

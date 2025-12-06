@@ -36,8 +36,9 @@ int main(int argc, char* argv[]) {
 
     inicializar_worker(argv[2]);
     //inicializar_worker("worker.config");
-    while(1){
-        query_interpreter();
+    bool seguir = true;
+    while(seguir){
+        seguir = query_interpreter();
     }
     
 

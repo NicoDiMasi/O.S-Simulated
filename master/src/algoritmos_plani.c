@@ -90,6 +90,7 @@ t_query *algoritmo_FIFO(alg_accion accion, t_query *query)
     case ENCOLAR:{// Crear y encolar
 
         queue_push(cola_ready, query); // ✅ encola el proceso
+        
 
         return NULL;
     }

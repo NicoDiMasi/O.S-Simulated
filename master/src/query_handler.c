@@ -132,18 +132,15 @@ bool verifica_query_lista(uint32_t pid, t_list *lista)
 
     for (int i = 0; i < list_size(lista); i++){
 
-        t_query *query = buscar_query_por_pid(lista, pid);
+        t_query *query = list_get(lista,i);
 
         if (query->pid == pid){
             log_info(logger, "Se encontró la query con PID %u", pid);
             return true;
         }
-        else{
-            log_info(logger, "No se encontró ninguna query con PID %u", pid);
-            return false;
-        }
-    }
 
+    }
+    log_info(logger, "No se encontró ninguna query con PID %u", pid);
     return false;
 }
 
@@ -175,45 +172,17 @@ t_query *gestiona_envios(char *alg_planificacion)
     t_query *query_a_desencolar;
     if (strcmp(alg_planificacion, "FIFO") == 0){
         query_a_desencolar = algoritmo_FIFO(DESENCOLAR, NULL);
-        list_remove(READY, query_a_desencolar);
+        list_remove_element(READY, query_a_desencolar);
         list_add(EXEC, query_a_desencolar);
         return query_a_desencolar;
     }
     else
     {
         query_a_desencolar = algoritmo_prioridades(DESENCOLAR, NULL);
-        list_remove(READY, query_a_desencolar);
+        list_remove_element(READY, query_a_desencolar);
         list_add(EXEC, query_a_desencolar);
         return query_a_desencolar;
     }
-}
-
-int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id)
-{
-    if (!dict)
-        return -1;
-
-    t_list *keys = dictionary_keys(dict); // lista de char*
-    int socket_result = -1;
-
-    for (int i = 0; i < list_size(keys); i++)
-    {
-        char *key = list_get(keys, i);         // "1234" (string con el socket)
-        void *val = dictionary_get(dict, key); // puntero a uint32_t guardado
-        if (val != NULL){
-            uint32_t stored_pid = *((uint32_t *)val);
-            
-            if (stored_pid == query_id){
-                socket_result = atoi(key);// convertimos la clave (string) a int socket
-            }
-                 
-        }
-    }
-    for (int i = 0; i < list_size(keys); i++) {
-    free(list_get(keys, i));
-    }
-    list_destroy(keys); // destruye la lista de claves (no libera las claves en sí)
-    return socket_result;
 }
 
 
@@ -244,6 +213,7 @@ t_query *deserializar_query(t_buffer *buffer)
 
     return query;
 }
+
 t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer){
     t_mensaje* mensaje = malloc(sizeof(t_mensaje));
 
@@ -290,14 +260,3 @@ t_buffer* mensaje_serializado(t_mensaje* mensaje){
     return buffer;
 }
 
-int enviar_buffer(void* buffer, int socket_cliente)
-{   
-   
-    if (send(socket_cliente, sizeof(t_buffer), sizeof(uint32_t), 0) <= 0)
-        return -1;
-
-    if (send(socket_cliente, buffer, sizeof(t_buffer), 0) <= 0)
-        return -1;
-
-    return 0;
-}

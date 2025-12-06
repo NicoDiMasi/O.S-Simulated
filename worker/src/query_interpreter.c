@@ -5,7 +5,7 @@
 
 
 
-void query_interpreter(){
+bool query_interpreter(){
 
     int erratas = 0;
     (void) erratas;
@@ -74,7 +74,8 @@ void query_interpreter(){
                 break;
         }
         
-        if(hay_interrupcion()){
+        if(hay_interrupcion())
+        {
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
             devolver_query(DEVOLVER_QUERY_A_MASTER); 
         }
@@ -85,6 +86,7 @@ void query_interpreter(){
     free(query->path);
     free(query);
     //tengo que eliminar la tabla de paginas del archivo aca?
+    return 1;
 
 } 
 
@@ -218,7 +220,6 @@ int procesar_linea(char* linea,int pc){
     default:
         break;
     }
-    return EXIT_SUCCESS; 
 }
 
 
@@ -318,7 +319,7 @@ bool hay_interrupcion(){
     int ready = select(socket_master + 1, &readfds, NULL, NULL, &timeout);
     if (ready > 0 && FD_ISSET(socket_master, &readfds)) {
         uint32_t op_code;
-        int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
+        int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_WAITALL);
 
         if(bytes == sizeof(uint32_t) && op_code == INTERRUPCION_DESDE_MASTER){
                 return true;
@@ -333,6 +334,8 @@ void devolver_query(op_code op){
 
     t_paquete* paquete = crear_paquete(op);
     agregar_uint32_a_paquete(paquete, query->id);
+    agregar_uint32_a_paquete(paquete, query->pc);
+    
     enviar_paquete(paquete,socket_master);
     eliminar_paquete(paquete);
 

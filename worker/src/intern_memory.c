@@ -142,6 +142,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             case LECTURA:
                 memcpy(buffer_bytes + bytes_procesados_en_total, espacio_memoria + direccion_fisica, bytes_en_esta_pagina);   
                 bytes_procesados_en_total += bytes_en_esta_pagina;
+
                 //test lectura (de a partes lo muestra)
                 for (int i = 0; i < bytes_procesados_en_total; i++){
                     printf("%d - ",buffer_bytes[i]);
@@ -158,7 +159,6 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             default:
                 break;
             }
-
     }
     //le mando a master
     if(op == LECTURA){
@@ -170,7 +170,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
         free(buffer_bytes);
         eliminar_paquete(paquete);
     }
-
+}
 
     //pendientes
     
@@ -183,7 +183,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //NECESITO TENER REFERENCIA DE LA TABLA DUENIA EN LAS PAGINAS, Y DE LAS PAGINAS Y TABLAS EN LOS MARCOS. check
     //
     //Destructor (list_destroy_and_destroy_elements).
-}
+
 
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
