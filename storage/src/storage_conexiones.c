@@ -67,11 +67,9 @@ void* manejar_worker(void* socket_cliente_ptr) {
 
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
-
-                if(crear_file(operacion->name_file,operacion->tag)==EXIT_SUCCESS)                
-                    enviar_handshake(socket_cliente,ALL_OK);
-                else
-                    enviar_handshake(socket_cliente,FILE_EXIST);
+             
+                enviar_handshake(socket_cliente,crear_file(operacion->name_file,operacion->tag));
+                
             break;
         }
         case TRUNCATE_FILE:{
@@ -92,10 +90,8 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 stream += operacion->size_tag;
 
                 memcpy(&(operacion->tamanio), stream, sizeof(uint32_t));
-                if(truncado_file(operacion->name_file,operacion->tag,operacion->tamanio)==EXIT_SUCCESS)
-                    enviar_handshake(socket_cliente,ALL_OK);
-                else
-                    enviar_handshake(socket_cliente,FILE_EXIST);
+                op_code op = truncado_file(operacion->name_file,operacion->tag,operacion->tamanio);
+                enviar_handshake(socket_cliente,op);
             break;
         }
         case TAG_FILE:{
@@ -127,11 +123,9 @@ void* manejar_worker(void* socket_cliente_ptr) {
 
                 operacion->tag_destino = malloc(operacion->size_tag);
                 memcpy(operacion->tag_destino, stream, operacion->size_tag);
-                
-                if(tag_de_file(operacion->name_file,operacion->tag,operacion->tag_destino)==EXIT_SUCCESS)
-                    enviar_handshake(socket_cliente,ALL_OK);
-                else
-                    enviar_handshake(socket_cliente,FILE_EXIST);
+                            
+                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->tag_destino));
+
             break;
         }
         case COMMIT_TAG:{
@@ -181,10 +175,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 memcpy(operacion->tag, stream, operacion->size_tag);
 
                 //corregir operacion DELTE TAG
-                if(eliminar_tag(operacion->name_file,operacion->tag)==EXIT_SUCCESS)
-                    enviar_handshake(socket_cliente,ALL_OK);
-                else
-                    enviar_handshake(socket_cliente,FILE_EXIST);
+                enviar_handshake(socket_cliente,eliminar_tag(operacion->name_file,operacion->tag));
             break; 
         }   
         default:
