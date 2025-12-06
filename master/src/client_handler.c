@@ -5,8 +5,6 @@
 
 //reever todo el flujo
 void *manejar_cliente_worker(void *socket_cliente_ptr){
-
-    cantidad_workers++;
     //al final del hilo debo de hacer free(socket_worker) y nada mas, no destruir el diccionario con free.;
     int* socket_worker = socket_cliente_ptr;
 
@@ -16,11 +14,13 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
     bytes = recv(*socket_worker, &worker_id, sizeof(uint32_t), 0); 
     if (bytes <= 0){
         log_error(logger, "No se recibio el Worker-ID correctamente");
+        abort();
     }
 
     // Hay query disponible? -> hay worker disponible? -> poner a laburar al worker.
+    cantidad_workers++;
     log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d", worker_id, cantidad_workers);
-
+ 
     char* key_wID = string_itoa(worker_id); 
     dictionary_put(workerID_por_socketWorker, key_wID, socket_worker);
     free(key_wID); // dentro del diccionario se creo una copia de la key, que se limpiara cuando se destruya.
@@ -50,7 +50,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             free(key_wSK);
             query_desencolada->workerID = worker_id;
             set_estado(query_desencolada, 2);
-            list_add(EXEC, query_desencolada);
+            
 
             t_paquete* paquete = crear_paquete(ENVIO_QUERY_A_WORKER);
             agregar_uint32_a_paquete(paquete,query_desencolada->pid);
@@ -67,22 +67,26 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         {
             uint32_t buffer_size;
             recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
-            
-             // Reservamos memoria para el stream y lo recibimos
+
             void* stream = malloc(buffer_size);
             recv(*socket_worker, stream, buffer_size, MSG_WAITALL);
             uint32_t pid;
-            memcpy(&(pid), stream, sizeof(uint32_t));
-            //t_query *query_vuelta_de_worker = deserializar_query(paquete_recibido->buffer);
+            memcpy(&pid, stream, sizeof(uint32_t));
+  
             t_query *query_finalizada = buscar_query_por_pid(EXEC, pid);
             set_estado(query_finalizada, 3);
-            algoritmo_prioridades(ENCOLAR, query_finalizada);
+            list_remove(READY, query_finalizada);
+            list_add(EXIT,query_finalizada);
+
             free(stream);
-            t_paquete* paquete_a_enviar = crear_paquete(EXIT_QUERY);
+
             char* motivo = "FINALIZO LA QUERY";
+
+            t_paquete* paquete_a_enviar = crear_paquete(EXIT_QUERY);
             agregar_a_paquete(paquete_a_enviar,motivo,strlen(motivo) +  1);
             enviar_paquete(paquete_a_enviar,query_finalizada->socket_query);
             eliminar_paquete(paquete_a_enviar);
+
             //CERRAR CONEXION CON QUERY Y LIBERAR EL SOCKET
             close(query_finalizada->socket_query);
             query_finalizada->socket_query = -1;
@@ -96,14 +100,14 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         }
         case DEVOLVER_QUERY_A_MASTER:
         {
-            uint32_t basura;
-            recv(*socket_worker, &basura, sizeof(uint32_t), MSG_WAITALL);
-            uint32_t guarda_id;
-            recv(*socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
-            int socket_query_buscado = obtener_socket_por_queryid(socketQuery_por_query, guarda_id);
-            armar_query(worker_id);
-            enviar_handshake(socket_query_buscado, EXIT_QUERY);
-            break;
+            // uint32_t basura;
+            // recv(*socket_worker, &basura, sizeof(uint32_t), MSG_WAITALL);
+            // uint32_t guarda_id;
+            // recv(*socket_worker, &guarda_id, sizeof(uint32_t), MSG_WAITALL);
+            // int socket_query_buscado = obtener_socket_por_queryid(socketQuery_por_query, guarda_id);
+            // armar_query(worker_id);
+            // enviar_handshake(socket_query_buscado, EXIT_QUERY);
+            // break;
         }
         case LECTURA_A_MASTER:{ //aca hacer lo de enviarle la lectura a QueryControl
 
@@ -114,7 +118,8 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         // Che, entonces..Aca se me cerro la conexion con un Worker-> Tengo que eliminar al worker de mis numeros, y desconectar a la Query con Error e informar al Query Control
         // Worker Desconexion -> Buscar con socket Worker la query -> Buscar ocn la query el socket Query.
         case WORKER_DESCONECTADO:{  
-
+            seguir = false;
+            
             char* key = string_itoa(*socket_worker);
 
              // Obtenemos el valor
@@ -134,7 +139,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             set_estado(query_recuperada, 4); // SETEA LA QUERY COMO ERROR
             list_add(EXIT, query_recuperada);
             cantidad_workers--;
-            seguir = false;
             log_info(logger, "## Se desconecta el Worker %d - Se finaliza la Query %d - Cantidad total de Workers: %d", worker_id, (query_recuperada->pid), cantidad_workers);
             break;
         }
@@ -145,6 +149,8 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         }
 
     }
+    close(*socket_worker);
+    free(socket_worker);
 
     return NULL;
 }
@@ -154,8 +160,6 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 {
     // liberar puntero antes de eliminar lista
     int *socket_query = socket_cliente_ptr;
-
-    list_add(query_conectadas, socket_query);
 
     enviar_handshake(*socket_query, HANDSHAKE_MASTER);
 
@@ -186,7 +190,6 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 
                 uint32_t desplazamiento = 0;
                 uint32_t path_size, prioridad;
-
                 memcpy(&(path_size), stream + desplazamiento, sizeof(uint32_t));
                 desplazamiento += sizeof(uint32_t);
 
@@ -199,12 +202,9 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 
                 free(stream);
 
-
-                log_info(logger, "Se recibió la Query con path: %s, prioridad: %d", query_path, prioridad);
-
                 t_query *query_creada = crear_query(query_path, "READY", prioridad);
                 free(query_path);
-                
+
                 query_creada->socket_query = *socket_query;
 
                 //HASTA ACA VA
@@ -223,21 +223,28 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 else{
                     log_warning(logger, "Algoritmo desconocido: %s", alg_planificacion);
                 }
+
+                log_info(logger, "## Se conecta un Query Control para ejecutar la Query %s con prioridad %d - Id asignado: %d. Nivel multiprocesamiento %d", query_creada->path, query_creada->prioridad, query_creada->pid, list_size(READY) + list_size(EXEC));
+
                 break;
             }
 
-
+            //SOLO en este case si trabajamos removiendo y agregando elementos en las listas READY y EXEC
             case QUERY_DESCONECTADA:
             {
                 //3. Manejo de caída del cliente Query: si estaba en READY la doy de baja; si estaba en EXEC, coordino con el Worker para recuperar contexto, la termino y limpio todo.
                 // // lógica especial si decidís manejar eso por mensaje
+
                 seguir = false;
                 char *key = string_itoa(*socket_query);
                 t_query *query_a_desconectar = dictionary_get(socketQuery_por_query, key);
+                free(key);
+
                 if(query_a_desconectar == NULL){
                    log_warning(logger, "Error al obtener la query del diccionario (cuando de desconecta)");
                    abort();
                 }
+
                 uint32_t id_query = query_a_desconectar->pid;
                 dictionary_remove(socketQuery_por_query,key);
                 free(key);
@@ -246,18 +253,23 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                    list_remove_element(READY, query_a_desconectar);
                    set_estado(query_a_desconectar, 3);
                    list_add(EXIT, query_a_desconectar); // LO MANDA A EXIT
-                   log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", query_a_desconectar->pid, query_a_desconectar->prioridad, cantidad_workers);  // EXIT
+                   log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", query_a_desconectar->pid, query_a_desconectar->prioridad, list_size(READY) + list_size(EXEC));  // EXIT
                 }
+
                 // SI LA QUERY MUERE(DESCONECTA) YA SE TIENE LA QEURY EN LA LISTA EXEC, ESTA MISMA SE REMUEVE Y SE LE EJECUTA
                 // EL DESALOJO A WORKER MEDIANTE UNA INTERRUPCION
                 else if (verifica_query_lista(id_query, EXEC) == true){
+
                     char *key2 = string_itoa(query_a_desconectar->workerID);
                     list_remove_element(EXEC, query_a_desconectar);
                     int *socket_worker_buscador = dictionary_get(workerID_por_socketWorker, key2);
+                    free(key2);
+
                     if(socket_worker_buscador == NULL){
                      log_warning(logger, "Error al obtener el socket worker del diccionario (cuando de desconecta)");
                      abort();
                     }
+
                     enviar_handshake(*socket_worker_buscador, INTERRUPCION_DESDE_MASTER);
                     dictionary_remove(workerID_por_socketWorker,key2);
 
@@ -272,9 +284,11 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                     }
                     set_estado(query_a_desconectar, 3); //LO PONE EN EXIT
                     list_add(EXIT, query_a_desconectar);
-                    log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", query_a_desconectar->pid, query_a_desconectar->prioridad, cantidad_workers);
+                    log_info(logger, "## Se desconecta un Query Control. Se finaliza la Query %d con prioridad %d. Nivel multiprocesamiento %d", query_a_desconectar->pid, query_a_desconectar->prioridad, list_size(READY) + list_size(EXEC));
                     free(socket_worker_buscador);
                 }
+
+                
                 break;
             }
             default:
@@ -287,7 +301,6 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
         }   
 
         // Limpieza final: sacar de la lista, cerrar socket, liberar puntero
-        list_remove_element(query_conectadas, socket_query); // o el remove que usen
         close(*socket_query);
         free(socket_query);
         return NULL;
@@ -339,7 +352,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 // free(paquete_del_query);
 
 
-
+//si se usa esta funcion, arreglarla
 t_paquete *recibir_paquete(int socket_cliente)
 {
     t_paquete *paquete = malloc(sizeof(t_paquete));

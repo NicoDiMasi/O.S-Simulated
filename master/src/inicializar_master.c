@@ -5,13 +5,15 @@
 // Path actual recibido desde el módulo Query
 char *path_recibido = NULL;
 // Listas y colas globales
-t_list *lista_ready = NULL;
-t_queue *cola_ready = NULL;
+
+t_list *lista_ready = NULL; // prioridades
+t_queue *cola_ready = NULL; // fifo
 t_list *READY = NULL;
 t_list *EXEC = NULL;
 t_list *EXIT = NULL;
+
 t_query *query_mayor_prioridad;
-t_list *query_conectadas = NULL;
+
 t_dictionary *socketWorker_por_query = NULL;
 t_dictionary *socketQuery_por_query = NULL;
 t_dictionary* workerID_por_socketWorker = NULL;
@@ -38,12 +40,6 @@ void inicializar_estructuras(void)
 
     if (cola_ready == NULL)
         cola_ready = queue_create();
-
-    if (query_conectadas == NULL)
-        query_conectadas = list_create();
-
-
-    
 
     // Esto es un diccionario que asocia los sockets workers con el struct QUERY query enviadas
     if (socketWorker_por_query == NULL)

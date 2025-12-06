@@ -67,19 +67,20 @@ extern t_log *logger;
 // Path actual recibido desde el módulo Query
 
 // Listas y colas globales
-extern t_list *lista_ready;
-extern t_queue *cola_ready ;
+extern t_list *lista_ready; // alg prioridades
+extern t_queue *cola_ready ; // alg fifo
+
 extern t_list *READY ;
 extern t_list *EXEC ;
 extern t_list *EXIT ;
 extern t_query *query_mayor_prioridad;
-extern t_list *query_conectadas ;
+
 extern t_dictionary *socketWorker_por_query ;
 extern t_dictionary *socketQuery_por_query ;
  
 extern t_dictionary* workerID_por_socketWorker;
  
-    // Sockets y datos auxiliares
+// Sockets y datos auxiliares
 extern int socket_auxiliar;
 extern int socket_auxiliar1 ;
 extern char *mensaje_lectura ;

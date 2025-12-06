@@ -172,20 +172,19 @@ t_query *recibir_query(int socket_fd)
 
 t_query *gestiona_envios(char *alg_planificacion)
 {
-    t_query *query_sacada_de_ready;
-    if (strcmp(alg_planificacion, "FIFO") == 0)
-    {
-        t_query *query_desencolada = algoritmo_FIFO(DESENCOLAR, NULL);
-        list_add(READY, query_desencolada);
-        query_sacada_de_ready = list_get(READY, 0);
-        return query_sacada_de_ready;
+    t_query *query_a_desencolar;
+    if (strcmp(alg_planificacion, "FIFO") == 0){
+        query_a_desencolar = algoritmo_FIFO(DESENCOLAR, NULL);
+        list_remove(READY, query_a_desencolar);
+        list_add(EXEC, query_a_desencolar);
+        return query_a_desencolar;
     }
     else
     {
-        t_query *query_desencolada1 = algoritmo_prioridades(DESENCOLAR, NULL);
-        list_add(READY, query_desencolada1);
-        query_sacada_de_ready = list_get(READY, query_desencolada1->pid);
-        return query_desencolada1;
+        query_a_desencolar = algoritmo_prioridades(DESENCOLAR, NULL);
+        list_remove(READY, query_a_desencolar);
+        list_add(EXEC, query_a_desencolar);
+        return query_a_desencolar;
     }
 }
 
