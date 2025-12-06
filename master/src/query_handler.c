@@ -239,8 +239,65 @@ t_query *deserializar_query(t_buffer *buffer)
     memcpy(&(query->pid), buffer->stream + offset, sizeof(uint32_t));
     offset += sizeof(uint32_t);
 
-    //memcpy(&(query->pc), buffer->stream + offset, sizeof(uint32_t));
-    
+    memcpy(&(query->pc), buffer->stream + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
 
     return query;
+}
+t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer){
+    t_mensaje* mensaje = malloc(sizeof(t_mensaje));
+
+    void* stream = buffer -> stream;
+
+    memcpy(&(mensaje->file_tag_length), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    mensaje->file_tag = malloc(mensaje->file_tag_length);
+    memcpy(mensaje->file_tag, stream, mensaje->file_tag_length);
+    
+    memcpy(&(mensaje->contenido_length), stream, sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+    mensaje->contenido = malloc(mensaje->contenido_length);
+    memcpy(mensaje->contenido, stream, mensaje->contenido_length);
+
+    return mensaje;
+}
+
+t_buffer* mensaje_serializado(t_mensaje* mensaje){
+
+    t_buffer* buffer = malloc(sizeof(t_buffer));
+
+    buffer->size = sizeof(uint32_t) + mensaje->file_tag_length +
+                   sizeof(uint32_t) + mensaje->contenido_length;
+
+    buffer->stream = malloc(buffer->size);
+    void* stream = buffer->stream;
+
+    // file_tag_length
+    memcpy(stream, &(mensaje->file_tag_length), sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+
+    // file_tag
+    memcpy(stream, mensaje->file_tag, mensaje->file_tag_length);
+    stream += mensaje->file_tag_length;
+
+    // contenido_length
+    memcpy(stream, &(mensaje->contenido_length), sizeof(uint32_t));
+    stream += sizeof(uint32_t);
+
+    // contenido
+    memcpy(stream, mensaje->contenido, mensaje->contenido_length);
+
+    return buffer;
+}
+
+int enviar_buffer(void* buffer, int socket_cliente)
+{   
+   
+    if (send(socket_cliente, sizeof(t_buffer), sizeof(uint32_t), 0) <= 0)
+        return -1;
+
+    if (send(socket_cliente, buffer, sizeof(t_buffer), 0) <= 0)
+        return -1;
+
+    return 0;
 }
