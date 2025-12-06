@@ -52,7 +52,7 @@ typedef enum {
 	BLOCKED_WRITE,
 	NO_TAG_STORAGE,
 	ALL_OK, //ESTE ES CUANDO SE REALIZO CON EXITO LA COMUNICACION POR PARTE DE STORAGE
-
+	NO_OK, //error random que no deberia pasar 
 	TEST
 } op_code;
 

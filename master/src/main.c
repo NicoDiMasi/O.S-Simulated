@@ -38,11 +38,11 @@ int main(int argc, char *argv[])
         {
         case HANDSHAKE_WORKER:
             pthread_t thread_master;
+            
             pthread_create(&thread_master, NULL, manejar_cliente_worker, conexion_puntero);
             pthread_detach(thread_master);
             break;
         case HANDSHAKE_QUERYMASTER:
-            log_info(logger, "Se conecto Query");
             pthread_t thread_query;
             pthread_create(&thread_query, NULL, manejar_cliente_query, conexion_puntero);
             pthread_detach(thread_query);

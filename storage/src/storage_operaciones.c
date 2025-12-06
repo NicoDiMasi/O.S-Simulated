@@ -1,6 +1,6 @@
 #include "include/storage.h"
 
-int crear_file(char* nombre, char* nombre_tag){
+op_code crear_file(char* nombre, char* nombre_tag){
     char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
     char path[PATH_MAX];
     char path_tag[PATH_MAX];
@@ -12,21 +12,21 @@ int crear_file(char* nombre, char* nombre_tag){
     if((access(path, F_OK) != -1)){
         // Chequeo si existe el tag, de existir da error
         log_error(storage_logger, "El archivo %s ya existe", nombre_tag);
-        return EXIT_FAILURE;
+        return FILE_EXIST;
     }
 
     if(!mkdir(path, 0755)){
         //log_debug(storage_logger, "File Creado %s", path);
     } else{
         log_error(storage_logger, "Error en la creación del file %s", nombre);
-        exit(EXIT_FAILURE);
+        exit(NO_OK);
     }
     // Creo el tag con su metadata
     if(!mkdir(path_tag, 0755)){
         //log_debug(storage_logger, "Tag creado %s:%s", nombre, nombre_tag);
     } else{
         log_error(storage_logger, "Error en la creación del tag %s", nombre_tag);
-        exit(EXIT_FAILURE);
+        exit(NO_OK);
     }
     
     char logical_blocks[PATH_MAX];
@@ -36,7 +36,7 @@ int crear_file(char* nombre, char* nombre_tag){
         //log_debug(storage_logger, "Logical blocks creado para el tag %s", nombre_tag);
     } else{
         log_error(storage_logger, "Error en la creación del directorio de logical blocks del tag %s", nombre_tag);
-        exit(EXIT_FAILURE);
+        exit(NO_OK);
     }
     
     char path_metadata[PATH_MAX];
@@ -49,17 +49,17 @@ int crear_file(char* nombre, char* nombre_tag){
         //log_debug(storage_logger, "Metadata para tag %s creada", nombre_tag);
     } else{
         log_error(storage_logger, "Error al crear el archivo de metadata para el tag %s", nombre_tag);
-        exit(EXIT_FAILURE);
+        exit(NO_OK);
     }
     log_debug(storage_logger,"##<%d> - File Creado <%s>:<%s>",query_id,nombre,nombre_tag);
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
-int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
+op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
     if(strcmp(nombre_file, "initial_file") == 0 && strcmp(config_get_string_value(config, "FRESH_START"), "FALSE") == 0){
         log_error(storage_logger, "Error. No se puede modificar el initial_file");
-        return EXIT_FAILURE;
+        return NO_OK;
     }
     char path_file[PATH_MAX];
     snprintf(path_file, PATH_MAX, "%s/files/%s", config_get_string_value(config, "PUNTO_MONTAJE"), nombre_file);
@@ -67,6 +67,8 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     char path_tag[PATH_MAX];
     snprintf(path_tag, PATH_MAX, "%s/%s", path_file, nombre_tag);
 
+    if(existe_directorio(path_tag)==false)
+        return NO_FILE;
     char path_metadata[PATH_MAX];
     snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
     t_config* metadata = config_create(path_metadata);
@@ -79,7 +81,7 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
     if(tamanio == 0){
 
-        return EXIT_SUCCESS;
+        return ALL_OK;
     } else if(tamanio > actual_size){
         int block_q = (int) ceil((double) (tamanio - actual_size)/block_size);
         crear_bloques_logicos(block_size, path_tag, block_q);
@@ -100,11 +102,13 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         free(nueva_lista);
     }
     log_debug(storage_logger,"##<%d> - File Truncado <%s>:<%s> - Tamaño: <%d>",query_id,nombre_file,nombre_tag,tamanio);
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
-int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
+op_code tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
     char* path_original = obtener_path_tag(nombre_file,tag_original);
+    if(existe_directorio(path_original)==false)
+        return NO_FILE;
     char* path_destino = obtener_path_tag(nombre_file,tag_destino);
     copiar_directorio(path_original,path_destino);
     log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
@@ -115,11 +119,13 @@ int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
     free(path_destino);
     //faltaria hacer los casos por si no funciona
     log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,nombre_file,tag_destino);
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
-int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido){
+op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido){
     char path_tag = obtener_path_tag(nombre_file,tag);
+    if(existe_directorio(path_tag)==false)
+        return NO_FILE;
     char path_bloque[PATH_MAX];
     snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat",path_tag,numero_bloque);
     contenido = leer_archivo_completo(path_bloque);
@@ -128,11 +134,13 @@ int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido
         return EXIT_FAILURE;
     }
     log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d",nombre_file,tag,numero_bloque);
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
-int eliminar_tag(char* nombre_file,char* tag){
+op_code eliminar_tag(char* nombre_file,char* tag){
      char* path_tag = obtener_path_tag(nombre_file,tag);
+     if(existe_directorio(path_tag)==false)
+        return NO_FILE;
      char path_metadata[PATH_MAX];
      snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
      t_config* metadata = config_create(path_metadata);
@@ -169,14 +177,14 @@ int eliminar_tag(char* nombre_file,char* tag){
     eliminar_directorio(path_dir_log);
     eliminar_directorio(path_tag);
     log_debug(storage_logger,"##<%d> - Tag Eliminado <%s>:<%s>",query_id,nombre_file,tag);
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
-int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido){
+op_code escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido){
 
     if(sizeof(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
         log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño del bloque");
-        return EXIT_FAILURE;
+        return NO_STORAGE;
     }
 
     char path_tag[PATH_MAX];
@@ -184,7 +192,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
 
     if(access(path_tag, F_OK) == -1){
         log_error(storage_logger, "Error. El tag no existe");
-        return EXIT_FAILURE;
+        return NO_FILE;
     }
 
     char path_bl[PATH_MAX];
@@ -242,7 +250,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
         fclose(bf_ptr);
 
     }
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
 int bloque_fisico_en_indice(char* lista_asignados, int index){
@@ -493,6 +501,16 @@ int bloque_fisico_libre(const char* path_bloque) {
         return 0; // todavía está referenciado
     }
 }
+
+
+bool existe_directorio(const char* path) {
+    struct stat st;
+    if (stat(path, &st) == 0) {
+        return S_ISDIR(st.st_mode); // true si es un directorio
+    }
+    return false; // no existe o no es directorio
+}
+
 
 void eliminar_directorio(char* path){
     if (rmdir(path) == 0) {

@@ -53,10 +53,10 @@ uint32_t size_contenido;
 // storage_operaciones.c
 
 // Crea un nuevo file, un nuevo tag
-int crear_file(char* nombre, char* nombre_tag);
+op_code crear_file(char* nombre, char* nombre_tag);
 
 // Trunca un archivo, asignandole o sacandole bloques
-int truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
+op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
 
 // Busca los bloques libres y los asigna a un tag de un archivo
 int asignar_bloque_fisico(char* path_tag);
@@ -65,16 +65,18 @@ int asignar_bloque_fisico(char* path_tag);
 void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
 
 //copia el tag original en un tag destino dentro de un mismo archivo
-int tag_de_file(char*,char*,char*);
+op_code tag_de_file(char*,char*,char*);
 
 //elimina un tag
-int eliminar_tag(char*,char*);
+op_code eliminar_tag(char*,char*);
 
 //crea el directorio para el donde se encuentra el tag enviado
 char* obtener_path_tag(const char* ,const char* );
 
+//lee el contenido de un bloque fisico asociado a un bloque logico
+op_code lectura_bloque (char*,char*,int,char*);
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido);
+op_code escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido);
 
 // Formatea una nueva lista compatible con la libreria config
 char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index);
@@ -109,6 +111,8 @@ void* manejar_worker(void* socket_cliente_ptr);
 
 //lee un archivo por completo y devuelve el contenido
 char* leer_archivo_completo(const char*);
+//revisa si existe el FILE:TAG al que se le aplica la operacion
+bool existe_directorio(const char* path);
 // -----------------------------------------------------------------------------------------------------------------------------------------
 
 // storage_estructuras.c

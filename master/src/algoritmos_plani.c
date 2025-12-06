@@ -87,13 +87,7 @@ t_query *algoritmo_FIFO(alg_accion accion, t_query *query)
 {
     switch (accion)
     {
-    case ENCOLAR: // Crear y encolar
-    {
-        if (cola_ready == NULL)
-            cola_ready = queue_create(); // inicializa la cola si no existe
-
-        if (!query)
-            return NULL;
+    case ENCOLAR:{// Crear y encolar
 
         queue_push(cola_ready, query); // ✅ encola el proceso
 
@@ -101,9 +95,10 @@ t_query *algoritmo_FIFO(alg_accion accion, t_query *query)
     }
     case DESENCOLAR: // Desencolar (siguiente a ejecutar)
     {
-        if (cola_ready == NULL || queue_is_empty(cola_ready))
+        if (cola_ready == NULL || queue_is_empty(cola_ready)){
+            log_warning(logger,"La cola esta Vacia o no esta creada");
             return NULL;
-
+        }
         t_query *query = queue_pop(cola_ready); // ✅ saca el primero (FIFO)
         return query;
     }

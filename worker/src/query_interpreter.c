@@ -321,8 +321,7 @@ bool hay_interrupcion(){
         int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_PEEK);
 
         if(bytes == sizeof(uint32_t) && op_code == INTERRUPCION_DESDE_MASTER){
-            recibir_operacion(socket_master) == INTERRUPCION_DESDE_MASTER;
-            return true;
+                return true;
         }
         else
             return false;
