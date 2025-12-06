@@ -117,6 +117,11 @@ void esperar_master(int socket_master){
                 free(mensaje);
                 return; // Salta al final para terminar
             }
+            case EXIT_ERROR_QUERY:{
+                 log_info(query_logger, "## Query Finalizada - WORKER FINALIZO CON ERROR");
+                 return;
+                break;
+            }
             case -1:
             log_error(query_logger, "El Master se desconectó. Terminando programa.");
 			abort();
