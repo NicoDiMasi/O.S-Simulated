@@ -242,6 +242,8 @@ void err_instruccion(int interrupcion_recibida){
     case NO_TAG_STORAGE:
         enviar_interrupcion("Una query intenta leer o escribir por fuera del tamaño del File:Tag.");
         break;   
+    case NO_OK:
+        log_error("error de storage no reconocido");
     default:
         log_warning(logger,"no se entendio la respuesta de storage");
         break;
