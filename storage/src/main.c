@@ -39,17 +39,16 @@ int main(int argc, char* argv[]) {
     
     int socket_servidor = iniciar_servidor_storage(puertoEscucha);
     log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
-
-    //espero a que lleguen mensajes de worker
+    // espero a que lleguen mensajes de worker
     crear_file("prueba", "tag_1_0_0");
     truncado_file("prueba", "tag_1_0_0", 129);
+    escritura_bloque("prueba", "tag_1_0_0", "000001", "128");
+    escritura_bloque("prueba", "tag_1_0_0", "000001", "256");
     tag_de_file("prueba","tag_1_0_0","tag_2_0_0");
-    int* contenido = 128;
-    escritura_bloque("prueba", "tag_1_0_0", "000001", contenido);
-
-     while (1) {
-         int cliente_fd = esperar_worker(socket_servidor);
-         int* fd_ptr = malloc(sizeof(int));
+    escritura_bloque("prueba", "tag_1_0_0", "000001", "1024");
+    while (1) {
+        int cliente_fd = esperar_worker(socket_servidor);
+        int* fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
         if(recibir_handshake(cliente_fd) == HANDSHAKE_WORKER){
         log_info(storage_logger,"Se recibio el saludo del cliente WORKER");
@@ -68,5 +67,5 @@ int main(int argc, char* argv[]) {
 
 void crear_initial_file(void){
     crear_file("initial_file", "BASE");
-    truncado_file("initial_file", "BASE", config_get_int_value(superblock_config, "BLOCK_SIZE"));
+    truncado_initial_file();
 }

@@ -55,9 +55,45 @@ op_code crear_file(char* nombre, char* nombre_tag){
     return ALL_OK;
 }
 
-op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
+int truncado_initial_file(void){
 
-    if(strcmp(nombre_file, "initial_file") == 0 && strcmp(config_get_string_value(config, "FRESH_START"), "FALSE") == 0){
+    char path_file[PATH_MAX];
+    snprintf(path_file, PATH_MAX, "%s/files/initial_file", config_get_string_value(config, "PUNTO_MONTAJE"));
+    
+    char path_tag[PATH_MAX];
+    snprintf(path_tag, PATH_MAX, "%s/BASE", path_file);
+
+    char path_metadata[PATH_MAX];
+    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+
+    int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+
+    t_config* metadata = config_create(path_metadata);
+    config_set_value(metadata, "TAMANIO", string_itoa(block_size));
+    config_set_value(metadata, "BLOCKS", "[0]");
+    config_set_value(metadata, "ESTADO", "COMMITED");
+    config_save(metadata);
+    config_destroy(metadata);
+
+    crear_bloques_logicos(block_size, path_tag, 1);
+
+    char path_bl[PATH_MAX];
+    snprintf(path_bl, PATH_MAX, "%s/logical_blocks/000000.dat", path_tag);
+
+    int bloque_fisico = asignar_bloque_fisico();
+
+    char path_bf[PATH_MAX];
+    snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+
+    log_debug(storage_logger, "BL = %s - BF = %s", path_bl, path_bf);
+
+
+    return EXIT_SUCCESS;
+}
+
+int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
+
+    if(strcmp(nombre_file, "initial_file") == 0){
         log_error(storage_logger, "Error. No se puede modificar el initial_file");
         return NO_OK;
     }
@@ -111,10 +147,31 @@ op_code tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
         return NO_FILE;
     char* path_destino = obtener_path_tag(nombre_file,tag_destino);
     copiar_directorio(path_original,path_destino);
-    log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
+    //log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
     char path_metadata[PATH_MAX];
     snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_destino);
-    modificar_estado(path_metadata,"WORK_IN_PROGRESS");
+    t_config* metadata = config_create(path_metadata);
+    char* lista_asignados = config_get_string_value(metadata, "BLOCKS");
+    
+    int i = 0;
+    int bloque_fisico;
+    char path_bl_org[PATH_MAX];
+    char path_bl_dest[PATH_MAX];
+    char path_bf[PATH_MAX];
+
+    while(i <= 10000){
+        snprintf(path_bl_org, PATH_MAX, "%s/logical_blocks/%06d.dat", path_original, i);
+        FILE* bl_ptr = fopen(path_bl_org, "r");
+        if(bl_ptr == NULL){
+            break;
+        }
+        bloque_fisico = (lista_asignados, i);
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+        snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_destino, i);
+        linkear_bloques(path_bl_dest, path_bf);
+        i++;
+    }
+
     free(path_original);
     free(path_destino);
     //faltaria hacer los casos por si no funciona
@@ -182,7 +239,7 @@ op_code eliminar_tag(char* nombre_file,char* tag){
 
 op_code escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido){
 
-    if(sizeof(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
+    if(strlen(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
         log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño del bloque");
         return NO_STORAGE;
     }
@@ -214,14 +271,26 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
 
     if(strcmp(config_get_string_value(metadata, "ESTADO"), "COMMITED") == 0){
         log_error(storage_logger, "Error. El tag %s se encuentra en estado COMMITED, no puede ser escrito", tag);
+        return EXIT_FAILURE;
     }
 
+    char path_bf[PATH_MAX];
     char* array_bloques_char = config_get_string_value(metadata, "BLOCKS");
     int bloque_fisico = bloque_fisico_en_indice(array_bloques_char, atoi(bloque_logico));
 
     if(bloque_fisico == 0){
-        bloque_fisico = asignar_bloque_fisico(path_tag);
-        log_debug(storage_logger, "bf = %d", bloque_fisico);
+
+        bloque_fisico = asignar_bloque_fisico();
+
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+
+        if(bloque_fisico == -1){
+            return EXIT_FAILURE;
+        }
+        
+        linkear_bloques(path_bl, path_bf);
+
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
 
         char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, atoi(bloque_logico));
 
@@ -231,7 +300,6 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
 
     } else{
 
-        char path_bf[PATH_MAX];
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
 
         struct stat info;
@@ -241,16 +309,88 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
             exit(EXIT_FAILURE);
         }
 
+        log_debug(storage_logger, "LINKS: %d", info.st_nlink);
+
         if(info.st_nlink > 2){
+            bloque_fisico = asignar_bloque_fisico();
+            log_debug(storage_logger, "BLOQUE FISICO: %d", bloque_fisico);
+            imprimir_bitmap();
+
+            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+
+            if(bloque_fisico == -1){
+                return EXIT_FAILURE;
+            }
+
+            linkear_bloques(path_bl, path_bf);
+
+            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+
+            char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, atoi(bloque_logico));
+
+            config_set_value(metadata, "BLOCKS", lista);
+            config_save(metadata);
+            config_destroy(metadata);
 
         }
 
-        FILE* bf_ptr = fopen(path_bf, "w");
-        fwrite(contenido, sizeof(contenido), 1, bf_ptr);
-        fclose(bf_ptr);
-
+            
     }
-    return ALL_OK;
+    log_debug(storage_logger, "PATH: %s - Contenido: %s - Tamanio Contenido: %d",path_bf, contenido, strlen(contenido));
+
+    FILE* bf_ptr = fopen(path_bf, "w");
+    fwrite(contenido, strlen(contenido), 1, bf_ptr);
+    fclose(bf_ptr);
+    return EXIT_SUCCESS;
+}
+   
+void imprimir_bitmap(void){
+    char path_bitmap[PATH_MAX];
+    snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin",
+             config_get_string_value(config, "PUNTO_MONTAJE"));
+
+    int bitmap_size = (config_get_int_value(superblock_config, "FS_SIZE")
+                      /config_get_int_value(superblock_config, "BLOCK_SIZE"))/8;
+
+    FILE* bitmap = fopen(path_bitmap, "r");
+    char* bitmap_copy = malloc(bitmap_size);
+    fread(bitmap_copy, bitmap_size, 1, bitmap);
+    fclose(bitmap);
+
+    t_bitarray* bitarray = bitarray_create(bitmap_copy, bitmap_size);
+
+    char* bitmap_str = string_new();   // string dinámico vacio
+
+    for(int i = 0; i < bitmap_size * 8; i++){
+        if(bitarray_test_bit(bitarray, i)) {
+            string_append(&bitmap_str, "1");
+        } else {
+            string_append(&bitmap_str, "0");
+        }
+    }
+
+    log_debug(storage_logger, "%s", bitmap_str);
+
+    free(bitmap_str);        // correcto
+    bitarray_destroy(bitarray);
+    free(bitmap_copy);
+}
+
+int linkear_bloques(char* path_bl, char* path_bf){
+
+    log_debug(storage_logger, "Linkeando %s a %s", path_bl, path_bf);
+
+    if(remove(path_bl) != 0){
+        log_error(storage_logger, "Error al eliminar el archivo %s", path_bl);
+        exit(EXIT_FAILURE);
+    }
+
+    if(link(path_bf, path_bl) == -1){
+        log_error(storage_logger, "Error al crear el link de %s a %s", path_bf, path_bl);
+        exit(EXIT_FAILURE);
+    }
+
+    return EXIT_SUCCESS;
 }
 
 int bloque_fisico_en_indice(char* lista_asignados, int index){
@@ -267,40 +407,63 @@ int bloque_fisico_en_indice(char* lista_asignados, int index){
     }
 
     char** array = string_split(lista_copia, ", ");
-    log_debug(storage_logger, "array[index] = %d", atoi(array[index]));
+    // log_debug(storage_logger, "array[index] = %d", atoi(array[index]));
     free(lista_copia);
     return atoi(array[index]);
 }
 
-int asignar_bloque_fisico(char* path_tag){
-
-    int index;
-
+int asignar_bloque_fisico(void) {
     int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
 
-    int cant_bloques = (int) fs_size/block_size;
+    int cant_bloques = fs_size / block_size;
+    int bitmap_bytes = (cant_bloques + 7) / 8;
 
     char path_bitmap[PATH_MAX];
-    snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin", config_get_string_value(config, "PUNTO_MONTAJE"));
+    snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin",
+             config_get_string_value(config, "PUNTO_MONTAJE"));
 
-    FILE* bitarray = fopen(path_bitmap, "r+");
-    char* bitarray_buffer;
-    fread(bitarray_buffer, (int) cant_bloques/8, 1, bitarray);
+    FILE* bitarray = fopen(path_bitmap, "rb+");  // SIEMPRE BINARIO
+    if (!bitarray) return -1;
 
-    t_bitarray* bitmap = bitarray_create_with_mode(bitarray_buffer, (int) cant_bloques/8, LSB_FIRST);
+    char* bitarray_buffer = malloc(bitmap_bytes);
 
-    for(int i = 1; i < cant_bloques; i++){
-        if(!bitarray_test_bit(bitmap, i)){
+    size_t read = fread(bitarray_buffer, 1, bitmap_bytes, bitarray);
+    if (read != bitmap_bytes) {
+        log_error(storage_logger, "Error leyendo bitmap (%zu/%d bytes)",
+                  read, bitmap_bytes);
+        free(bitarray_buffer);
+        fclose(bitarray);
+        return -1;
+    }
+
+    t_bitarray* bitmap = bitarray_create_with_mode(bitarray_buffer, bitmap_bytes, LSB_FIRST);
+
+    int index = -1;
+
+    for (int i = 0; i < cant_bloques; i++) {
+        if (!bitarray_test_bit(bitmap, i)) {
             index = i;
             bitarray_set_bit(bitmap, i);
             break;
         }
     }
 
+    if (index == -1) {
+        log_error(storage_logger, "No hay bloques libres");
+        bitarray_destroy(bitmap);
+        free(bitarray_buffer);
+        fclose(bitarray);
+        return -1;
+    }
+
+    // Volver al inicio del archivo para escribir cambios
     fseek(bitarray, 0, SEEK_SET);
-    fwrite(bitmap, (int) cant_bloques/8, 1, bitarray);
+    fwrite(bitarray_buffer, 1, bitmap_bytes, bitarray);
+    fflush(bitarray);
+
     bitarray_destroy(bitmap);
+    free(bitarray_buffer);
     fclose(bitarray);
 
     return index;
@@ -316,12 +479,12 @@ char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index)
             break;
         }
     }
-    log_debug(storage_logger, "lista asignados = %s", lista_asignados);
+    // log_debug(storage_logger, "lista asignados = %s", lista_asignados);
 
     char** array = string_split(lista_asignados, ", ");
     int tamanio = string_array_size(array);
 
-    log_debug(storage_logger, "tamanio array = %d", tamanio);
+    // log_debug(storage_logger, "tamanio array = %d", tamanio);
 
     char* nueva_lista = string_new();
     string_append(&nueva_lista, "[");
@@ -372,7 +535,7 @@ void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
 
     for (int i = 0; i < block_q; i++) {
         snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, offset + i);
-        log_debug(storage_logger, "Physical block = %s - Logical block = %s", path_physical, path_logical);
+        // log_debug(storage_logger, "Physical block = %s - Logical block = %s", path_physical, path_logical);
         if (link(path_physical, path_logical) == -1) {
             log_error(storage_logger, "Error al crear los bloques lógicos");
             exit(EXIT_FAILURE);
