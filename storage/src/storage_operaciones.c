@@ -88,10 +88,10 @@ int truncado_initial_file(void){
     log_debug(storage_logger, "BL = %s - BF = %s", path_bl, path_bf);
 
 
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
 
-int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
+op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
     if(strcmp(nombre_file, "initial_file") == 0){
         log_error(storage_logger, "Error. No se puede modificar el initial_file");
@@ -188,7 +188,7 @@ op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* conte
     contenido = leer_archivo_completo(path_bloque);
     if(contenido<= 0){
         log_warning(storage_logger,"contenido de bloque vacio");
-        return EXIT_FAILURE;
+        return NO_OK;
     }
     log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d",nombre_file,tag,numero_bloque);
     return ALL_OK;
@@ -223,7 +223,7 @@ op_code eliminar_tag(char* nombre_file,char* tag){
             //unlink(path_logical);
             //tengo que marcar en el bitmap que esta libre
         // }else{
-        //     return EXIT_FAILURE;
+        //     return NO_OK;
         // }
     }
     //elimino el path_metadata
@@ -259,7 +259,7 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
 
     if(bl == NULL){
         log_error(storage_logger, "Error. El tag %s no tiene el bloque logico %s", tag, bloque_logico);
-        return EXIT_FAILURE;
+        return NO_OK;
     }
 
     fclose(bl);
@@ -271,7 +271,7 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
 
     if(strcmp(config_get_string_value(metadata, "ESTADO"), "COMMITED") == 0){
         log_error(storage_logger, "Error. El tag %s se encuentra en estado COMMITED, no puede ser escrito", tag);
-        return EXIT_FAILURE;
+        return NO_OK;
     }
 
     char path_bf[PATH_MAX];
@@ -285,7 +285,7 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
 
         if(bloque_fisico == -1){
-            return EXIT_FAILURE;
+            return NO_OK;
         }
         
         linkear_bloques(path_bl, path_bf);
@@ -306,7 +306,7 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
 
         if(stat(path_bf, &info) == -1){
             log_error(storage_logger, "Error al obtener las estadísticas del bloque fisico");
-            exit(EXIT_FAILURE);
+            exit(NO_OK);
         }
 
         log_debug(storage_logger, "LINKS: %d", info.st_nlink);
@@ -319,7 +319,7 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
             snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
 
             if(bloque_fisico == -1){
-                return EXIT_FAILURE;
+                return NO_OK;
             }
 
             linkear_bloques(path_bl, path_bf);
@@ -341,7 +341,7 @@ op_code escritura_bloque(const char* file, const char* tag, const char* bloque_l
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);
     fclose(bf_ptr);
-    return EXIT_SUCCESS;
+    return ALL_OK;
 }
    
 void imprimir_bitmap(void){

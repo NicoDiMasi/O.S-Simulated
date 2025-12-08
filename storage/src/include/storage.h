@@ -42,6 +42,7 @@ char* tag;
 int tamanio;
 char* file_destino;
 char* tag_destino;
+int bloque_logico;
 char* contenido;
 uint32_t size_file;
 uint32_t size_tag;

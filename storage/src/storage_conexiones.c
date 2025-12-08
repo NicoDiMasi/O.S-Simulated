@@ -90,8 +90,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 stream += operacion->size_tag;
 
                 memcpy(&(operacion->tamanio), stream, sizeof(uint32_t));
-                op_code op = truncado_file(operacion->name_file,operacion->tag,operacion->tamanio);
-                enviar_handshake(socket_cliente,op);
+                enviar_handshake(socket_cliente,truncado_file(operacion->name_file,operacion->tag,operacion->tamanio));
             break;
         }
         case TAG_FILE:{
@@ -149,13 +148,57 @@ void* manejar_worker(void* socket_cliente_ptr) {
             break;
         }
         case WRITE_BLOCK:{
+                void *stream = paquete_de_worker->buffer->stream;
                 
-                enviar_handshake(socket_cliente,ALL_OK);
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
+                stream += sizeof operacion->size_tag;
+
+                memcpy(&(operacion->bloque_logico), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                memcpy(&(operacion->size_contenido), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->contenido = malloc(operacion->contenido);
+                memcpy(operacion->contenido, stream, operacion->contenido);
+
+                enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido));
             break;
         }
         case READ_BLOCK:{
-                
-                enviar_handshake(socket_cliente,ALL_OK);
+                void *stream = paquete_de_worker->buffer->stream;
+
+                memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->name_file = malloc(operacion->size_file);
+                memcpy(operacion->name_file, stream, operacion->size_file);
+                stream += operacion->size_file;
+
+                memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
+                stream += sizeof(uint32_t);
+
+                operacion->tag = malloc(operacion->size_tag);
+                memcpy(operacion->tag, stream, operacion->size_tag);
+                stream += sizeof operacion->size_tag;
+
+                memcpy(&(operacion->bloque_logico), stream, sizeof(uint32_t));
+
+                t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
+                agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido) + 1);
+                enviar_paquete(paquete_lectura,socket_cliente);
+                eliminar_paquete(paquete_lectura);
             break;
         }
         case DELETE_TAG:{
