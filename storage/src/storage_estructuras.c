@@ -33,7 +33,7 @@ void inicializar_estructuras(char *directorio_raiz){
     ruta_physical_blocks = concatenate(directorio_raiz, "/physical_blocks");
     ruta_files = concatenate(directorio_raiz, "/files");
    
-    tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
+    int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
     int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque;
 
     char bloques[cantidad_bloques][tam_bloque];
@@ -71,23 +71,35 @@ int punto_montaje(char* directorio_raiz){
     return 0;
 }
 
-
-int crear_bitmap(char* ruta_bitmap,int cantidad_bloques){
-    FILE* ptr_f;
-    ptr_f = fopen(ruta_bitmap,"wb");
-    if (ptr_f == NULL) {
-        log_error(storage_logger,"Error al abrir o crear el archivo!\n");
-        return -1; // Indica un error
+int crear_bitmap(char* ruta_bitmap, int cantidad_bloques) {
+    FILE* ptr_f = fopen(ruta_bitmap, "wb");   // SIEMPRE BINARIO
+    if (!ptr_f) {
+        log_error(storage_logger, "No se pudo crear %s: %s",
+                  ruta_bitmap, strerror(errno));
+        return -1;
     }
 
-    //contenido de bitmap.bin
-    void* bitmap = malloc(cantidad_bloques/sizeof(char));
-    memset(bitmap,0,cantidad_bloques/sizeof(char));
-    fwrite(bitmap,1,cantidad_bloques/sizeof(char),ptr_f);
+    int bitmap_bytes = (cantidad_bloques + 7) / 8;
+
+    void* bitmap = calloc(1, bitmap_bytes);   // todos 0
+
+    if (!bitmap) {
+        fclose(ptr_f);
+        return -1;
+    }
+
+    log_debug(storage_logger, "PATH = %s", ruta_bitmap);
+
+    fwrite(bitmap, 1, bitmap_bytes, ptr_f);
+
+    fflush(ptr_f);
+    fsync(fileno(ptr_f));   // asegurarse que se escriba
+
     free(bitmap);
     fclose(ptr_f);
     return 0;
 }
+
 
 int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]){
     char* id;
@@ -198,10 +210,9 @@ t_list* esta_ocupado(int cantidad_bloques){
     char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
     char bitmap_path[PATH_MAX];
     snprintf(bitmap_path, PATH_MAX, "%s/bitmap.bin", punto_montaje);
-    log_debug(storage_logger, "PATH = %s", bitmap_path);
 
     // lock
-    FILE* bitmap = fopen(bitmap_path, "r+");
+    FILE* bitmap = fopen(bitmap_path, "r");
     char* bitarray = malloc(bitmap_size);
     fseek(bitmap, 0, SEEK_SET);
     fread(bitarray, bitmap_size, 1, bitmap);
@@ -215,8 +226,6 @@ t_list* esta_ocupado(int cantidad_bloques){
         }
     }
     
-    fseek(bitmap, 0, SEEK_SET);
-    fwrite(bitmap_array, bitmap_size, 1, bitmap);
     bitarray_destroy(bitmap_array);
     fclose(bitmap);
     // unlock

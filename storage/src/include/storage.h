@@ -19,6 +19,7 @@
 #include <sys/mman.h>
 #include <fcntl.h>
 #include <dirent.h>
+#include <errno.h>
 // Defines connections
 #define BACKLOG SOMAXCONN
 
@@ -46,8 +47,11 @@ int crear_file(char* nombre, char* nombre_tag);
 // Trunca un archivo, asignandole o sacandole bloques
 int truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
 
-// Busca los bloques libres y los asigna a un tag de un archivo
-int asignar_bloque_fisico(char* path_tag);
+// Trunca el initial_file
+int truncado_initial_file(void);
+
+// Busca los bloques libres y retorna el indice de bloque
+int asignar_bloque_fisico(void);
 
 // Crea los bloques logicos de para un tag
 void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
@@ -59,7 +63,7 @@ int tag_de_file(char*,char*,char*);
 char* obtener_path_tag(const char* ,const char* );
 
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido);
+int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, char* contenido);
 
 // Formatea una nueva lista compatible con la libreria config
 char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index);
@@ -67,6 +71,10 @@ char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index)
 // Retorna el numero de bloque fisico que tiene asignado un bloque logico (index)
 int bloque_fisico_en_indice(char* lista_asignados, int index);
 
+// Linkea el bloque logico al bloque un bloque fisico
+int linkear_bloques(char* path_bl, char* path_bf);
+
+void imprimir_bitmap(void);
 // =========================================================================================================================================
 
 // storage_conexiones.c
