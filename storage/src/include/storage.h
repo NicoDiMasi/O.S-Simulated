@@ -20,6 +20,7 @@
 #include <fcntl.h>
 #include <dirent.h>
 #include <errno.h>
+
 // Defines connections
 #define BACKLOG SOMAXCONN
 
@@ -35,6 +36,9 @@ extern t_config *config;
 extern t_config* superblock_config;
 extern int tam_bloque;
 extern char* directorio_raiz;
+
+// Semaforos
+extern t_dictionary* diccionario_mutex_tags;
 
 // =========================================================================================================================================
 
@@ -55,7 +59,7 @@ int truncado_initial_file(void);
 int tag_de_file(char*,char*,char*);
 
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, char* contenido);
+int escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido);
 
 // Lee el contenido de un bloque
 int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido);
@@ -109,6 +113,11 @@ char* obtener_path_tag(const char* file,const char* tag);
 // Copia un archivo de origen a destino
 void copiar_archivo(const char* origen, const char* destino);
 
+// Retorna el tamanio de una lista de bloques de una metadata
+int tamanio_lista_blocks(const char* lista_blocks);
+
+// Elimina el ultimo bloque de una lista de bloques de una metadata
+char* eliminar_ultimo_bloque_lista(char* lista);
 // =========================================================================================================================================
 
 // storage_conexiones.c

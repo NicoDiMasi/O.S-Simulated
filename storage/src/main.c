@@ -6,11 +6,17 @@ t_config *config;
 t_config* superblock_config;
 char* directorio_raiz;
 
+// Semaforos
+t_dictionary* diccionario_mutex_tags;
+
 int main(int argc, char* argv[]) {
     
     //inicializo los loggers
     storage_logger = log_create("storage.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
     storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
+
+    // Inicializo los semaforos
+    diccionario_mutex_tags = dictionary_create();
 
     //inicializo el config
     config = config_create("storage.config");
@@ -38,11 +44,12 @@ int main(int argc, char* argv[]) {
     log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
     // espero a que lleguen mensajes de worker
     crear_file("prueba", "tag_1_0_0");
-    truncado_file("prueba", "tag_1_0_0", 129);
-    escritura_bloque("prueba", "tag_1_0_0", "000001", "128");
-    escritura_bloque("prueba", "tag_1_0_0", "000001", "256");
+    truncado_file("prueba", "tag_1_0_0", 256);
+    // truncado_file("prueba", "tag_1_0_0", 128);
+    escritura_bloque("prueba", "tag_1_0_0", 1, "128");
+    escritura_bloque("prueba", "tag_1_0_0", 1, "256");
     tag_de_file("prueba","tag_1_0_0","tag_2_0_0");
-    escritura_bloque("prueba", "tag_1_0_0", "000001", "1024");
+    escritura_bloque("prueba", "tag_1_0_0", 1, "1024");
     while (1) {
         int cliente_fd = esperar_worker(socket_servidor);
         int* fd_ptr = malloc(sizeof(int));

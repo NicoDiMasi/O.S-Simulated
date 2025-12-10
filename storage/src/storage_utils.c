@@ -250,12 +250,9 @@ char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index)
             break;
         }
     }
-    // log_debug(storage_logger, "lista asignados = %s", lista_asignados);
 
     char** array = string_split(lista_asignados, ", ");
     int tamanio = string_array_size(array);
-
-    // log_debug(storage_logger, "tamanio array = %d", tamanio);
 
     char* nueva_lista = string_new();
     string_append(&nueva_lista, "[");
@@ -321,4 +318,52 @@ void imprimir_bitmap(void){
     free(bitmap_str);        // correcto
     bitarray_destroy(bitarray);
     free(bitmap_copy);
+}
+
+int tamanio_lista_blocks(const char* lista_blocks){
+
+    int i = 1;
+    int contador = 0;
+    while(i <= 10000){
+        if(lista_blocks[i] == ']'){
+            break;
+        } else if(lista_blocks[i] == ',' || lista_blocks[i] == ' '){
+            i++;
+            continue;
+        }
+        i++;
+        contador++;
+    }
+
+    return contador;
+}
+
+char* eliminar_ultimo_bloque_lista(char* lista_asignados){
+    
+    for(int i = 0; i < BLOCK_MAX - 1; i++){
+        lista_asignados[i] = lista_asignados[i+1];
+        if(lista_asignados[i] == ']'){
+            lista_asignados[i] = '\0';
+            break;
+        }
+    }
+
+    char** array = string_split(lista_asignados, ", ");
+    int tamanio = string_array_size(array);
+
+    char* nueva_lista = string_new();
+
+    string_append(&nueva_lista, "[");
+
+    for(int i = 0; i < tamanio - 1; i++){
+        
+        string_append(&nueva_lista, array[i]);
+
+        if(i < tamanio - 2)
+            string_append(&nueva_lista, ", ");
+    }
+
+    string_append(&nueva_lista, "]");
+
+    return nueva_lista;
 }
