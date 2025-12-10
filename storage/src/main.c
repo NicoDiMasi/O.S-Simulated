@@ -4,6 +4,7 @@ t_log *storageDebugger_logger;
 t_log *storage_logger;
 t_config *config;
 t_config* superblock_config;
+char* directorio_raiz;
 
 int main(int argc, char* argv[]) {
     
@@ -17,7 +18,7 @@ int main(int argc, char* argv[]) {
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
     }
-    char* directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
+    directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
 
     //Inicializo estructuras
     char* fresh_start = config_get_string_value(config, "FRESH_START");

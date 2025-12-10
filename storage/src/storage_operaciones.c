@@ -1,11 +1,10 @@
 #include "include/storage.h"
 
 int crear_file(char* nombre, char* nombre_tag){
-    char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
     char path[PATH_MAX];
     char path_tag[PATH_MAX];
-    snprintf(path, PATH_MAX, "%s/files/%s", punto_montaje, nombre);
-    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", punto_montaje, nombre, nombre_tag);
+    snprintf(path, PATH_MAX, "%s/files/%s", directorio_raiz, nombre);
+    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", directorio_raiz, nombre, nombre_tag);
     
 
     // Chequeo si existe el file, de no ser asi lo creo
@@ -16,14 +15,12 @@ int crear_file(char* nombre, char* nombre_tag){
     }
 
     if(!mkdir(path, 0755)){
-        //log_debug(storage_logger, "File Creado %s", path);
     } else{
         log_error(storage_logger, "Error en la creación del file %s", nombre);
         exit(EXIT_FAILURE);
     }
     // Creo el tag con su metadata
     if(!mkdir(path_tag, 0755)){
-        //log_debug(storage_logger, "Tag creado %s:%s", nombre, nombre_tag);
     } else{
         log_error(storage_logger, "Error en la creación del tag %s", nombre_tag);
         exit(EXIT_FAILURE);
@@ -33,20 +30,18 @@ int crear_file(char* nombre, char* nombre_tag){
     snprintf(logical_blocks, PATH_MAX, "%s/logical_blocks", path_tag);
 
     if(!mkdir(logical_blocks, 0755)){
-        //log_debug(storage_logger, "Logical blocks creado para el tag %s", nombre_tag);
     } else{
         log_error(storage_logger, "Error en la creación del directorio de logical blocks del tag %s", nombre_tag);
         exit(EXIT_FAILURE);
     }
     
     char path_metadata[PATH_MAX];
-    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", logical_blocks);
-    FILE* metadata = fopen(concatenate(path_tag, concatenate("/", "metadata.config")), "w");
+    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+    FILE* metadata = fopen(path_metadata, "w");
 
     if(metadata){
         fwrite(DEF_METADATA, strlen(DEF_METADATA), 1, metadata);
         fclose(metadata);
-        //log_debug(storage_logger, "Metadata para tag %s creada", nombre_tag);
     } else{
         log_error(storage_logger, "Error al crear el archivo de metadata para el tag %s", nombre_tag);
         exit(EXIT_FAILURE);
@@ -58,7 +53,7 @@ int crear_file(char* nombre, char* nombre_tag){
 int truncado_initial_file(void){
 
     char path_file[PATH_MAX];
-    snprintf(path_file, PATH_MAX, "%s/files/initial_file", config_get_string_value(config, "PUNTO_MONTAJE"));
+    snprintf(path_file, PATH_MAX, "%s/files/initial_file", directorio_raiz);
     
     char path_tag[PATH_MAX];
     snprintf(path_tag, PATH_MAX, "%s/BASE", path_file);
@@ -83,7 +78,7 @@ int truncado_initial_file(void){
     int bloque_fisico = asignar_bloque_fisico();
 
     char path_bf[PATH_MAX];
-    snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+    snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
     log_debug(storage_logger, "BL = %s - BF = %s", path_bl, path_bf);
 
@@ -98,7 +93,7 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         return EXIT_FAILURE;
     }
     char path_file[PATH_MAX];
-    snprintf(path_file, PATH_MAX, "%s/files/%s", config_get_string_value(config, "PUNTO_MONTAJE"), nombre_file);
+    snprintf(path_file, PATH_MAX, "%s/files/%s", directorio_raiz, nombre_file);
     
     char path_tag[PATH_MAX];
     snprintf(path_tag, PATH_MAX, "%s/%s", path_file, nombre_tag);
@@ -108,13 +103,9 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     t_config* metadata = config_create(path_metadata);
 
     int actual_size = config_get_int_value(metadata, "TAMANIO");
-
-    
-
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
 
     if(tamanio == 0){
-
         return EXIT_SUCCESS;
     } else if(tamanio > actual_size){
         int block_q = (int) ceil((double) (tamanio - actual_size)/block_size);
@@ -161,7 +152,7 @@ int tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
             break;
         }
         bloque_fisico = (lista_asignados, i);
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
         snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
         i++;
@@ -198,7 +189,7 @@ int eliminar_tag(char* nombre_file,char* tag){
     // Recorre y convierte a int
     for (int i = 0; bloques[i] != NULL; i++) {
         int bloque_fisico = atoi(bloques[i]);
-        snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
+        snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", directorio_raiz,i);
         int bloque_libre = bloque_fisico_libre(path_physical);
         snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
         if(bloque_libre == 0){
@@ -234,7 +225,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
     }
 
     char path_tag[PATH_MAX];
-    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", config_get_string_value(config, "PUNTO_MONTAJE"), file, tag);
+    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", directorio_raiz, file, tag);
 
     if(access(path_tag, F_OK) == -1){
         log_error(storage_logger, "Error. El tag no existe");
@@ -271,7 +262,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
 
         bloque_fisico = asignar_bloque_fisico();
 
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         if(bloque_fisico == -1){
             return EXIT_FAILURE;
@@ -279,7 +270,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
         
         linkear_bloques(path_bl, path_bf);
 
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, atoi(bloque_logico));
 
@@ -289,7 +280,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
 
     } else{
 
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         struct stat info;
 
@@ -305,7 +296,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
             log_debug(storage_logger, "BLOQUE FISICO: %d", bloque_fisico);
             imprimir_bitmap();
 
-            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
             if(bloque_fisico == -1){
                 return EXIT_FAILURE;
@@ -313,7 +304,7 @@ int escritura_bloque(const char* file, const char* tag, const char* bloque_logic
 
             linkear_bloques(path_bl, path_bf);
 
-            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"), bloque_fisico);
+            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
             char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, atoi(bloque_logico));
 

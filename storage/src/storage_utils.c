@@ -95,7 +95,6 @@ char* leer_archivo_completo(const char* path) {
 }
 
 char* obtener_path_tag(const char* file,const char* tag){
-     char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
 
     char* path_tag = malloc(PATH_MAX);
     if (path_tag == NULL) {
@@ -103,7 +102,7 @@ char* obtener_path_tag(const char* file,const char* tag){
         return NULL;
     }
 
-    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", punto_montaje, file, tag);
+    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", directorio_raiz, file, tag);
     return path_tag;  // el llamador debe hacer free(path_tag)
 }
 
@@ -136,12 +135,10 @@ void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
     int offset = (int) ceil((double) config_get_int_value(metadata, "TAMANIO")/block_size);
     config_destroy(metadata);
     free(metadata_path);
-    // log_debug(storage_logger, config_get_string_value(config, "PUNTO_MONTAJE"));
-    snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block0.dat", config_get_string_value(config, "PUNTO_MONTAJE"));
+    snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block0.dat", directorio_raiz);
 
     for (int i = 0; i < block_q; i++) {
         snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, offset + i);
-        // log_debug(storage_logger, "Physical block = %s - Logical block = %s", path_physical, path_logical);
         if (link(path_physical, path_logical) == -1) {
             log_error(storage_logger, "Error al crear los bloques lógicos");
             exit(EXIT_FAILURE);
@@ -195,7 +192,7 @@ int asignar_bloque_fisico(void) {
 
     char path_bitmap[PATH_MAX];
     snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin",
-             config_get_string_value(config, "PUNTO_MONTAJE"));
+             directorio_raiz);
 
     FILE* bitarray = fopen(path_bitmap, "rb+");  // SIEMPRE BINARIO
     if (!bitarray) return -1;
@@ -297,7 +294,7 @@ char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index)
 void imprimir_bitmap(void){
     char path_bitmap[PATH_MAX];
     snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin",
-             config_get_string_value(config, "PUNTO_MONTAJE"));
+             directorio_raiz);
 
     int bitmap_size = (config_get_int_value(superblock_config, "FS_SIZE")
                       /config_get_int_value(superblock_config, "BLOCK_SIZE"))/8;
