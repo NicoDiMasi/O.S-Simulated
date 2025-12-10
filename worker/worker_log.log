@@ -708,3 +708,4 @@
 [ERROR] 22:28:05:424 LOGGER/(103142:103142): Parametros insuficientes. (Uso: ./bin/worker <ID>)
 [ERROR] 01:33:54:367 LOGGER/(104136:104136): Parametros insuficientes. (Uso: ./bin/worker <ID>)
 [ERROR] 01:34:33:975 LOGGER/(105506:105506): Parametros insuficientes. (Uso: ./bin/worker <ID>)
+[ERROR] 02:48:17:743 LOGGER/(3893:3893): Parametros insuficientes. (Uso: ./bin/worker <ID>)

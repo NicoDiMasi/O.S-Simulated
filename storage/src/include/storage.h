@@ -50,20 +50,24 @@ int truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
 // Trunca el initial_file
 int truncado_initial_file(void);
 
-// Busca los bloques libres y retorna el indice de bloque
-int asignar_bloque_fisico(void);
-
-// Crea los bloques logicos de para un tag
-void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
-
 //copia el tag original en un tag destino dentro de un mismo archivo
 int tag_de_file(char*,char*,char*);
 
-//crea el directorio para el donde se encuentra el tag enviado
-char* obtener_path_tag(const char* ,const char* );
-
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
 int escritura_bloque(const char* file, const char* tag, const char* bloque_logico, char* contenido);
+
+// Lee el contenido de un bloque
+int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido);
+
+// Elimina un tag de un archivo
+int eliminar_tag(char* nombre_file, char* tag);
+
+// =========================================================================================================================================
+
+// storage_utils.c
+
+//crea el directorio para el donde se encuentra el tag enviado
+char* obtener_path_tag(const char* ,const char* );
 
 // Formatea una nueva lista compatible con la libreria config
 char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index);
@@ -74,22 +78,39 @@ int bloque_fisico_en_indice(char* lista_asignados, int index);
 // Linkea el bloque logico al bloque un bloque fisico
 int linkear_bloques(char* path_bl, char* path_bf);
 
+// Imprime el bitmap
 void imprimir_bitmap(void);
+
+// Busca los bloques libres y retorna el indice de bloque
+int asignar_bloque_fisico(void);
+
+// Crea los bloques logicos de para un tag
+void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
+
+// Determina si un bloque fisico esta referenciado por multiples bloques logicos
+int bloque_fisico_libre(const char* path_bloque);
+
+// Elimina un directorio completo
+void eliminar_directorio(char* path);
+
+// Copia un directorio completo
+void copiar_directorio(const char* origen, const char* destino);
+
+// Modifica el estado de la metadata de un tag
+void modificar_estado(const char* path, const char* nuevo_estado);
+
+// Lee un archivo completo
+char* leer_archivo_completo(const char* path);
+
+// Obtiene el path de un tag
+char* obtener_path_tag(const char* file,const char* tag);
+
+// Copia un archivo de origen a destino
+void copiar_archivo(const char* origen, const char* destino);
+
 // =========================================================================================================================================
 
 // storage_conexiones.c
-/**
- * @brief Crea la conexion con la memoria
- * 
- * @param memoriaIP: Ip de la memoria 
- * @param memoriaPort: Puerto de la memoria
- * @param cpuConfig: Estructura de configuracion del cpu 
- * @param cpuLogger: Logger del cpu
- * @param cpuDebuggingLogger: Logger de debugging del cpu
- * @return int: Descriptor del socket creado con memoria
- * 
- * @example const int socketMemoria = conectar_a_memoria("192.168.1.1", "8000", cpuConfig, cpuLogger, cpuDebuggingLogger);
- */
 
 // Iniciar servidor de storage
 int iniciar_servidor_storage(char *puerto_escucha);
@@ -102,7 +123,8 @@ void* manejar_worker(void* socket_cliente_ptr);
 
 //lee un archivo por completo y devuelve el contenido
 char* leer_archivo_completo(const char*);
-// -----------------------------------------------------------------------------------------------------------------------------------------
+
+// =========================================================================================================================================
 
 // storage_estructuras.c
 
@@ -127,7 +149,7 @@ void borrar_estructuras(char *directorio_raiz);
 
 t_list* esta_ocupado(int cantidad_bloques);
 
-// -----------------------------------------------------------------------------------------------------------------------------------------
+// =========================================================================================================================================
 
 // main.c
 
