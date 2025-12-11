@@ -44,7 +44,7 @@ int main(int argc, char* argv[]) {
     truncado_file("prueba", "tag_1_0_0", 129);
     escritura_bloque("prueba", "tag_1_0_0", "000001", "128");
     escritura_bloque("prueba", "tag_1_0_0", "000001", "256");
-    tag_de_file("prueba","tag_1_0_0","tag_2_0_0");
+    tag_de_file("prueba","tag_1_0_0","felipe","tag_2_0_0");
     escritura_bloque("prueba", "tag_1_0_0", "000001", "1024");
     while (1) {
         int cliente_fd = esperar_worker(socket_servidor);

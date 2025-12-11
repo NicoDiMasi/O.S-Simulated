@@ -70,8 +70,10 @@ int asignar_bloque_fisico(void);
 void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
 
 //copia el tag original en un tag destino dentro de un mismo archivo
-op_code tag_de_file(char*,char*,char*);
+op_code tag_de_file(char*,char*,char*,char*);
 
+//hace commit del tag para saber que esta sincronizado con los bloques fisicos
+op_code commit_tag(char*,char*);
 //elimina un tag
 op_code eliminar_tag(char*,char*);
 

@@ -123,7 +123,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 operacion->tag_destino = malloc(operacion->size_tag);
                 memcpy(operacion->tag_destino, stream, operacion->size_tag);
                             
-                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->tag_destino));
+                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->tag_destino,operacion->file_destino));
 
             break;
         }
@@ -144,7 +144,8 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 memcpy(operacion->tag, stream, operacion->size_tag);
                 
                 //hay que crear la funcion commit :/
-                enviar_handshake(socket_cliente,NO_FILE);
+
+                enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag));
             break;
         }
         case WRITE_BLOCK:{

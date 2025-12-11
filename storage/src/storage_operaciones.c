@@ -141,11 +141,15 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     return ALL_OK;
 }
 
-op_code tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
+op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino){
     char* path_original = obtener_path_tag(nombre_file,tag_original);
     if(existe_directorio(path_original)==false)
         return NO_FILE;
-    char* path_destino = obtener_path_tag(nombre_file,tag_destino);
+    char path_file_destino[PATH_MAX];
+    snprintf(path_file_destino, PATH_MAX, "%s/files/%s", config_get_string_value(config, "PUNTO_MONTAJE"),file_destino);
+    if(existe_directorio(path_file_destino)==false)
+        return NO_FILE;
+    char* path_destino = obtener_path_tag(file_destino,tag_destino);
     copiar_directorio(path_original,path_destino);
     //log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
     char path_metadata[PATH_MAX];
@@ -175,8 +179,36 @@ op_code tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
     free(path_original);
     free(path_destino);
     //faltaria hacer los casos por si no funciona
-    log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,nombre_file,tag_destino);
+    log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,file_destino,tag_destino);
     return ALL_OK;
+}
+
+op_code commit_tag(char* nombre_file,char* tag){
+    char path_tag = obtener_path_tag(nombre_file,tag);
+    if(existe_directorio(path_tag)==false)
+        return NO_FILE;
+    char* metadata_path = concatenate(path_tag, "/metadata.config");
+    t_config* metadata = config_create(metadata_path);
+    char* estado = config_get_string_value(metadata,"ESTADO");
+    char** bloques = config_get_array_value(metadata, "BLOCKS");
+    config_destroy(metadata);
+    if(strcmp(estado,"COMMITED")== 0){
+        log_info(storage_logger,"logger ya estaba confirmado");
+        log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
+        return ALL_OK;
+    }else if (strcmp(estado,"WORK_IN_PROGRESS")== 0){
+        // char path_physical[PATH_MAX];
+        // char path_logical[PATH_MAX];
+        // for (int i = 0; bloques[i] != NULL; i++) {
+        // //deberia hacer otro for que vaya de tamanio del bitmap y comparar los hash
+        // int bloque_fisico = atoi(bloques[i]);
+        // snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
+        // snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
+        //}
+        log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
+        return ALL_OK;
+    }else
+        return NO_OK;
 }
 
 op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido){
@@ -185,6 +217,8 @@ op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* conte
         return NO_FILE;
     char path_bloque[PATH_MAX];
     snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat",path_tag,numero_bloque);
+    if(existe_directorio(path_bloque)==false)
+        return NO_TAG_STORAGE;
     contenido = leer_archivo_completo(path_bloque);
     if(contenido<= 0){
         log_warning(storage_logger,"contenido de bloque vacio");
