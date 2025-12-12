@@ -221,7 +221,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char path_metadata[PATH_MAX];
     snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_destino);
     t_config* metadata = config_create(path_metadata);
-    char* lista_asignados = config_get_string_value(metadata, "BLOCKS");
+    char** lista_asignados = config_get_array_value(metadata, "BLOCKS");
     
     int i = 0;
     int bloque_fisico;
@@ -235,10 +235,11 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         if(bl_ptr == NULL){
             break;
         }
-        bloque_fisico = (lista_asignados, i);
+        bloque_fisico = atoi(lista_asignados[i]);
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
         snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
+        log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
     }
 
@@ -283,17 +284,15 @@ op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** cont
         return NO_FILE;
     char path_bloque[PATH_MAX];
     snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat",path_tag,numero_bloque);
-    // if(existe_archivo(path_bloque)==false)
-    //     log_debug(storage_logger,path_bloque);
-    //     return NO_TAG_STORAGE;
+    if(existe_archivo(path_bloque)==false)
+        return NO_TAG_STORAGE;
     *contenido = leer_archivo_completo(path_bloque);
-    log_debug(storage_logger,"%s",*contenido);
     if (*contenido == NULL || strlen(*contenido) == 0) {
     log_warning(storage_logger, "contenido de bloque vacio");
     return NO_OK;
     }
 
-    log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d TAMANIO BLOQUE%d",nombre_file,tag,numero_bloque,strlen(*contenido));
+    log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: ",nombre_file,tag,numero_bloque);
     return ALL_OK;
 }
 
@@ -333,8 +332,10 @@ op_code eliminar_tag(char* nombre_file,char* tag){
     char path_dir_log[PATH_MAX];
     snprintf(path_dir_log, PATH_MAX, "%s/logical_blocks", path_tag);
     //elimino los directorios restantes
-    eliminar_directorio(path_dir_log);
-    eliminar_directorio(path_tag);
+    rmdir(path_dir_log);
+    rmdir(path_tag);
+    // eliminar_directorio(path_dir_log);
+    // eliminar_directorio(path_tag);
     log_debug(storage_logger,"##<%d> - Tag Eliminado <%s>:<%s>",query_id,nombre_file,tag);
     return ALL_OK;
 }

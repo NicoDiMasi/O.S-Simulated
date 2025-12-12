@@ -149,7 +149,9 @@ void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
 
 int linkear_bloques(char* path_bl, char* path_bf){
 
-    log_debug(storage_logger, "Linkeando %s a %s", path_bl, path_bf);
+    //log_debug(storage_logger, "Linkeando %s a %s", path_bl, path_bf);
+
+    
 
     if(remove(path_bl) != 0){
         log_error(storage_logger, "Error al eliminar el archivo %s", path_bl);

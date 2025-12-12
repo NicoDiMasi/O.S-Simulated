@@ -154,7 +154,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
             break;
         }
         case WRITE_BLOCK:{
-                int retardo_accesso_bloque = config_get_int_value(config,"RETARDO_ACCESO_BLOQUE");
+                int retardo_accesso_bloque = (config_get_int_value(config,"RETARDO_ACCESO_BLOQUE"))*1000;
 
                 void *stream = paquete_de_worker->buffer->stream;
                 
@@ -187,7 +187,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
             break;
         }
         case READ_BLOCK:{
-                int retardo_accesso_bloque = config_get_int_value(config,"RETARDO_ACCESO_BLOQUE");
+                int retardo_accesso_bloque = (config_get_int_value(config,"RETARDO_ACCESO_BLOQUE")) * 1000;
                 void *stream = paquete_de_worker->buffer->stream;
 
                 memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
@@ -209,14 +209,8 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 usleep(retardo_operacion);
                 usleep(retardo_accesso_bloque);
                 t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
-                log_debug(storage_logger,"%s",operacion->contenido);
-                if (operacion->contenido != NULL) {
-                    agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
-                } else {
-                // decidir qué hacer si no hay contenido
-                    char* vacio = "";
-                    agregar_a_paquete(paquete_lectura, vacio, 1); // solo el '\0'
-                }
+
+                agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
                 enviar_paquete(paquete_lectura,socket_cliente);
                 eliminar_paquete(paquete_lectura);
             break;

@@ -11,18 +11,23 @@ t_dictionary* diccionario_mutex_tags;
 
 int main(int argc, char* argv[]) {
     
+
     //Loggers
     storage_logger = log_create("storage.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
     storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
 
+     if(argc != 2)
+        log_error(storage_logger,"parametros erroneos.ingresar unicamente .CONFIG");
     // Inicializo los semaforos
     diccionario_mutex_tags = dictionary_create();
 
     //Config
     char *config_name = argv[1];
     char config_path[PATH_MAX];
-    snprintf(config_path,PATH_MAX,"../configs/%s",config_name);
-    config = config_create("storage.config");
+
+    snprintf(config_path,PATH_MAX,"configs/%s",config_name);
+
+    config = config_create(config_path);
     if(config == NULL){
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
         exit(EXIT_FAILURE);
