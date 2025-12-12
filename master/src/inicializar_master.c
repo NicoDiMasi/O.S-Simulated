@@ -14,7 +14,7 @@ t_dictionary *socketWorker_por_query = NULL;
 t_dictionary *socketQuery_por_query = NULL;
 t_dictionary* workerID_por_socketWorker = NULL;
 
-uint32_t cantidad_workers = 0;
+int cantidad_workers = 0;
 
 
 // ------------ INICIALIZACIÓN ------------

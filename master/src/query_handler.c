@@ -10,7 +10,8 @@
 void asignar_pid_unico(t_query *query)
 {
     static uint32_t contador = 0;
-    query->pid = ++contador;
+    query->pid = contador;
+    contador++;
 }
 
 t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
@@ -50,22 +51,28 @@ void armar_query(uint32_t worker_id)
     //     query_mayor_prioridad = query_desencolada;
     // }
 
-
     //Asocio el socket Worker con la Query(ID).
+    pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
     dictionary_put(socketWorker_por_query, string_itoa(worker_id), query_desencolada);
+    pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
     set_estado(query_desencolada, 2);
-
+    
+    pthread_mutex_lock(&mutex_exec);
     list_add(EXEC, query_desencolada);
+    pthread_mutex_unlock(&mutex_exec);
 
     t_paquete *paquete1 = crear_paquete(RECIBIR_QUERY);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
     agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
     agregar_a_paquete(paquete1, query_desencolada->path, query_desencolada->path_length);
-
+     
+    pthread_mutex_lock(&mutex_dict_socketWorker_por_query); 
     int* socket_worker = dictionary_get(workerID_por_socketWorker, string_itoa(worker_id));
+    pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
     log_debug(logger,"%d",*socket_worker);
+    pthread_mutex_lock(&mutex_send_worker);
     enviar_paquete(paquete1, *socket_worker);
-
+    pthread_mutex_unlock(&mutex_send_worker);
     log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
     eliminar_paquete(paquete1);
 
@@ -170,17 +177,34 @@ t_query *recibir_query(int socket_fd)
 t_query *gestiona_envios(char *alg_planificacion)
 {
     t_query *query_a_desencolar;
+    // esperar que haya ready
+    //sem_wait(&sem_hay_queries_ready);
     if (strcmp(alg_planificacion, "FIFO") == 0){
+        pthread_mutex_lock(&mutex_colaready);
         query_a_desencolar = algoritmo_FIFO(DESENCOLAR, NULL);
+        pthread_mutex_unlock(&mutex_colaready);
+        
+        pthread_mutex_unlock(&mutex_ready);
         list_remove_element(READY, query_a_desencolar);
+        pthread_mutex_unlock(&mutex_ready);
+        // mover a EXEC
+        pthread_mutex_lock(&mutex_exec);
         list_add(EXEC, query_a_desencolar);
+        pthread_mutex_unlock(&mutex_exec);
         return query_a_desencolar;
     }
     else
-    {
+    {   
+        pthread_mutex_lock(&mutex_listaready);
         query_a_desencolar = algoritmo_prioridades(DESENCOLAR, NULL);
+        pthread_mutex_unlock(&mutex_listaready);
+
+        pthread_mutex_lock(&mutex_ready);
         list_remove_element(READY, query_a_desencolar);
+        pthread_mutex_unlock(&mutex_ready);
+        pthread_mutex_lock(&mutex_exec);
         list_add(EXEC, query_a_desencolar);
+        pthread_mutex_unlock(&mutex_exec);
         return query_a_desencolar;
     }
 }
@@ -259,4 +283,3 @@ t_buffer* mensaje_serializado(t_mensaje* mensaje){
 
     return buffer;
 }
-

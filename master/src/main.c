@@ -8,18 +8,6 @@ char *log_level_;
 t_log *logger; 
 
 
-sem_t hay_queries_ready;   // contador de queries en READY
-sem_t mutex_ready;         // "candado" para la lista READY
-sem_t mutex_exec;
-sem_t mutex_exit;
-sem_t mutex_colaready;   // para FIFO
-sem_t mutex_listaready;  // para prioridades
-
-sem_t mutex_dict_socketWorker_por_query;
-sem_t mutex_dict_socketQuery_por_query;
-sem_t mutex_dict_workerID_por_socketWorker;
-
-
 int main(int argc, char *argv[])
 {
     if (argc < 2)
@@ -41,6 +29,7 @@ int main(int argc, char *argv[])
     int server_fd = iniciar_servidor(puerto_escucha, logger);
 
     inicializar_estructuras();
+    init_sync();  //inicializa los semaforos de la sincronizacion
     while (1)
     {
         int *conexion_puntero = malloc(sizeof(int));
@@ -67,6 +56,6 @@ int main(int argc, char *argv[])
             break;
         }
     }
-
+    destroy_sync();
     return 0;
 }

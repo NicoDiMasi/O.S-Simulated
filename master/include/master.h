@@ -82,8 +82,25 @@ extern t_dictionary *socketQuery_por_query ;
  
 extern t_dictionary* workerID_por_socketWorker;
  
- // Datos del Worker y planificador
-extern uint32_t cantidad_workers ;
+// Datos del Worker y planificador
+extern int cantidad_workers;
+extern pthread_mutex_t mutex_workers;
+// Semáforo contador: cuántas queries hay en READY
+//extern sem_t sem_hay_queries_ready;
+
+// MUTEX para proteger estructuras compartidas (usar pthread_mutex_t)
+extern pthread_mutex_t mutex_ready;         // protege lista READY (lista_ready / cola_ready / READY según algoritmo)
+extern pthread_mutex_t mutex_exec;          // protege lista EXEC
+extern pthread_mutex_t mutex_exit;          // protege lista EXIT
+
+// Si usás colas/listas separadas para FIFO/prioridades
+extern pthread_mutex_t mutex_colaready;     // protege cola_ready
+extern pthread_mutex_t mutex_listaready;    // protege lista_ready
+extern pthread_mutex_t mutex_send_worker; 
+// Diccionarios
+extern pthread_mutex_t mutex_dict_socketWorker_por_query;
+extern pthread_mutex_t mutex_dict_socketQuery_por_query;
+extern pthread_mutex_t mutex_dict_workerID_por_socketWorker;
 
 //paquetes
 t_paquete* recibir_paquete(int socket_cliente);
@@ -111,14 +128,13 @@ t_buffer* mensaje_serializado(t_mensaje* mensaje);
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);
 void set_estado(t_query *query, int dato );
-
+int obtener_index_mutex_por_socket(int socket);
 /* Creación y liberación de query */
 t_query *crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
 
 void inicializar_estructuras(void);
-
 bool verifica_query_lista(uint32_t pid, t_list *lista);
 
 //destruccion
