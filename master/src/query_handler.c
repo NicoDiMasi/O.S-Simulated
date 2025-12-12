@@ -238,23 +238,6 @@ t_query *deserializar_query(t_buffer *buffer)
     return query;
 }
 
-t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer){
-    t_mensaje* mensaje = malloc(sizeof(t_mensaje));
-
-    void* stream = buffer -> stream;
-
-    memcpy(&(mensaje->file_tag_length), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
-    mensaje->file_tag = malloc(mensaje->file_tag_length);
-    memcpy(mensaje->file_tag, stream, mensaje->file_tag_length);
-    
-    memcpy(&(mensaje->contenido_length), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
-    mensaje->contenido = malloc(mensaje->contenido_length);
-    memcpy(mensaje->contenido, stream, mensaje->contenido_length);
-
-    return mensaje;
-}
 
 t_buffer* mensaje_serializado(t_mensaje* mensaje){
 

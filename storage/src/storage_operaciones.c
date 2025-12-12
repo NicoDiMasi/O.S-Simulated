@@ -292,7 +292,7 @@ op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** cont
     return NO_OK;
     }
 
-    log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: ",nombre_file,tag,numero_bloque);
+    log_debug(storage_logger,"##<%d> - Bloque Lógico Leído %s:%s - Número de Bloque: %d ",query_id,nombre_file,tag,numero_bloque);
     return ALL_OK;
 }
 

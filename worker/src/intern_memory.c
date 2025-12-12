@@ -116,7 +116,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 log_error(logger, "No se pudo obtener pagina %u de %s:%s", numero_pagina, file, tag);
                 return; // o ver que hacer si llega el caso.
             }
-            memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
+            memcpy((char*)espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
         }
 
@@ -163,7 +163,9 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //le mando a master
     if(op == LECTURA){
         t_paquete* paquete;
-        paquete = crear_paquete(LECTURA);
+        paquete = crear_paquete(LECTURA_A_MASTER);
+        agregar_a_paquete(paquete,file,strlen(file));
+        agregar_a_paquete(paquete,tag,strlen(tag));
         agregar_a_paquete(paquete, buffer_bytes, tamanio_lectura);
         enviar_paquete(paquete, socket_master);
 

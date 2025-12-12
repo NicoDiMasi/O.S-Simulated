@@ -118,12 +118,22 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             uint32_t buffer_size;
             recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+            void* stream = malloc(buffer_size);
+            recv(*socket_worker, stream, buffer_size, MSG_WAITALL);
 
-            void* buffer = malloc(buffer_size);
-            recv(*socket_worker, buffer, buffer_size, MSG_WAITALL);
+            t_mensaje* mensaje = malloc(sizeof(t_mensaje));
 
-            t_mensaje* mensaje = mensaje_lectura_deserializar(buffer);
+            memcpy(&(mensaje->file_tag_length), stream, sizeof(uint32_t));
+            stream += sizeof(uint32_t);
+            mensaje->file_tag = malloc(mensaje->file_tag_length);
+            memcpy(mensaje->file_tag, stream, mensaje->file_tag_length);
+    
+            memcpy(&(mensaje->contenido_length), stream, sizeof(uint32_t));
+            stream += sizeof(uint32_t);
+            mensaje->contenido = malloc(mensaje->contenido_length);
+            memcpy(mensaje->contenido, stream, mensaje->contenido_length);
 
+            free(stream);
             //busca query para sacarle el socket query
             char *key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
@@ -146,7 +156,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             eliminar_paquete(paquete);
             free(key);
             free(mensaje);
-            free(buffer);
             break;
         }
         case FINALIZAR_QUERY_A_MASTER: // FALTARIA RECIBIR MOTIVO (LA FUNCION RECIBE UNA QUERY QUE TERMINO DESDE WORKER) LA FUNCION DESENCOLA DE EXEC Y ENCOLA EN END. A LA VEZ LE INDICA A QUERY QUE TERMINE

@@ -14,15 +14,20 @@ void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina){
 
     if (recibir_operacion(socket_storage) == ALL_OK) {
         uint32_t buffer_size;
+        uint32_t tamanio_pagina_recibido;
         recv(socket_storage, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+        void* stream = malloc(buffer_size);
+        recv(socket_storage, stream, buffer_size, MSG_WAITALL);
+        memcpy(&tamanio_pagina_recibido,stream,sizeof(uint32_t));
+        stream+=sizeof(uint32_t);
 
-        if (buffer_size - 4 != tam_pagina) {
+        memcpy(&pagina,stream,tamanio_pagina_recibido);
+
+        if (tamanio_pagina_recibido != tam_pagina) {
             log_error(logger, "Storage devolvió %u bytes y esperaba %u", buffer_size, tam_pagina);
             free(pagina);
             return NULL;
         }
-
-        recv(socket_storage, pagina, buffer_size, MSG_WAITALL);
 
         return pagina;
     }
