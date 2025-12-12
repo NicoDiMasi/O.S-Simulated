@@ -367,3 +367,16 @@ char* eliminar_ultimo_bloque_lista(char* lista_asignados){
 
     return nueva_lista;
 }
+
+bool existe_directorio(const char* path) {
+    struct stat st;
+    if (stat(path, &st) == 0) {
+        return S_ISDIR(st.st_mode); // true si es un directorio
+    }
+    return false; // no existe o no es directorio
+}
+
+bool existe_archivo(const char* path) {
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISREG(st.st_mode);
+}

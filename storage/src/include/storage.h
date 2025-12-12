@@ -73,17 +73,15 @@ op_code tag_de_file(char*,char*,char*,char*);
 
 //hace commit del tag para saber que esta sincronizado con los bloques fisicos
 op_code commit_tag(char*,char*);
-//elimina un tag
-op_code eliminar_tag(char*,char*);
 
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-int escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido);
+op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido);
 
 // Lee el contenido de un bloque
-int lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido);
+op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** contenido);
 
 // Elimina un tag de un archivo
-int eliminar_tag(char* nombre_file, char* tag);
+op_code eliminar_tag(char* nombre_file, char* tag);
 
 // =========================================================================================================================================
 
@@ -91,11 +89,6 @@ int eliminar_tag(char* nombre_file, char* tag);
 
 //crea el directorio para el donde se encuentra el tag enviado
 char* obtener_path_tag(const char* ,const char* );
-
-//lee el contenido de un bloque fisico asociado a un bloque logico
-op_code lectura_bloque (char*,char*,int,char**);
-// Escribe el contenido en un bloque fisico asociado a un bloque logico
-op_code escritura_bloque(const char* file, const char* tag, int* bloque_logico, char* contenido);
 
 // Formatea una nueva lista compatible con la libreria config
 char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index);
