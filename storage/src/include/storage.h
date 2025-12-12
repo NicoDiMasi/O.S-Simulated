@@ -34,7 +34,7 @@ extern t_log *storageDebugger_logger;
 extern t_log *storage_logger;
 extern t_config *config;
 extern t_config* superblock_config;
-extern int tam_bloque;
+extern uint32_t tam_bloque;
 extern int query_id;
 extern char* directorio_raiz;
 
@@ -69,8 +69,10 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
 int truncado_initial_file(void);
 
 //copia el tag original en un tag destino dentro de un mismo archivo
-op_code tag_de_file(char*,char*,char*);
+op_code tag_de_file(char*,char*,char*,char*);
 
+//hace commit del tag para saber que esta sincronizado con los bloques fisicos
+op_code commit_tag(char*,char*);
 //elimina un tag
 op_code eliminar_tag(char*,char*);
 
@@ -91,9 +93,9 @@ int eliminar_tag(char* nombre_file, char* tag);
 char* obtener_path_tag(const char* ,const char* );
 
 //lee el contenido de un bloque fisico asociado a un bloque logico
-op_code lectura_bloque (char*,char*,int,char*);
+op_code lectura_bloque (char*,char*,int,char**);
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-op_code escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido);
+op_code escritura_bloque(const char* file, const char* tag, int* bloque_logico, char* contenido);
 
 // Formatea una nueva lista compatible con la libreria config
 char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index);
@@ -139,6 +141,8 @@ int tamanio_lista_blocks(const char* lista_blocks);
 
 // Elimina el ultimo bloque de una lista de bloques de una metadata
 char* eliminar_ultimo_bloque_lista(char* lista);
+
+bool existe_archivo(const char* path);
 // =========================================================================================================================================
 
 // storage_conexiones.c

@@ -35,6 +35,7 @@ int main(int argc, char* argv[]) {
 
 
     inicializar_worker(argv[2]);
+    iniciar_memoria(tam_bloque);
     //inicializar_worker("worker.config");
     bool seguir = true;
     while(seguir){

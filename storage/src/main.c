@@ -18,7 +18,10 @@ int main(int argc, char* argv[]) {
     // Inicializo los semaforos
     diccionario_mutex_tags = dictionary_create();
 
-    //inicializo el config
+    //Config
+    char *config_name = argv[1];
+    char config_path[PATH_MAX];
+    snprintf(config_path,PATH_MAX,"../configs/%s",config_name);
     config = config_create("storage.config");
     if(config == NULL){
         log_error(storage_logger,"El archivo de configuracion no fue creado exitosamente.");
@@ -46,13 +49,12 @@ int main(int argc, char* argv[]) {
     int socket_servidor = iniciar_servidor_storage(puertoEscucha);
     log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
     // espero a que lleguen mensajes de worker
-    crear_file("prueba", "tag_1_0_0");
-    truncado_file("prueba", "tag_1_0_0", 256);
-    // truncado_file("prueba", "tag_1_0_0", 128);
-    escritura_bloque("prueba", "tag_1_0_0", 1, "128");
-    escritura_bloque("prueba", "tag_1_0_0", 1, "256");
-    tag_de_file("prueba","tag_1_0_0","tag_2_0_0");
-    escritura_bloque("prueba", "tag_1_0_0", 1, "1024");
+    // crear_file("prueba", "tag_1_0_0");
+    // truncado_file("prueba", "tag_1_0_0", 129);
+    // escritura_bloque("prueba", "tag_1_0_0", "000001", "HOLA MUNDO");
+    // escritura_bloque("prueba", "tag_1_0_0", "000001", "CHAO");
+    // tag_de_file("prueba","tag_1_0_0","felipe","tag_2_0_0");
+    // escritura_bloque("prueba", "tag_1_0_0", "000001", "1024");
     while (1) {
         int cliente_fd = esperar_worker(socket_servidor);
         int* fd_ptr = malloc(sizeof(int));

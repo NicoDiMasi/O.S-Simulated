@@ -47,7 +47,8 @@ void* manejar_worker(void* socket_cliente_ptr) {
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), 0);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
         recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, 0);
-
+        
+        int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
         int op_code_storage = paquete_de_worker->codigo_operacion;
 
         switch (op_code_storage)
@@ -68,6 +69,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
              
+                usleep(retardo_operacion);
                 enviar_handshake(socket_cliente,crear_file(operacion->name_file,operacion->tag));
                 
             break;
@@ -90,6 +92,8 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 stream += operacion->size_tag;
 
                 memcpy(&(operacion->tamanio), stream, sizeof(uint32_t));
+                
+                usleep(retardo_operacion);
                 enviar_handshake(socket_cliente,truncado_file(operacion->name_file,operacion->tag,operacion->tamanio));
             break;
         }
@@ -123,7 +127,8 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 operacion->tag_destino = malloc(operacion->size_tag);
                 memcpy(operacion->tag_destino, stream, operacion->size_tag);
                             
-                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->tag_destino));
+                usleep(retardo_operacion);
+                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->file_destino,operacion->tag_destino));
 
             break;
         }
@@ -144,10 +149,13 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 memcpy(operacion->tag, stream, operacion->size_tag);
                 
                 //hay que crear la funcion commit :/
-                enviar_handshake(socket_cliente,NO_FILE);
+                usleep(retardo_operacion);
+                enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag));
             break;
         }
         case WRITE_BLOCK:{
+                int retardo_accesso_bloque = config_get_int_value(config,"RETARDO_ACCESO_BLOQUE");
+
                 void *stream = paquete_de_worker->buffer->stream;
                 
                 memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
@@ -173,10 +181,13 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 operacion->contenido = malloc(operacion->contenido);
                 memcpy(operacion->contenido, stream, operacion->contenido);
 
+                usleep(retardo_operacion);
+                usleep(retardo_accesso_bloque);
                 enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido));
             break;
         }
         case READ_BLOCK:{
+                int retardo_accesso_bloque = config_get_int_value(config,"RETARDO_ACCESO_BLOQUE");
                 void *stream = paquete_de_worker->buffer->stream;
 
                 memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
@@ -195,8 +206,17 @@ void* manejar_worker(void* socket_cliente_ptr) {
 
                 memcpy(&(operacion->bloque_logico), stream, sizeof(uint32_t));
 
+                usleep(retardo_operacion);
+                usleep(retardo_accesso_bloque);
                 t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
-                agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido) + 1);
+                log_debug(storage_logger,"%s",operacion->contenido);
+                if (operacion->contenido != NULL) {
+                    agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
+                } else {
+                // decidir qué hacer si no hay contenido
+                    char* vacio = "";
+                    agregar_a_paquete(paquete_lectura, vacio, 1); // solo el '\0'
+                }
                 enviar_paquete(paquete_lectura,socket_cliente);
                 eliminar_paquete(paquete_lectura);
             break;
@@ -217,6 +237,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
 
+                usleep(retardo_operacion);
                 //corregir operacion DELTE TAG
                 enviar_handshake(socket_cliente,eliminar_tag(operacion->name_file,operacion->tag));
             break; 

@@ -1,5 +1,5 @@
 #include "include/storage.h"
-int tam_bloque;
+uint32_t tam_bloque;
 
 void borrar_estructuras(char *directorio_raiz){
     char command[256];
@@ -33,7 +33,7 @@ void inicializar_estructuras(char *directorio_raiz){
     ruta_physical_blocks = concatenate(directorio_raiz, "/physical_blocks");
     ruta_files = concatenate(directorio_raiz, "/files");
    
-    int tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
+    tam_bloque = config_get_int_value(superblock_config,"BLOCK_SIZE");
     int cantidad_bloques = config_get_int_value(superblock_config,"FS_SIZE") / tam_bloque;
 
     char bloques[cantidad_bloques][tam_bloque];

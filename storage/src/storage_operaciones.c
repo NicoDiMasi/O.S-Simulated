@@ -81,6 +81,14 @@ int truncado_initial_file(void){
 
     crear_bloques_logicos(block_size, path_tag, 1);
 
+    char* ceros = malloc(tam_bloque);
+
+    for(int i = 0;i<tam_bloque ;i++){
+        ceros[i]='0';
+    }
+
+
+
     char path_bl[PATH_MAX];
     snprintf(path_bl, PATH_MAX, "%s/logical_blocks/000000.dat", path_tag);
 
@@ -88,6 +96,12 @@ int truncado_initial_file(void){
 
     char path_bf[PATH_MAX];
     snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+
+    FILE* bf = fopen(path_bf,"w");
+
+    fwrite(ceros,tam_bloque,1,bf);
+
+    fclose(bf);
 
     log_debug(storage_logger, "BL = %s - BF = %s", path_bl, path_bf);
 
@@ -127,6 +141,8 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
     int actual_size = config_get_int_value(metadata, "TAMANIO");
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+
+
 
     if(tamanio == 0){
         char remove_logical_blocks[PATH_MAX];
@@ -191,11 +207,15 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
 }
 
-op_code tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
+op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino){
     char* path_original = obtener_path_tag(nombre_file,tag_original);
     if(existe_directorio(path_original)==false)
         return NO_FILE;
-    char* path_destino = obtener_path_tag(nombre_file,tag_destino);
+    char path_file_destino[PATH_MAX];
+    snprintf(path_file_destino, PATH_MAX, "%s/files/%s", config_get_string_value(config, "PUNTO_MONTAJE"),file_destino);
+    if(existe_directorio(path_file_destino)==false)
+        return NO_FILE;
+    char* path_destino = obtener_path_tag(file_destino,tag_destino);
     copiar_directorio(path_original,path_destino);
     //log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
     char path_metadata[PATH_MAX];
@@ -225,22 +245,55 @@ op_code tag_de_file(char* nombre_file, char* tag_original, char* tag_destino){
     free(path_original);
     free(path_destino);
     //faltaria hacer los casos por si no funciona
-    log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,nombre_file,tag_destino);
+    log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,file_destino,tag_destino);
     return ALL_OK;
 }
 
-op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char* contenido){
+op_code commit_tag(char* nombre_file,char* tag){
     char path_tag = obtener_path_tag(nombre_file,tag);
+    if(existe_directorio(path_tag)==false)
+        return NO_FILE;
+    char* metadata_path = concatenate(path_tag, "/metadata.config");
+    t_config* metadata = config_create(metadata_path);
+    char* estado = config_get_string_value(metadata,"ESTADO");
+    char** bloques = config_get_array_value(metadata, "BLOCKS");
+    config_destroy(metadata);
+    if(strcmp(estado,"COMMITED")== 0){
+        log_info(storage_logger,"logger ya estaba confirmado");
+        log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
+        return ALL_OK;
+    }else if (strcmp(estado,"WORK_IN_PROGRESS")== 0){
+        // char path_physical[PATH_MAX];
+        // char path_logical[PATH_MAX];
+        // for (int i = 0; bloques[i] != NULL; i++) {
+        // //deberia hacer otro for que vaya de tamanio del bitmap y comparar los hash
+        // int bloque_fisico = atoi(bloques[i]);
+        // snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
+        // snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
+        //}
+        log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
+        return ALL_OK;
+    }else
+        return NO_OK;
+}
+
+op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** contenido){
+    char* path_tag = obtener_path_tag(nombre_file,tag);
     if(existe_directorio(path_tag)==false)
         return NO_FILE;
     char path_bloque[PATH_MAX];
     snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat",path_tag,numero_bloque);
-    contenido = leer_archivo_completo(path_bloque);
-    if(contenido<= 0){
-        log_warning(storage_logger,"contenido de bloque vacio");
-        return NO_OK;
+    // if(existe_archivo(path_bloque)==false)
+    //     log_debug(storage_logger,path_bloque);
+    //     return NO_TAG_STORAGE;
+    *contenido = leer_archivo_completo(path_bloque);
+    log_debug(storage_logger,"%s",*contenido);
+    if (*contenido == NULL || strlen(*contenido) == 0) {
+    log_warning(storage_logger, "contenido de bloque vacio");
+    return NO_OK;
     }
-    log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d",nombre_file,tag,numero_bloque);
+
+    log_debug(storage_logger,"##<QUERY_ID> - Bloque Lógico Leído %s:%s - Número de Bloque: %d TAMANIO BLOQUE%d",nombre_file,tag,numero_bloque,strlen(*contenido));
     return ALL_OK;
 }
 
@@ -255,26 +308,25 @@ op_code eliminar_tag(char* nombre_file,char* tag){
      config_destroy(metadata);
      char path_physical[PATH_MAX];
      char path_logical[PATH_MAX];
+     char comando[PATH_MAX];
     // Recorre y convierte a int
     for (int i = 0; bloques[i] != NULL; i++) {
         int bloque_fisico = atoi(bloques[i]);
-        snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", directorio_raiz,i);
+        snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
         int bloque_libre = bloque_fisico_libre(path_physical);
         snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
+        snprintf(comando,PATH_MAX,"rm -f %s",path_logical);
         if(bloque_libre == 0){
+            system(comando);
+        }else if (bloque_libre==1){            
             //lo desvinculo del bloque fisico
-            unlink(path_logical);
+            system(comando);
             //libero el espacio que consume (elimino el archivo)
-            unlink(path_logical);
-        }//else if (bloque_libre==1){            
-            //lo desvinculo del bloque fisico
-            unlink(path_logical);
-            //libero el espacio que consume (elimino el archivo)
-            //unlink(path_logical);
             //tengo que marcar en el bitmap que esta libre
-        // }else{
-        //     return NO_OK;
-        // }
+
+        }else{
+            return NO_OK;
+        }
     }
     //elimino el path_metadata
     unlink(path_metadata);
@@ -644,18 +696,14 @@ char* leer_archivo_completo(const char* path) {
         return NULL;
     }
 
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    rewind(f);
-
-    char* buffer = malloc(size + 1);
+   
+    char* buffer = malloc(tam_bloque);
     if (!buffer) {
         fclose(f);
         return NULL;
     }
 
-    fread(buffer, 1, size, f);
-    buffer[size] = '\0';  // terminador para usarlo como string
+    fread(buffer, 1, tam_bloque, f);
 
     fclose(f);
     return buffer;  // el llamador debe hacer free(buffer)
@@ -673,7 +721,7 @@ int bloque_fisico_libre(const char* path_bloque) {
     if (info.st_nlink == 2) {
         return 1; // se puede liberar
     } else if(info.st_nlink <= 1){
-        return EXIT_FAILURE; // nunca estuvo referenciado (la lista esta mal cosa que no puede pasar)
+        return NO_OK; // nunca estuvo referenciado (la lista esta mal cosa que no puede pasar)
     }else {
         return 0; // todavía está referenciado
     }
@@ -688,6 +736,10 @@ bool existe_directorio(const char* path) {
     return false; // no existe o no es directorio
 }
 
+bool existe_archivo(const char* path) {
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISREG(st.st_mode);
+}
 
 void eliminar_directorio(char* path){
     if (rmdir(path) == 0) {
