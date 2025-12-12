@@ -29,7 +29,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     strcat(clave,tag);
     //log_debug(logger,"%s",clave);   
 
-    tabla_paginas_t* tabla_paginas = dictionary_get(map_tabla_paginas, clave); //destruir clave mas adelante
+    tabla_paginas_t* tabla_paginas = dictionary_get(map_tabla_paginas, clave); //destruir clave mas adelante;
 
     //si NO hay tabla de paginas asociada -> la creo.
     if(tabla_paginas == NULL){
@@ -40,7 +40,6 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
          char* clave_heap = strdup(clave);  // free a clave_heap necesario
         dictionary_put(map_tabla_paginas, clave_heap, tabla_paginas);
     }
-
 
     uint32_t marco = 0; 
     uint32_t direccion_logica = direccion_base;
@@ -111,6 +110,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 marcos_ocupados[marco] = pagina;
             }
             //Al haber pagefault, necesito pedirle los bytes de la pagina en cuestion a Storage.
+            log_debug(logger,"%d",numero_pagina);
             void* pagina_bytes = pedir_pagina_a_storage(file, tag, numero_pagina); 
             if (pagina_bytes == NULL) {
                 log_error(logger, "No se pudo obtener pagina %u de %s:%s", numero_pagina, file, tag);

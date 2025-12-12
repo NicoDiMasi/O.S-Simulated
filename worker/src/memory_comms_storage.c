@@ -12,11 +12,11 @@ void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina){
 
     void* pagina = malloc(tam_pagina);
 
-    if (recibir_operacion(socket_storage) == ENVIO_BYTES_BLOQUE) {
+    if (recibir_operacion(socket_storage) == ALL_OK) {
         uint32_t buffer_size;
         recv(socket_storage, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
 
-        if (buffer_size != tam_pagina) {
+        if (buffer_size - 4 != tam_pagina) {
             log_error(logger, "Storage devolvió %u bytes y esperaba %u", buffer_size, tam_pagina);
             free(pagina);
             return NULL;

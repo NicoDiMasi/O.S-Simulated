@@ -33,7 +33,7 @@ extern t_log *storageDebugger_logger;
 extern t_log *storage_logger;
 extern t_config *config;
 extern t_config* superblock_config;
-extern int tam_bloque;
+extern uint32_t tam_bloque;
 extern int query_id;
 
 typedef struct{
@@ -81,7 +81,7 @@ op_code eliminar_tag(char*,char*);
 char* obtener_path_tag(const char* ,const char* );
 
 //lee el contenido de un bloque fisico asociado a un bloque logico
-op_code lectura_bloque (char*,char*,int,char*);
+op_code lectura_bloque (char*,char*,int,char**);
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
 op_code escritura_bloque(const char* file, const char* tag, const char* bloque_logico, void* contenido);
 
@@ -95,6 +95,8 @@ int bloque_fisico_en_indice(char* lista_asignados, int index);
 int linkear_bloques(char* path_bl, char* path_bf);
 
 void imprimir_bitmap(void);
+
+bool existe_archivo(const char* path);
 // =========================================================================================================================================
 
 // storage_conexiones.c
