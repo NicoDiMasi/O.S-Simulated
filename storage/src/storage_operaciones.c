@@ -316,13 +316,15 @@ op_code eliminar_tag(char* nombre_file,char* tag){
         snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
         snprintf(comando,PATH_MAX,"rm -f %s",path_logical);
         if(bloque_libre == 0){
+            
             system(comando);
+            log_debug(storage_logger,"##<%d> - <%s>:<%s> Se eliminó el hard link del bloque lógico <%d> al bloque físico <%d>",query_id,nombre_file,tag,i,bloque_fisico);
         }else if (bloque_libre==1){            
             //lo desvinculo del bloque fisico
             system(comando);
             //libero el espacio que consume (elimino el archivo)
             //tengo que marcar en el bitmap que esta libre
-
+            log_debug(storage_logger,"##<%d> - <%s>:<%s> Se eliminó el hard link del bloque lógico <%d> al bloque físico <%d>",query_id,nombre_file,tag,i,bloque_fisico);
         }else{
             return NO_OK;
         }
@@ -334,8 +336,6 @@ op_code eliminar_tag(char* nombre_file,char* tag){
     //elimino los directorios restantes
     rmdir(path_dir_log);
     rmdir(path_tag);
-    // eliminar_directorio(path_dir_log);
-    // eliminar_directorio(path_tag);
     log_debug(storage_logger,"##<%d> - Tag Eliminado <%s>:<%s>",query_id,nombre_file,tag);
     return ALL_OK;
 }

@@ -212,6 +212,37 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             
             break;
         }
+        case INTERRUPCION_DESDE_WORKER://falta desarrollar esta operacion hay que eliminar de diccionarios y cambiar query a cola exit
+        {
+            uint32_t buffer_size;
+            recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+
+            void* stream = malloc(buffer_size);
+            recv(*socket_worker, stream, buffer_size, MSG_WAITALL);
+            uint32_t tamanio_mensaje;
+            memcpy(&tamanio_mensaje, stream, sizeof(uint32_t));
+            stream+= sizeof(uint32_t);
+
+            char*mensaje = malloc(tamanio_mensaje);
+            memcpy(&mensaje, stream, tamanio_mensaje);
+            free(stream);
+
+            pthread_mutex_lock(&mutex_exec);
+            char* key = string_itoa(*socket_worker);
+            pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
+            t_query* query_recuperada = dictionary_get(socketWorker_por_query, key);
+            pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+
+            t_paquete* paquet_a_query = crear_paquete(EXIT_QUERY);
+            agregar_a_paquete(paquet_a_query,mensaje,tamanio_mensaje);
+            enviar_paquete(paquet_a_query,query_recuperada->socket_query);
+            eliminar_paquete(paquet_a_query);
+            free(mensaje);
+
+            
+
+            break;
+        }
         // Che, entonces..Aca se me cerro la conexion con un Worker-> Tengo que eliminar al worker de mis numeros, y desconectar a la Query con Error e informar al Query Control
         // Worker Desconexion -> Buscar con socket Worker la query -> Buscar ocn la query el socket Query.
         case WORKER_DESCONECTADO:{  
