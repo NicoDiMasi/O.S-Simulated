@@ -116,7 +116,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 log_error(logger, "No se pudo obtener pagina %u de %s:%s", numero_pagina, file, tag);
                 return; // o ver que hacer si llega el caso.
             }
-            memcpy((char*)espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
+            memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
         }
 
@@ -182,9 +182,6 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
      eliminar_paquete(paquete);  // 👈 libera buffer, stream y paquete
     }
 }
-
-    //pendientes
-    
     //Traer desde Storage cuando hay page fault. check
     //
     //Actualizar metadatos (bit_uso, timestamp, modificado). check
@@ -241,9 +238,7 @@ void destruir_memoria(){
 
 void serializar_mensaje(t_buffer* buffer, t_mensaje* mensaje) {
 
-    buffer->size =
-        sizeof(uint32_t) + mensaje->file_tag_length +
-        sizeof(uint32_t) + mensaje->contenido_length;
+    buffer->size = sizeof(uint32_t) + mensaje->file_tag_length + sizeof(uint32_t) + mensaje->contenido_length;
 
     buffer->stream = malloc(buffer->size);
     uint32_t offset = 0;
