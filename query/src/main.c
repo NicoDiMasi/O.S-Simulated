@@ -86,12 +86,21 @@ void esperar_master(int socket_master){
             // Acordar codigos de operacion con master para saber si es una lectura o fin de query
             
             case MENSAJE:{ //  Lectura realizada
-                t_buffer* buffer = recibir_buffer(&size, socket_master);
-                t_mensaje* mensaje = mensaje_deserializar(buffer);
-                char* File_tag = mensaje->file_tag;
-                char* contenido = mensaje->contenido;
-                log_info(query_logger, "## Lectura realizada: File <%s>, contenido: <%s>",File_tag,contenido);
-                free(buffer);
+                uint32_t size;
+                void* stream = recibir_buffer(&size, socket_master);
+
+                t_buffer buffer;
+                buffer.size = size;
+                buffer.stream = stream;
+
+                t_mensaje* mensaje = mensaje_deserializar(&buffer);
+
+                log_info(query_logger, "## Lectura realizada: File <%s>, contenido: <%.*s>", mensaje->file_tag, mensaje->contenido_length, mensaje->contenido);
+
+                free(mensaje->file_tag);
+                free(mensaje->contenido);
+                free(mensaje);
+                free(buffer.stream);
                 break;
             }
             case EXIT_QUERY:{  // Fin de query
@@ -156,18 +165,20 @@ t_config* iniciar_config(void){
 
 t_mensaje* mensaje_deserializar(t_buffer* buffer){
     t_mensaje* mensaje = malloc(sizeof(t_mensaje));
+    uint32_t offset = 0;
 
-    void* stream = buffer -> stream;
+    memcpy(&mensaje->file_tag_length, buffer->stream + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
 
-    memcpy(&(mensaje->file_tag_length), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
     mensaje->file_tag = malloc(mensaje->file_tag_length);
-    memcpy(mensaje->file_tag, stream, mensaje->file_tag_length);
-    
-    memcpy(&(mensaje->contenido_length), stream, sizeof(uint32_t));
-    stream += sizeof(uint32_t);
+    memcpy(mensaje->file_tag, buffer->stream + offset, mensaje->file_tag_length);
+    offset += mensaje->file_tag_length;
+
+    memcpy(&mensaje->contenido_length, buffer->stream + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+
     mensaje->contenido = malloc(mensaje->contenido_length);
-    memcpy(mensaje->contenido, stream, mensaje->contenido_length);
+    memcpy(mensaje->contenido, buffer->stream + offset, mensaje->contenido_length);
 
     return mensaje;
 }

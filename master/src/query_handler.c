@@ -238,31 +238,41 @@ t_query *deserializar_query(t_buffer *buffer)
     return query;
 }
 
+t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer){
+   t_mensaje* mensaje = malloc(sizeof(t_mensaje));
+    uint32_t offset = 0;
 
-t_buffer* mensaje_serializado(t_mensaje* mensaje){
+    memcpy(&mensaje->file_tag_length, buffer->stream + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
 
-    t_buffer* buffer = malloc(sizeof(t_buffer));
+    mensaje->file_tag = malloc(mensaje->file_tag_length);
+    memcpy(mensaje->file_tag, buffer->stream + offset, mensaje->file_tag_length);
+    offset += mensaje->file_tag_length;
 
-    buffer->size = sizeof(uint32_t) + mensaje->file_tag_length +
-                   sizeof(uint32_t) + mensaje->contenido_length;
+    memcpy(&mensaje->contenido_length, buffer->stream + offset, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+
+    mensaje->contenido = malloc(mensaje->contenido_length);
+    memcpy(mensaje->contenido, buffer->stream + offset, mensaje->contenido_length);
+
+    return mensaje;
+}
+
+t_buffer* mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
+  
+    buffer->size = sizeof(uint32_t) + mensaje->file_tag_length + sizeof(uint32_t) + mensaje->contenido_length;
 
     buffer->stream = malloc(buffer->size);
-    void* stream = buffer->stream;
+    uint32_t offset = 0;
 
-    // file_tag_length
-    memcpy(stream, &(mensaje->file_tag_length), sizeof(uint32_t));
-    stream += sizeof(uint32_t);
+    memcpy(buffer->stream + offset, &mensaje->file_tag_length, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
 
-    // file_tag
-    memcpy(stream, mensaje->file_tag, mensaje->file_tag_length);
-    stream += mensaje->file_tag_length;
+    memcpy(buffer->stream + offset, mensaje->file_tag, mensaje->file_tag_length);
+    offset += mensaje->file_tag_length;
 
-    // contenido_length
-    memcpy(stream, &(mensaje->contenido_length), sizeof(uint32_t));
-    stream += sizeof(uint32_t);
+    memcpy(buffer->stream + offset, &mensaje->contenido_length, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
 
-    // contenido
-    memcpy(stream, mensaje->contenido, mensaje->contenido_length);
-
-    return buffer;
+    memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
 }

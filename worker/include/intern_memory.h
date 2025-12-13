@@ -27,7 +27,12 @@ typedef struct {
     tabla_paginas_t* tabla_de_paginas; // referencia a su tabla
 }entrada_pagina_t;
 
-
+typedef struct {
+    uint32_t file_tag_length;
+    char* file_tag;
+    uint32_t contenido_length;
+    char* contenido;
+} t_mensaje;
 
 extern entrada_pagina_t** marcos_ocupados;
 
@@ -41,7 +46,7 @@ int clock_modificado_reemplazar(entrada_pagina_t** );
 int LRU_reemplazar(entrada_pagina_t** );
 void* pedir_pagina_a_storage(char* , char* , uint32_t );
 void enviar_pagina_a_storage(entrada_pagina_t* );
-
+void serializar_mensaje(t_buffer* buffer, t_mensaje* mensaje);
 #endif //connections_worker_H_
 
 
