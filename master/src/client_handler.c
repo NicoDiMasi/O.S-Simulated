@@ -45,6 +45,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
         case PIDO_QUERY_A_MASTER: //va este
         {
+            if( list_size(READY) != 0) {
             //gestiona envios actualiza las listas READY-EXEC
             t_query *query_desencolada = gestiona_envios(alg_planificacion);
             char* key_wSK = string_itoa(*socket_worker); 
@@ -65,7 +66,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             eliminar_paquete(paquete);
 
             log_info(logger, "## Se envía la Query %d al Worker %d", query_desencolada->pid, worker_id);
-
+           }
             break;
         }
         //POR DESALOJO (SOLO PRIORIDADES) O.. ALGO MAS?
@@ -115,15 +116,17 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         }
         case LECTURA_A_MASTER:{ //aca hacer lo de enviarle la lectura a QueryControl
             //Recibe mensaje de worker
+            
+            t_buffer* buffer = malloc(sizeof(t_buffer));
+            recv(*socket_worker, &(buffer->size), sizeof(uint32_t), MSG_WAITALL);
 
-            uint32_t buffer_size;
-            recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
-
-            void* buffer = malloc(buffer_size);
-            recv(*socket_worker, buffer, buffer_size, MSG_WAITALL);
+            buffer->stream = malloc(buffer->size);
+            recv(*socket_worker, buffer->stream, buffer->size, MSG_WAITALL);
 
             t_mensaje* mensaje = mensaje_lectura_deserializar(buffer);
-
+            
+            printf("File/Tag: %s\n", mensaje->file_tag);
+            printf("Contenido: %.*s\n", mensaje->contenido_length, mensaje->contenido);
             //busca query para sacarle el socket query
             char *key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
@@ -134,19 +137,19 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
                 log_warning(logger, "En LECTURA A MASTER, no se encontro query asociada al socket de worker.");
                 break;
             }
-            
+             
+            t_buffer* out = malloc(sizeof(t_buffer));
+            mensaje_serializado_lectura(out, mensaje);
+
             t_paquete* paquete = crear_paquete(MENSAJE);
-            agregar_a_paquete(paquete, mensaje->file_tag,mensaje->file_tag_length);
-            agregar_a_paquete(paquete, mensaje->contenido,mensaje->contenido_length);
-            
+            paquete->buffer = out;
             pthread_mutex_lock(&mutex_send_worker); // o mutex_send_query
             enviar_paquete(paquete,query_asociada->socket_query);
             pthread_mutex_unlock(&mutex_send_worker);
 
-            eliminar_paquete(paquete);
+            /* liberar */
             free(key);
-            free(mensaje);
-            free(buffer);
+            eliminar_paquete(paquete);
             break;
         }
         case FINALIZAR_QUERY_A_MASTER: // FALTARIA RECIBIR MOTIVO (LA FUNCION RECIBE UNA QUERY QUE TERMINO DESDE WORKER) LA FUNCION DESENCOLA DE EXEC Y ENCOLA EN END. A LA VEZ LE INDICA A QUERY QUE TERMINE

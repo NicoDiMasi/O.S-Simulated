@@ -162,13 +162,24 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     }
     //le mando a master
     if(op == LECTURA){
-        t_paquete* paquete;
-        paquete = crear_paquete(LECTURA);
-        agregar_a_paquete(paquete, buffer_bytes, tamanio_lectura);
-        enviar_paquete(paquete, socket_master);
+    t_mensaje mensaje = {
+    .file_tag_length = strlen(clave) + 1,
+    .file_tag = clave,
+    .contenido_length = tamanio_lectura,
+    .contenido = (char*)buffer_bytes
+    };
 
-        free(buffer_bytes);
-        eliminar_paquete(paquete);
+    t_buffer* buffer = malloc(sizeof(t_buffer));
+    serializar_mensaje(buffer, &mensaje);
+
+    t_paquete* paquete = crear_paquete(LECTURA_A_MASTER);
+    paquete->buffer = buffer;
+
+    enviar_paquete(paquete, socket_master);
+
+     /* liberar */
+     free(buffer_bytes);          // 👈 solo esto
+     eliminar_paquete(paquete);  // 👈 libera buffer, stream y paquete
     }
 }
 
@@ -226,4 +237,25 @@ void destruir_memoria(){
     free(marcos_ocupados);
     free(espacio_memoria);
     //ver de destruir la tabla de paginas, la lista, y sus paginas.
+}
+
+void serializar_mensaje(t_buffer* buffer, t_mensaje* mensaje) {
+
+    buffer->size =
+        sizeof(uint32_t) + mensaje->file_tag_length +
+        sizeof(uint32_t) + mensaje->contenido_length;
+
+    buffer->stream = malloc(buffer->size);
+    uint32_t offset = 0;
+
+    memcpy(buffer->stream + offset, &mensaje->file_tag_length, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+
+    memcpy(buffer->stream + offset, mensaje->file_tag, mensaje->file_tag_length);
+    offset += mensaje->file_tag_length;
+
+    memcpy(buffer->stream + offset, &mensaje->contenido_length, sizeof(uint32_t));
+    offset += sizeof(uint32_t);
+
+    memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
 }
