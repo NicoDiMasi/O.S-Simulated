@@ -131,6 +131,7 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         return NO_FILE;
 
     char key_diccionario[PATH_MAX];
+    memset(key_diccionario, 0, PATH_MAX);
     snprintf(key_diccionario, PATH_MAX, "%s - %s", nombre_file, nombre_tag);
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 

@@ -172,8 +172,6 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     t_buffer* buffer = malloc(sizeof(t_buffer));
     serializar_mensaje(buffer, &mensaje);
 
-    log_info(logger,"%s",mensaje.contenido);
-
     t_paquete* paquete = crear_paquete(LECTURA_A_MASTER);
     paquete->buffer = buffer;
 
@@ -194,7 +192,15 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //
     //Destructor (list_destroy_and_destroy_elements).
 
-
+void enviar_paginas_modificadas(){
+    for(int i=0; i<cant_marcos;i++){
+         entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
+                if(pagina_a_enviar->modificado){
+                    enviar_pagina_a_storage(pagina_a_enviar);
+                    pagina_a_enviar->modificado = 0;
+                }
+    }
+}
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
     int size = list_size(tabla_paginas->entradas_paginas);

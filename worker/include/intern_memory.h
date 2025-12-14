@@ -39,6 +39,8 @@ extern entrada_pagina_t** marcos_ocupados;
 
 void iniciar_memoria(uint32_t );
 void acceso_memoria(char*, char*,uint32_t, op_code, uint32_t , char* );
+void enviar_paginas_modificadas();
+
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t*, uint32_t );
 bool hay_marco_libre(uint32_t*);

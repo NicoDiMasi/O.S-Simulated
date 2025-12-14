@@ -145,13 +145,14 @@ int procesar_linea(char* linea,int pc){
         direccion_base = atoi(instruccion[2]);
         contenido = instruccion[3];
         acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
-
+        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         break;      
 
     case READ: 
         direccion_base = atoi(instruccion[2]);
         tamanio_lectura = atoi(instruccion[3]); 
         acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
+        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         break;        
 
     case TAG:
@@ -194,8 +195,13 @@ int procesar_linea(char* linea,int pc){
         break;
 
     case FLUSH:  // incompleta
-
-
+        enviar_paginas_modificadas();
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        }
+        else{
+            err_instruccion(respuesta);
+        }     
         break;
     case DELETE:
         p_instruccion = crear_paquete(DELETE_TAG);
