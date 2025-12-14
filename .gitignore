@@ -14,9 +14,7 @@ build/
 *.log
 
 # Cache
-*.dat
-*.bin
-*/Directorios/
+Directorios/
 
 /Testing/
 
