@@ -237,8 +237,20 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             eliminar_paquete(paquet_a_query);
             free(mensaje);
 
+            set_estado(query_recuperada,3);
+            pthread_mutex_lock(&mutex_exec);
+            list_remove_element(EXEC, query_recuperada);
+            pthread_mutex_unlock(&mutex_exec);
+            pthread_mutex_lock(&mutex_exit);
+            list_add(EXIT, query_recuperada);
+            pthread_mutex_unlock(&mutex_exit);
+            char* key_q = string_itoa(query_recuperada->socket_query);
+            //y el free a socket_query? <- acordate que es puntero
             
-
+            pthread_mutex_lock(&mutex_dict_socketQuery_por_query);
+            dictionary_remove(socketQuery_por_query, key_q);
+            pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
+            free(key_q);
             break;
         }
         // Che, entonces..Aca se me cerro la conexion con un Worker-> Tengo que eliminar al worker de mis numeros, y desconectar a la Query con Error e informar al Query Control

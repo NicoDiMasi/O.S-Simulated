@@ -244,6 +244,12 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         i++;
     }
 
+    pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
+    char key_dicconario[PATH_MAX];
+    snprintf(key_dicconario, PATH_MAX, "%s - %s", file_destino, tag_destino);
+
+    dictionary_put(diccionario_mutex_tags, key_dicconario, nuevo_mutex);
+
     free(path_original);
     free(path_destino);
     //faltaria hacer los casos por si no funciona
@@ -393,6 +399,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         if(bloque_fisico == -1){
+            pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
             return NO_OK;
         }
         
@@ -413,6 +420,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         struct stat info;
 
         if(stat(path_bf, &info) == -1){
+            pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
             log_error(storage_logger, "Error al obtener las estadísticas del bloque fisico");
             exit(NO_OK);
         }
@@ -427,6 +435,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
             if(bloque_fisico == -1){
+                pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
                 return NO_OK;
             }
 
@@ -439,12 +448,12 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             config_set_value(metadata, "BLOCKS", lista);
             config_save(metadata);
             config_destroy(metadata);
-
+            
         }
 
             
     }
-
+    pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);
     fclose(bf_ptr);

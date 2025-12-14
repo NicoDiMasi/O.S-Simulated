@@ -194,7 +194,7 @@ int procesar_linea(char* linea,int pc){
         }         
         break;
 
-    case FLUSH:  // incompleta
+    case FLUSH:  // hay que probar
         enviar_paginas_modificadas();
         if(respuesta==ALL_OK){
             log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
