@@ -202,7 +202,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
 
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
-                stream += sizeof operacion->size_tag;
+                stream += operacion->size_tag;
 
                 memcpy(&(operacion->bloque_logico), stream, sizeof(uint32_t));
 

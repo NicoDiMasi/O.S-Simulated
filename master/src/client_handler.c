@@ -125,8 +125,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             t_mensaje* mensaje = mensaje_lectura_deserializar(buffer);
             
-            printf("File/Tag: %s\n", mensaje->file_tag);
-            printf("Contenido: %.*s\n", mensaje->contenido_length, mensaje->contenido);
             //busca query para sacarle el socket query
             char *key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);

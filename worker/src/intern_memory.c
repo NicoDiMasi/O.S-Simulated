@@ -172,6 +172,8 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     t_buffer* buffer = malloc(sizeof(t_buffer));
     serializar_mensaje(buffer, &mensaje);
 
+    log_info(logger,"%s",mensaje.contenido);
+
     t_paquete* paquete = crear_paquete(LECTURA_A_MASTER);
     paquete->buffer = buffer;
 

@@ -78,7 +78,6 @@ int conectar_master(char* ip,int puerto,char* query_path,int prioridad){
 }
 
 void esperar_master(int socket_master){
-    uint32_t size;
     while(1) {
         uint32_t op_code = recibir_operacion(socket_master);
         
