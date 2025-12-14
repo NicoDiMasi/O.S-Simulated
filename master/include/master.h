@@ -23,17 +23,6 @@
 
 #define BACKLOG SOMAXCONN
 
-/* =========================
-   ESTRUCTURAS
-   ========================= */
-
-/* query de un proceso/query */
-typedef struct
-{  uint32_t query_size;
-   uint32_t worker_ID;
-}t_worker_id;
-
-
 typedef struct {
     uint32_t pid;                   // Identificador único
     char* path;                     // Ruta del archivo/query a ejecutar
@@ -133,7 +122,7 @@ int obtener_index_mutex_por_socket(int socket);
 t_query *crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
-
+int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
 void inicializar_estructuras(void);
 bool verifica_query_lista(uint32_t pid, t_list *lista);
 

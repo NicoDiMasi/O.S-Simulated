@@ -150,6 +150,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 printf("\n");
 
                 break;
+            //luego de traer la pagina a RAM, la piso con el contenido nuevo.
             case ESCRITURA:
                 memcpy(espacio_memoria + direccion_fisica, contenido_escritura + bytes_procesados_en_total, bytes_en_esta_pagina);
                 bytes_procesados_en_total += bytes_en_esta_pagina;

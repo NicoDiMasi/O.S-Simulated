@@ -207,7 +207,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             close(query_finalizada->socket_query);
             query_finalizada->socket_query = -1;
             
-            
+
             break;
         }
         case INTERRUPCION_DESDE_WORKER://falta desarrollar esta operacion hay que eliminar de diccionarios y cambiar query a cola exit
@@ -339,7 +339,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
         op_code op = recibir_operacion(*socket_query); // Espera mensajes del query.
 
         if (op <= 0){ // error / desconexión
-            log_info(logger, "Query desconectada (fd=%d)", *socket_query);
+            log_error(logger, "Query desconectada (fd=%d)", *socket_query);
             op = QUERY_DESCONECTADA;
         }
 
@@ -362,7 +362,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 memcpy(&(path_size), stream + desplazamiento, sizeof(uint32_t));
                 desplazamiento += sizeof(uint32_t);
 
-                char* query_path = malloc(path_size); //hacerle free dsp
+                char* query_path = malloc(path_size); 
                 memcpy(query_path, stream + desplazamiento, path_size);
                 desplazamiento += path_size;
         
