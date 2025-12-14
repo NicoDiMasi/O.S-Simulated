@@ -399,7 +399,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         if(bloque_fisico == -1){
-            pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+            pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
             return NO_OK;
         }
         
@@ -420,7 +420,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         struct stat info;
 
         if(stat(path_bf, &info) == -1){
-            pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+            pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
             log_error(storage_logger, "Error al obtener las estadísticas del bloque fisico");
             exit(NO_OK);
         }
@@ -435,7 +435,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
             if(bloque_fisico == -1){
-                pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+                pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
                 return NO_OK;
             }
 
@@ -453,7 +453,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
             
     }
-    pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+    pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);
     fclose(bf_ptr);
