@@ -112,7 +112,7 @@ void serializar_query(t_paquete* paquete, t_query* query);
 t_query* deserializar_query(t_buffer* buffer);
 void armar_query(uint32_t worker_id);
 t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer);
-t_buffer* mensaje_serializado_lectura(t_buffer* buffer ,t_mensaje* mensaje);
+void mensaje_serializado_lectura(t_buffer* buffer ,t_mensaje* mensaje);
 
 /* Gestión de PID */
 void asignar_pid_unico(t_query *query);

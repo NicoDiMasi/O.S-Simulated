@@ -258,7 +258,7 @@ t_mensaje* mensaje_lectura_deserializar(t_buffer* buffer){
     return mensaje;
 }
 
-t_buffer* mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
+void mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
   
     buffer->size = sizeof(uint32_t) + mensaje->file_tag_length + sizeof(uint32_t) + mensaje->contenido_length;
 
@@ -275,8 +275,6 @@ t_buffer* mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
     offset += sizeof(uint32_t);
 
     memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
-
-
 
 }
 
