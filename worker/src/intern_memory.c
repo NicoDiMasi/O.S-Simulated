@@ -80,7 +80,6 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
         pagina->ultimo_acceso_timestamp = acceso_tick++;
 
         //Busco el marco para meter en ram
-
         if(pagina->presente){
             marco = pagina->marco;
         }
@@ -93,9 +92,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 pagina->marco = marco;
                 pagina->presente = true;
             }
-            //No hay lugar en ram -> Algoritmo de reemplazo
-            
-            else{
+            else{  //No hay lugar en ram -> Algoritmo de reemplazo
                 if(strcmp(config_global->algoritmo_reemplazo, "LRU") == 0){
                     marco = LRU_reemplazar(marcos_ocupados);
                 }
@@ -129,10 +126,10 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
 
-            log_info(logger,"Query %d: - Memoria Add - File: %s - Tag: %s - Pagina: %u - Marco: %u",query->id, file, tag, numero_pagina, marco);
+            log_info(logger,"## Query %d: - Memoria Add - File: %s - Tag: %s - Pagina: %u - Marco: %u",query->id, file, tag, numero_pagina, marco);
         }
 
-        log_info(logger, "Query %d: Se asigna el Marco: %d a la Página: %d perteneciente al - File: %s - Tag: %s.", query->id, marco, numero_pagina, file, tag);
+        log_info(logger, "## Query %d: Se asigna el Marco: %d a la Página: %d perteneciente al - File: %s - Tag: %s.", query->id, marco, numero_pagina, file, tag);
 
 
         uint32_t direccion_fisica = (marco * tam_pagina) + desplazamiento;
@@ -152,7 +149,8 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
 
         switch(op){
             case LECTURA:
-                memcpy(buffer_bytes + bytes_procesados_en_total, espacio_memoria + direccion_fisica, bytes_en_esta_pagina);   
+                memcpy(buffer_bytes + bytes_procesados_en_total, espacio_memoria + direccion_fisica, bytes_en_esta_pagina);
+                usleep(300*config_global->retardo_memoria);   
                 bytes_procesados_en_total += bytes_en_esta_pagina;
 
                 //test lectura (de a partes lo muestra)
@@ -165,9 +163,9 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             //luego de traer la pagina a RAM, la piso con el contenido nuevo.
             case ESCRITURA:
                 memcpy(espacio_memoria + direccion_fisica, contenido_escritura + bytes_procesados_en_total, bytes_en_esta_pagina);
+                usleep(300*config_global->retardo_memoria);   
                 bytes_procesados_en_total += bytes_en_esta_pagina;
                 pagina->modificado = 1;
-
                 break;
             default:
                 break;
@@ -206,7 +204,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //Destructor (list_destroy_and_destroy_elements).
 
 void enviar_paginas_modificadas(){
-    for (int i = 0; i < sizeof(marcos_ocupados) ; i++) {
+    for (int i = 0; i < cant_marcos ; i++) {
        entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
        if (pagina_a_enviar == NULL)
         continue;

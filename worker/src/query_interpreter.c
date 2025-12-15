@@ -71,7 +71,7 @@ bool query_interpreter(){
             if(procesar_linea(line,query->pc)==EXIT_SUCCESS)
                 query->pc++;
             else
-                break;
+                break; //sale del while
         }
         
         if(hay_interrupcion())
@@ -119,9 +119,11 @@ int procesar_linea(char* linea,int pc){
         eliminar_paquete(p_instruccion);
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK)
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        else
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        else{
             err_instruccion(respuesta);
+            return 1;
+        }
         break;
 
     case TRUNCATE:
@@ -134,17 +136,18 @@ int procesar_linea(char* linea,int pc){
         eliminar_paquete(p_instruccion);
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
+            return 1;
         }         
         break;
 
     case WRITE: 
         direccion_base = atoi(instruccion[2]);
         contenido = instruccion[3];
-        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
         acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
 
@@ -153,7 +156,7 @@ int procesar_linea(char* linea,int pc){
     case READ: 
         direccion_base = atoi(instruccion[2]);
         tamanio_lectura = atoi(instruccion[3]); 
-        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         log_info(logger, "## Query %d: Acción: LEER - Dirección Física: %d - Valor: %d bytes.",query->id, direccion_base, tamanio_lectura);
 
         acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
@@ -176,10 +179,11 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
+            return 1;
         } 
         break;
         
@@ -193,17 +197,18 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
 
         }
         else{
             err_instruccion(respuesta);
+            return 1;
         }         
         break;
 
     case FLUSH:  // hay que probar
         enviar_paginas_modificadas();
-        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         break;
     case DELETE:
         p_instruccion = crear_paquete(DELETE_TAG);
@@ -214,10 +219,11 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
+            return 1;
         }    
         break;
     case END:
