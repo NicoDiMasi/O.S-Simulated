@@ -60,7 +60,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     }
 
     while(bytes_restantes > 0 ){
-
+    
         entrada_pagina_t* pagina = buscar_entrada(tabla_paginas, numero_pagina);    
 
         //Si no esta es porque es el primer acceso de pagina -> creo la pagina
@@ -73,6 +73,8 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             pagina->modificado = 0;
             list_add(tabla_paginas->entradas_paginas,pagina);
             pagina->tabla_de_paginas = tabla_paginas;
+            pagina->file = file;
+            pagina->tag = tag;
         }   
         pagina->bit_uso = 1;
         pagina->ultimo_acceso_timestamp = acceso_tick++;
@@ -84,12 +86,15 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
         }
         //Page Fault
         else{
+            log_info(logger, "## Query %d: - Memoria Miss - File: %s - Tag: %s - Pagina: %u",query->id, file, tag, numero_pagina);
+
             if(hay_marco_libre(&marco)){
                 marcos_ocupados[marco] = pagina;
                 pagina->marco = marco;
                 pagina->presente = true;
             }
             //No hay lugar en ram -> Algoritmo de reemplazo
+            
             else{
                 if(strcmp(config_global->algoritmo_reemplazo, "LRU") == 0){
                     marco = LRU_reemplazar(marcos_ocupados);
@@ -98,9 +103,14 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 if(strcmp(config_global->algoritmo_reemplazo, "CLOCK-M") == 0){
                     marco = clock_modificado_reemplazar(marcos_ocupados);
                 }
-
+                
                 entrada_pagina_t* victima = marcos_ocupados[marco];
                 victima->presente = false;
+
+                log_info(logger, "## Query %d: Se reemplaza la página %s:%s/%d por la %s:%s/%d", query->id, victima->file, victima->tag, victima->nro_pagina, pagina->file,pagina->tag,pagina->nro_pagina);
+
+                log_info(logger, "## Query %d: Se libera el Marco: %d perteneciente al - File: %s - Tag: %s", query->id, marco, victima->file, victima->tag);
+
                 if(victima->modificado){
                     enviar_pagina_a_storage(victima);
                     victima->modificado = 0;
@@ -110,7 +120,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 marcos_ocupados[marco] = pagina;
             }
             //Al haber pagefault, necesito pedirle los bytes de la pagina en cuestion a Storage.
-            log_debug(logger,"%d",numero_pagina);
+            //log_debug(logger,"%d",numero_pagina);
             void* pagina_bytes = pedir_pagina_a_storage(file, tag, numero_pagina); 
             if (pagina_bytes == NULL) {
                 log_error(logger, "No se pudo obtener pagina %u de %s:%s", numero_pagina, file, tag);
@@ -118,9 +128,11 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             }
             memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
+
+            log_info(logger,"Query %d: - Memoria Add - File: %s - Tag: %s - Pagina: %u - Marco: %u",query->id, file, tag, numero_pagina, marco);
         }
 
-        
+        log_info(logger, "Query %d: Se asigna el Marco: %d a la Página: %d perteneciente al - File: %s - Tag: %s.", query->id, marco, numero_pagina, file, tag);
 
 
         uint32_t direccion_fisica = (marco * tam_pagina) + desplazamiento;
@@ -144,10 +156,10 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 bytes_procesados_en_total += bytes_en_esta_pagina;
 
                 //test lectura (de a partes lo muestra)
-                // for (int i = 0; i < bytes_procesados_en_total; i++){
-                //     printf("%d - ",buffer_bytes[i]);
-                // }
-                // printf("\n");
+                // // for (int i = 0; i < bytes_procesados_en_total; i++){
+                // //     printf("%d - ",buffer_bytes[i]);
+                // // }
+                // // printf("\n");
 
                 break;
             //luego de traer la pagina a RAM, la piso con el contenido nuevo.
@@ -163,11 +175,11 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     }
     //le mando a master
     if(op == LECTURA){
-    t_mensaje mensaje = {
-    .file_tag_length = strlen(clave) + 1,
-    .file_tag = clave,
-    .contenido_length = tamanio_lectura,
-    .contenido = (char*)buffer_bytes
+        t_mensaje mensaje = {
+        .file_tag_length = strlen(clave) + 1,
+        .file_tag = clave,
+        .contenido_length = tamanio_lectura,
+        .contenido = (char*)buffer_bytes
     };
 
     t_buffer* buffer = malloc(sizeof(t_buffer));
@@ -229,7 +241,7 @@ bool hay_marco_libre(uint32_t* posicion){
     for(int i=0;i<cant_marcos;i++){
         if(marcos_ocupados[i] == NULL){
             *posicion = i;
-            //printf("Marcos Libres: ");
+            // printf("Marcos Libres: ");
             // for(int j=0;j<cant_marcos;j++){
             //     printf("%d - ",j);
 

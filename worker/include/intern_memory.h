@@ -9,6 +9,7 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include "query_interpreter.h"
 
 
 typedef struct{
@@ -25,6 +26,8 @@ typedef struct {
     bool bit_uso;          // para reemplazo (CLOCK-M)
     uint32_t ultimo_acceso_timestamp;  // para reemplazo (LRU)
     tabla_paginas_t* tabla_de_paginas; // referencia a su tabla
+    char* file;
+    char* tag;
 }entrada_pagina_t;
 
 typedef struct {
