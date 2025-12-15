@@ -1,0 +1,222 @@
+mkdir -pv obj/
+mkdir: created directory 'obj/'
+gcc -g -Wall -DDEBUG -fdiagnostics-color=always -fPIC -c -o "obj/connections.o" src/connections.c -I./src -I./include -I/usr/local/include
+mkdir -pv lib/
+mkdir: created directory 'lib/'
+ar rcs "lib/libutils.a" obj/connections.o
+[01m[Ksrc/storage_conexiones.c:[m[K In function ‘[01m[Kmanejar_worker[m[K’:
+[01m[Ksrc/storage_conexiones.c:72:17:[m[K [01;35m[Kwarning: [m[Kimplicit declaration of function ‘[01m[Kusleep[m[K’; did you mean ‘[01m[Ksleep[m[K’? [[01;35m[K-Wimplicit-function-declaration[m[K]
+   72 |                 [01;35m[Kusleep[m[K(retardo_operacion);
+      |                 [01;35m[K^~~~~~[m[K
+      |                 [32m[Ksleep[m[K
+[01m[Ksrc/storage_conexiones.c:182:63:[m[K [01;35m[Kwarning: [m[Kpassing argument 3 of ‘[01m[Kmemcpy[m[K’ makes integer from pointer without a cast [[01;35m[K-Wint-conversion[m[K]
+  182 |                 memcpy(operacion->contenido, stream, [01;35m[Koperacion->contenido[m[K);
+      |                                                      [01;35m[K~~~~~~~~~^~~~~~~~~~~[m[K
+      |                                                               [01;35m[K|[m[K
+      |                                                               [01;35m[Kchar *[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/utils.h:10[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_conexiones.c:4[m[K:
+[01m[K/usr/include/string.h:44:29:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Ksize_t[m[K’ {aka ‘[01m[Klong unsigned int[m[K’} but argument is of type ‘[01m[Kchar *[m[K’
+   44 |                      [01;36m[Ksize_t __n[m[K) __THROW __nonnull ((1, 2));
+      |                      [01;36m[K~~~~~~~^~~[m[K
+[01m[Ksrc/storage_estructuras.c:[m[K In function ‘[01m[Kcrear_block_hash[m[K’:
+[01m[Ksrc/storage_estructuras.c:123:29:[m[K [01;35m[Kwarning: [m[Kassignment to ‘[01m[Kint[m[K’ from ‘[01m[Kvoid *[m[K’ makes integer from pointer without a cast [[01;35m[K-Wint-conversion[m[K]
+  123 |             posicion_bloque [01;35m[K=[m[K list_get(lista_bloques_ocupados, i);
+      |                             [01;35m[K^[m[K
+[01m[Ksrc/storage_estructuras.c:134:23:[m[K [01;35m[Kwarning: [m[Kpassing argument 1 of ‘[01m[Kftruncate[m[K’ makes integer from pointer without a cast [[01;35m[K-Wint-conversion[m[K]
+  134 |             ftruncate([01;35m[Kptr_f[m[K, tamanio_archivo + tamanio_texto);
+      |                       [01;35m[K^~~~~[m[K
+      |                       [01;35m[K|[m[K
+      |                       [01;35m[KFILE *[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/utils.h:16[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_estructuras.c:1[m[K:
+[01m[K/usr/include/unistd.h:1049:27:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Kint[m[K’ but argument is of type ‘[01m[KFILE *[m[K’
+ 1049 | extern int ftruncate ([01;36m[Kint __fd[m[K, __off_t __length) __THROW __wur;
+      |                       [01;36m[K~~~~^~~~[m[K
+[01m[Ksrc/storage_estructuras.c:135:107:[m[K [01;35m[Kwarning: [m[Kpassing argument 5 of ‘[01m[Kmmap[m[K’ makes integer from pointer without a cast [[01;35m[K-Wint-conversion[m[K]
+  135 |             void* mapeo = mmap(NULL, tamanio_archivo + tamanio_texto, PROT_READ | PROT_WRITE, MAP_SHARED, [01;35m[Kptr_f[m[K, 0);
+      |                                                                                                           [01;35m[K^~~~~[m[K
+      |                                                                                                           [01;35m[K|[m[K
+      |                                                                                                           [01;35m[KFILE *[m[K
+In file included from [01m[Ksrc/include/storage.h:19[m[K,
+                 from [01m[Ksrc/storage_estructuras.c:1[m[K:
+[01m[K/usr/include/x86_64-linux-gnu/sys/mman.h:58:37:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Kint[m[K’ but argument is of type ‘[01m[KFILE *[m[K’
+   58 |                    int __flags, [01;36m[Kint __fd[m[K, __off_t __offset) __THROW;
+      |                                 [01;36m[K~~~~^~~~[m[K
+[01m[Ksrc/storage_estructuras.c:[m[K In function ‘[01m[Kesta_ocupado[m[K’:
+[01m[Ksrc/storage_estructuras.c:225:38:[m[K [01;35m[Kwarning: [m[Kpassing argument 2 of ‘[01m[Klist_add[m[K’ makes pointer from integer without a cast [[01;35m[K-Wint-conversion[m[K]
+  225 |             list_add(lista_ocupados, [01;35m[Ki[m[K);
+      |                                      [01;35m[K^[m[K
+      |                                      [01;35m[K|[m[K
+      |                                      [01;35m[Kint[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/utils.h:8[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_estructuras.c:1[m[K:
+[01m[K/usr/include/commons/collections/list.h:88:42:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Kvoid *[m[K’ but argument is of type ‘[01m[Kint[m[K’
+   88 |         int list_add(t_list* self, [01;36m[Kvoid *element[m[K);
+      |                                    [01;36m[K~~~~~~^~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Kcommit_tag[m[K’:
+[01m[Ksrc/storage_operaciones.c:277:12:[m[K [01;35m[Kwarning: [m[Kunused variable ‘[01m[Kbloques[m[K’ [[01;35m[K-Wunused-variable[m[K]
+  277 |     char** [01;35m[Kbloques[m[K = config_get_array_value(metadata, "BLOCKS");
+      |            [01;35m[K^~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Kescritura_bloque[m[K’:
+[01m[Ksrc/storage_operaciones.c:442:44:[m[K [01;35m[Kwarning: [m[Kformat ‘[01m[K%d[m[K’ expects argument of type ‘[01m[Kint[m[K’, but argument 3 has type ‘[01m[K__nlink_t[m[K’ {aka ‘[01m[Klong unsigned int[m[K’} [[01;35m[K-Wformat=[m[K]
+  442 |         log_debug(storage_logger, "LINKS: [01;35m[K%d[m[K", [32m[Kinfo.st_nlink[m[K);
+      |                                           [01;35m[K~^[m[K   [32m[K~~~~~~~~~~~~~[m[K
+      |                                            [01;35m[K|[m[K       [32m[K|[m[K
+      |                                            [01;35m[Kint[m[K     [32m[K__nlink_t {aka long unsigned int}[m[K
+      |                                           [32m[K%ld[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Kcrear_file[m[K’:
+[01m[Ksrc/storage_operaciones.c:31:43:[m[K [01;35m[Kwarning: [m[K‘[01m[K/logical_blocks[m[K’ directive output may be truncated writing 15 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+   31 |     snprintf(logical_blocks, MAX_PATH, "%s[01;35m[K/logical_blocks[m[K", path_tag);
+      |                                           [01;35m[K^~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:31:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 16 and 315 bytes into a destination of size 300
+   31 |     [01;36m[Ksnprintf(logical_blocks, MAX_PATH, "%s/logical_blocks", path_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:40:42:[m[K [01;35m[Kwarning: [m[K‘[01m[K/metadata.config[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+   40 |     snprintf(path_metadata, MAX_PATH, "%s[01;35m[K/metadata.config[m[K", path_tag);
+      |                                          [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:40:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 17 and 316 bytes into a destination of size 300
+   40 |     [01;36m[Ksnprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Ktruncado_initial_file[m[K’:
+[01m[Ksrc/storage_operaciones.c:68:37:[m[K [01;35m[Kwarning: [m[K‘[01m[K/BASE[m[K’ directive output may be truncated writing 5 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+   68 |     snprintf(path_tag, MAX_PATH, "%s[01;35m[K/BASE[m[K", path_file);
+      |                                     [01;35m[K^~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:68:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 6 and 305 bytes into a destination of size 300
+   68 |     [01;36m[Ksnprintf(path_tag, MAX_PATH, "%s/BASE", path_file)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:71:42:[m[K [01;35m[Kwarning: [m[K‘[01m[K/metadata.config[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+   71 |     snprintf(path_metadata, MAX_PATH, "%s[01;35m[K/metadata.config[m[K", path_tag);
+      |                                          [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:71:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 17 and 316 bytes into a destination of size 300
+   71 |     [01;36m[Ksnprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:91:36:[m[K [01;35m[Kwarning: [m[K‘[01m[K/logical_blocks/000000.dat[m[K’ directive output may be truncated writing 26 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+   91 |     snprintf(path_bl, MAX_PATH, "%s[01;35m[K/logical_blocks/000000.dat[m[K", path_tag);
+      |                                    [01;35m[K^~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:91:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 27 and 326 bytes into a destination of size 300
+   91 |     [01;36m[Ksnprintf(path_bl, MAX_PATH, "%s/logical_blocks/000000.dat", path_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Ktruncado_file[m[K’:
+[01m[Ksrc/storage_operaciones.c:126:40:[m[K [01;35m[Kwarning: [m[K‘[01m[Ksnprintf[m[K’ output may be truncated before the last format character [[01;35m[K-Wformat-truncation=[m[K]
+  126 |     snprintf(path_tag, MAX_PATH, "%s/%s[01;35m[K"[m[K, path_file, nombre_tag);
+      |                                        [01;35m[K^[m[K
+[01m[Ksrc/storage_operaciones.c:126:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output 2 or more bytes (assuming 301) into a destination of size 300
+  126 |     [01;36m[Ksnprintf(path_tag, MAX_PATH, "%s/%s", path_file, nombre_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:137:42:[m[K [01;35m[Kwarning: [m[K‘[01m[K/metadata.config[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+  137 |     snprintf(path_metadata, MAX_PATH, "%s[01;35m[K/metadata.config[m[K", path_tag);
+      |                                          [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:137:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 17 and 316 bytes into a destination of size 300
+  137 |     [01;36m[Ksnprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:188:62:[m[K [01;35m[Kwarning: [m[K‘[01m[K%s[m[K’ directive output may be truncated writing up to 299 bytes into a region of size 294 [[01;35m[K-Wformat-truncation=[m[K]
+  188 |             snprintf(remove_logical_blocks, MAX_PATH, "rm -f [01;35m[K%s[m[K/logical_blocks/%06d.dat", [32m[Kpath_tag[m[K, i - 1);
+      |                                                              [01;35m[K^~[m[K                           [32m[K~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:188:13:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 33 and 337 bytes into a destination of size 300
+  188 |             [01;36m[Ksnprintf(remove_logical_blocks, MAX_PATH, "rm -f %s/logical_blocks/%06d.dat", path_tag, i - 1)[m[K;
+      |             [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:148:59:[m[K [01;35m[Kwarning: [m[K‘[01m[K%s[m[K’ directive output may be truncated writing up to 299 bytes into a region of size 293 [[01;35m[K-Wformat-truncation=[m[K]
+  148 |         snprintf(remove_logical_blocks, MAX_PATH, "rm -rf [01;35m[K%s[m[K/logical_blocks/*", [32m[Kpath_tag[m[K);
+      |                                                           [01;35m[K^~[m[K                    [32m[K~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:148:9:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 25 and 324 bytes into a destination of size 300
+  148 |         [01;36m[Ksnprintf(remove_logical_blocks, MAX_PATH, "rm -rf %s/logical_blocks/*", path_tag)[m[K;
+      |         [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Ktag_de_file[m[K’:
+[01m[Ksrc/storage_operaciones.c:225:44:[m[K [01;35m[Kwarning: [m[K‘[01m[Ksnprintf[m[K’ output may be truncated before the last format character [[01;35m[K-Wformat-truncation=[m[K]
+  225 |     snprintf(path_org_tag, MAX_PATH, "%s/%s[01;35m[K"[m[K, path_org_file, tag_original);
+      |                                            [01;35m[K^[m[K
+[01m[Ksrc/storage_operaciones.c:225:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output 2 or more bytes (assuming 301) into a destination of size 300
+  225 |     [01;36m[Ksnprintf(path_org_tag, MAX_PATH, "%s/%s", path_org_file, tag_original)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:232:40:[m[K [01;35m[Kwarning: [m[K‘[01m[K/metadata.config[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+  232 |     snprintf(path_metadata,MAX_PATH,"%s[01;35m[K/metadata.config[m[K",path_org_tag);
+      |                                        [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:232:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 17 and 316 bytes into a destination of size 300
+  232 |     [01;36m[Ksnprintf(path_metadata,MAX_PATH,"%s/metadata.config",path_org_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:243:44:[m[K [01;35m[Kwarning: [m[K‘[01m[K/logical_blocks/[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+  243 |         snprintf(path_bl_org, MAX_PATH, "%s[01;35m[K/logical_blocks/[m[K%06d.dat", path_org_tag, i);
+      |                                            [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:243:9:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 27 and 331 bytes into a destination of size 300
+  243 |         [01;36m[Ksnprintf(path_bl_org, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_tag, i)[m[K;
+      |         [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:250:45:[m[K [01;35m[Kwarning: [m[K‘[01m[K/logical_blocks/[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+  250 |         snprintf(path_bl_dest, MAX_PATH, "%s[01;35m[K/logical_blocks/[m[K%06d.dat", path_org_tag, i);
+      |                                             [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:250:9:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 27 and 331 bytes into a destination of size 300
+  250 |         [01;36m[Ksnprintf(path_bl_dest, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_tag, i)[m[K;
+      |         [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Keliminar_tag[m[K’:
+[01m[Ksrc/storage_operaciones.c:342:42:[m[K [01;35m[Kwarning: [m[K‘[01m[K%s[m[K’ directive output may be truncated writing up to 299 bytes into a region of size 294 [[01;35m[K-Wformat-truncation=[m[K]
+  342 |         snprintf(comando,MAX_PATH,"rm -f [01;35m[K%s[m[K",[32m[Kpath_logical[m[K);
+      |                                          [01;35m[K^~[m[K  [32m[K~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:342:9:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 7 and 306 bytes into a destination of size 300
+  342 |         [01;36m[Ksnprintf(comando,MAX_PATH,"rm -f %s",path_logical)[m[K;
+      |         [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:[m[K In function ‘[01m[Kescritura_bloque[m[K’:
+[01m[Ksrc/storage_operaciones.c:379:40:[m[K [01;35m[Kwarning: [m[K‘[01m[Ksnprintf[m[K’ output may be truncated before the last format character [[01;35m[K-Wformat-truncation=[m[K]
+  379 |     snprintf(path_tag, MAX_PATH, "%s/%s[01;35m[K"[m[K, path_file, tag);
+      |                                        [01;35m[K^[m[K
+[01m[Ksrc/storage_operaciones.c:379:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output 2 or more bytes (assuming 301) into a destination of size 300
+  379 |     [01;36m[Ksnprintf(path_tag, MAX_PATH, "%s/%s", path_file, tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:387:36:[m[K [01;35m[Kwarning: [m[K‘[01m[K/logical_blocks/[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+  387 |     snprintf(path_bl, MAX_PATH, "%s[01;35m[K/logical_blocks/[m[K%06d.dat", path_tag, bloque_logico);
+      |                                    [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:387:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 27 and 331 bytes into a destination of size 300
+  387 |     [01;36m[Ksnprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, bloque_logico)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:398:42:[m[K [01;35m[Kwarning: [m[K‘[01m[K/metadata.config[m[K’ directive output may be truncated writing 16 bytes into a region of size between 1 and 300 [[01;35m[K-Wformat-truncation=[m[K]
+  398 |     snprintf(path_metadata, MAX_PATH, "%s[01;35m[K/metadata.config[m[K", path_tag);
+      |                                          [01;35m[K^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_operaciones.c:398:5:[m[K [01;36m[Knote: [m[K‘[01m[Ksnprintf[m[K’ output between 17 and 316 bytes into a destination of size 300
+  398 |     [01;36m[Ksnprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag)[m[K;
+      |     [01;36m[K^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_utils.c:[m[K In function ‘[01m[Kmodificar_estado[m[K’:
+[01m[Ksrc/storage_utils.c:62:40:[m[K [01;35m[Kwarning: [m[Kpassing argument 1 of ‘[01m[Kconfig_create[m[K’ discards ‘[01m[Kconst[m[K’ qualifier from pointer target type [[01;35m[K-Wdiscarded-qualifiers[m[K]
+   62 |     t_config* metadata = config_create([01;35m[Kpath[m[K);
+      |                                        [01;35m[K^~~~[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/commons_all.h:4[m[K,
+                 from [01m[Ksrc/include/../../../utils/include/utils.h:17[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_utils.c:1[m[K:
+[01m[K/usr/include/commons/config.h:43:39:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Kchar *[m[K’ but argument is of type ‘[01m[Kconst char *[m[K’
+   43 |         t_config *config_create([01;36m[Kchar *path[m[K);
+      |                                 [01;36m[K~~~~~~^~~~[m[K
+[01m[Ksrc/storage_utils.c:68:42:[m[K [01;35m[Kwarning: [m[Kpassing argument 3 of ‘[01m[Kconfig_set_value[m[K’ discards ‘[01m[Kconst[m[K’ qualifier from pointer target type [[01;35m[K-Wdiscarded-qualifiers[m[K]
+   68 |     config_set_value(metadata, "ESTADO", [01;35m[Knuevo_estado[m[K);
+      |                                          [01;35m[K^~~~~~~~~~~~[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/commons_all.h:4[m[K,
+                 from [01m[Ksrc/include/../../../utils/include/utils.h:17[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_utils.c:1[m[K:
+[01m[K/usr/include/commons/config.h:99:64:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Kchar *[m[K’ but argument is of type ‘[01m[Kconst char *[m[K’
+   99 |         void      config_set_value(t_config*, char *key, [01;36m[Kchar *value[m[K);
+      |                                                          [01;36m[K~~~~~~^~~~~[m[K
+[01m[Ksrc/storage_utils.c:[m[K In function ‘[01m[Kformatear_lista_config[m[K’:
+[01m[Ksrc/storage_utils.c:287:33:[m[K [01;35m[Kwarning: [m[Kpassing argument 2 of ‘[01m[Kstring_iterate_lines[m[K’ from incompatible pointer type [[01;35m[K-Wincompatible-pointer-types[m[K]
+  287 |     string_iterate_lines(array, [01;35m[Kfree[m[K);
+      |                                 [01;35m[K^~~~[m[K
+      |                                 [01;35m[K|[m[K
+      |                                 [01;35m[Kvoid (*)(void *)[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/utils.h:9[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_utils.c:1[m[K:
+[01m[K/usr/include/commons/string.h:373:62:[m[K [01;36m[Knote: [m[Kexpected ‘[01m[Kvoid (*)(char *)[m[K’ but argument is of type ‘[01m[Kvoid (*)(void *)[m[K’
+  373 |         void    string_iterate_lines(char ** strings, [01;36m[Kvoid (*closure)(char *)[m[K);
+      |                                                       [01;36m[K~~~~~~~^~~~~~~~~~~~~~~~[m[K
+[01m[Ksrc/storage_utils.c:[m[K In function ‘[01m[Kimprimir_bitmap[m[K’:
+[01m[Ksrc/storage_utils.c:306:5:[m[K [01;35m[Kwarning: [m[K‘[01m[Kbitarray_create[m[K’ is deprecated [[01;35m[K-Wdeprecated-declarations[m[K]
+  306 |     [01;35m[Kt_bitarray[m[K* bitarray = bitarray_create(bitmap_copy, bitmap_size);
+      |     [01;35m[K^~~~~~~~~~[m[K
+In file included from [01m[Ksrc/include/../../../utils/include/commons_all.h:12[m[K,
+                 from [01m[Ksrc/include/../../../utils/include/utils.h:17[m[K,
+                 from [01m[Ksrc/include/storage.h:9[m[K,
+                 from [01m[Ksrc/storage_utils.c:1[m[K:
+[01m[K/usr/include/commons/bitarray.h:69:26:[m[K [01;36m[Knote: [m[Kdeclared here
+   69 |         t_bitarray      *[01;36m[Kbitarray_create[m[K(char *bitarray, size_t size) __attribute__((deprecated));
+      |                          [01;36m[K^~~~~~~~~~~~~~~[m[K
