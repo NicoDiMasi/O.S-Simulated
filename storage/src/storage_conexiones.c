@@ -71,7 +71,6 @@ void* manejar_worker(void* socket_cliente_ptr) {
              
                 usleep(retardo_operacion);
                 enviar_handshake(socket_cliente,crear_file(operacion->name_file,operacion->tag));
-                
             break;
         }
         case TRUNCATE_FILE:{
@@ -186,7 +185,6 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 usleep(retardo_operacion);
                 usleep(retardo_accesso_bloque);
                 
-                log_info(storage_logger, "TAMAÑO DEL CONTENIDO %d", operacion->size_contenido);
 
                 enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido));
             break;

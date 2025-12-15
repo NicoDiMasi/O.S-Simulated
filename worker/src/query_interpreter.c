@@ -266,10 +266,8 @@ void err_instruccion(int interrupcion_recibida){
 }
 
 void enviar_interrupcion(char* mensaje){
-     t_paquete* paquete;
-     enviar_handshake(socket_master,INTERRUPCION_DESDE_WORKER);
-     paquete = crear_paquete(INTERRUPCION_DESDE_WORKER);
-     agregar_a_paquete(paquete,mensaje,strlen(mensaje));
+     t_paquete* paquete = crear_paquete(INTERRUPCION_DESDE_WORKER);
+     agregar_a_paquete(paquete,mensaje,strlen(mensaje) + 1);
      enviar_paquete(paquete,socket_master);
      eliminar_paquete(paquete);
 }

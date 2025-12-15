@@ -232,12 +232,16 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             void* stream = malloc(buffer_size);
             recv(*socket_worker, stream, buffer_size, MSG_WAITALL);
-            uint32_t tamanio_mensaje;
-            memcpy(&tamanio_mensaje, stream, sizeof(uint32_t));
-            stream+= sizeof(uint32_t);
 
-            char*mensaje = malloc(tamanio_mensaje);
-            memcpy(&mensaje, stream, tamanio_mensaje);
+            uint32_t cursor = 0;
+            int tamanio_mensaje;
+            memcpy(&tamanio_mensaje, (char*)stream + cursor, sizeof(uint32_t));
+            cursor += sizeof(uint32_t);
+
+            char* mensaje = malloc(tamanio_mensaje);
+            memcpy(mensaje, (char*)stream + cursor, tamanio_mensaje);
+            mensaje[tamanio_mensaje] = '\0';
+
             free(stream);
 
             char* key = string_itoa(*socket_worker);
@@ -246,32 +250,38 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
 
             t_paquete* paquet_a_query = crear_paquete(EXIT_QUERY);
-            agregar_a_paquete(paquet_a_query,mensaje,tamanio_mensaje);
-            enviar_paquete(paquet_a_query,query_recuperada->socket_query);
+            agregar_a_paquete(paquet_a_query, mensaje, tamanio_mensaje);
+            enviar_paquete(paquet_a_query, query_recuperada->socket_query);
             eliminar_paquete(paquet_a_query);
             free(mensaje);
 
-            set_estado(query_recuperada,3);
+            set_estado(query_recuperada, 3);
+
             pthread_mutex_lock(&mutex_exec);
             list_remove_element(EXEC, query_recuperada);
             pthread_mutex_unlock(&mutex_exec);
+
             pthread_mutex_lock(&mutex_exit);
             list_add(EXIT, query_recuperada);
             pthread_mutex_unlock(&mutex_exit);
-            
+
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
-            dictionary_remove(socketWorker_por_query,key);
+            dictionary_remove(socketWorker_por_query, key);
             pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
-                        
+
             char* key_q = string_itoa(query_recuperada->socket_query);
-            
+
             pthread_mutex_lock(&mutex_dict_socketQuery_por_query);
             dictionary_remove(socketQuery_por_query, key_q);
             pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
+
+            close(query_recuperada->socket_query);
+
             free(key);
             free(key_q);
-            
-            break;
+
+        break;
+
         }
         // Che, entonces..Aca se me cerro la conexion con un Worker-> Tengo que eliminar al worker de mis numeros, y desconectar a la Query con Error e informar al Query Control
         // Worker Desconexion -> Buscar con socket Worker la query -> Buscar ocn la query el socket Query.
