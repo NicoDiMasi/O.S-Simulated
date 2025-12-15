@@ -49,11 +49,12 @@ op_code crear_file(char* nombre, char* nombre_tag){
     }
 
 
-    pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
-    char key_dicconario[PATH_MAX];
-    snprintf(key_dicconario, PATH_MAX, "%s - %s", nombre, nombre_tag);
+   pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
+   pthread_mutex_init(nuevo_mutex, NULL);
 
-    dictionary_put(diccionario_mutex_tags, key_dicconario, nuevo_mutex);
+    char* key_diccionario = string_from_format("%s - %s", nombre, nombre_tag);
+
+    dictionary_put(diccionario_mutex_tags, key_diccionario, nuevo_mutex);
 
     log_debug(storage_logger,"##<%d> - File Creado <%s>:<%s>",query_id,nombre,nombre_tag);
     return ALL_OK;
@@ -119,11 +120,6 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     char path_file[PATH_MAX];
     snprintf(path_file, PATH_MAX, "%s/files/%s", directorio_raiz, nombre_file);
 
-    if(access(path_file, F_OK) == -1){
-        log_error(storage_logger, "Error, el archivo %s, que se quiere truncar, no existe", nombre_file);
-        return EXIT_FAILURE;
-    }
-    
     char path_tag[PATH_MAX];
     snprintf(path_tag, PATH_MAX, "%s/%s", path_file, nombre_tag);
 
@@ -230,10 +226,16 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         return NO_TAG_STORAGE;
     }
 
+
+    
+    // Copia archivo original en el destino
+    char* path_tag_destino = obtener_path_tag(file_destino, tag_destino);
+    copiar_directorio(path_org_tag, path_tag_destino);
+
     char path_metadata[PATH_MAX];
-    snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_destino);
+    snprintf(path_metadata,PATH_MAX,"%s/metadata.config", path_tag_destino);
     t_config* metadata = config_create(path_metadata);
-    char** lista_asignados = config_get_array_value(metadata, "BLOCKS");
+    char* lista_asignados = config_get_string_value(metadata, "BLOCKS");
     
     int i = 0;
     int bloque_fisico;
@@ -242,27 +244,26 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char path_bf[PATH_MAX];
 
     while(i <= 10000){
-        snprintf(path_bl_org, PATH_MAX, "%s/logical_blocks/%06d.dat", path_original, i);
+        snprintf(path_bl_org, PATH_MAX, "%s/logical_blocks/%06d.dat", path_org_file, i);
         FILE* bl_ptr = fopen(path_bl_org, "r");
         if(bl_ptr == NULL){
             break;
         }
-        bloque_fisico = atoi(lista_asignados[i]);
+        bloque_fisico = bloque_fisico_en_indice(lista_asignados, i);
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
-        snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_destino, i);
+        snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
         log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%06d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
     }
 
     pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
-    char key_dicconario[PATH_MAX];
-    snprintf(key_dicconario, PATH_MAX, "%s - %s", file_destino, tag_destino);
+    pthread_mutex_init(nuevo_mutex, NULL);
 
-    dictionary_put(diccionario_mutex_tags, key_dicconario, nuevo_mutex);
-
-    free(path_original);
-    free(path_destino);
+    char key_diccionario[PATH_MAX];
+    snprintf(key_diccionario, PATH_MAX, "%s - %s", file_destino, tag_destino);
+    dictionary_put(diccionario_mutex_tags, key_diccionario, nuevo_mutex);
+    free(path_tag_destino);
     return ALL_OK;
 }
 
@@ -366,8 +367,8 @@ op_code eliminar_tag(char* nombre_file,char* tag){
 
 op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido){
 
-    if(strlen(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
-        log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño de bloque");
+    if(sizeof(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
+        log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño del bloque");
         return NO_STORAGE;
     }
 

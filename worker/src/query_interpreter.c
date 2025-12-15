@@ -179,6 +179,7 @@ int procesar_linea(char* linea,int pc){
         break;
         
     case COMMIT: // incompleta
+        enviar_paginas_modificadas();
         p_instruccion = crear_paquete(COMMIT_TAG);
         agregar_a_paquete(p_instruccion, file_name, strlen(file_name) + 1);
         agregar_a_paquete(p_instruccion,file_tag, strlen(file_tag) + 1);
@@ -196,12 +197,7 @@ int procesar_linea(char* linea,int pc){
 
     case FLUSH:  // hay que probar
         enviar_paginas_modificadas();
-        if(respuesta==ALL_OK){
-            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        }
-        else{
-            err_instruccion(respuesta);
-        }     
+        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         break;
     case DELETE:
         p_instruccion = crear_paquete(DELETE_TAG);
@@ -219,6 +215,7 @@ int procesar_linea(char* linea,int pc){
         }    
         break;
     case END:
+        enviar_paginas_modificadas();
         devolver_query(FINALIZAR_QUERY_A_MASTER);
         break;
     case INVALID:

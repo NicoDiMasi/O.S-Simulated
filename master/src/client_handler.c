@@ -225,7 +225,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             break;
         }
-        case INTERRUPCION_DESDE_WORKER://falta desarrollar esta operacion hay que eliminar de diccionarios y cambiar query a cola exit
+        case INTERRUPCION_DESDE_WORKER:
         {
             uint32_t buffer_size;
             recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
@@ -258,13 +258,19 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             pthread_mutex_lock(&mutex_exit);
             list_add(EXIT, query_recuperada);
             pthread_mutex_unlock(&mutex_exit);
+            
+            pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
+            dictionary_remove(socketWorker_por_query,key);
+            pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+                        
             char* key_q = string_itoa(query_recuperada->socket_query);
-            //y el free a socket_query? <- acordate que es puntero
             
             pthread_mutex_lock(&mutex_dict_socketQuery_por_query);
             dictionary_remove(socketQuery_por_query, key_q);
             pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
+            free(key);
             free(key_q);
+            
             break;
         }
         // Che, entonces..Aca se me cerro la conexion con un Worker-> Tengo que eliminar al worker de mis numeros, y desconectar a la Query con Error e informar al Query Control
@@ -391,7 +397,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 query_creada->socket_query = *socket_query;
                 log_info(logger, "PID DE LA QUERY CREADA: %d", query_creada->pid);
                 //Si todos los workers estan trabajando -> No hay worker disponible -> Hay que verificar si es necesario desalojar.
-                if(list_size(EXEC) == cantidad_workers){ 
+                if(strcmp(alg_planificacion, "PRIORIDADES") == 0 && list_size(EXEC) == cantidad_workers){ 
 
                     t_query* query_en_ejecucion_menor_prioridad =  query_creada;
                     int n = list_size(EXEC);
