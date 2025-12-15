@@ -226,10 +226,16 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         return NO_TAG_STORAGE;
     }
 
+
+    
+    // Copia archivo original en el destino
+    char* path_tag_destino = obtener_path_tag(file_destino, tag_destino);
+    copiar_directorio(path_org_tag, path_tag_destino);
+
     char path_metadata[PATH_MAX];
-    snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_destino);
+    snprintf(path_metadata,PATH_MAX,"%s/metadata.config", path_tag_destino);
     t_config* metadata = config_create(path_metadata);
-    char** lista_asignados = config_get_array_value(metadata, "BLOCKS");
+    char* lista_asignados = config_get_string_value(metadata, "BLOCKS");
     
     int i = 0;
     int bloque_fisico;
@@ -238,14 +244,14 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char path_bf[PATH_MAX];
 
     while(i <= 10000){
-        snprintf(path_bl_org, PATH_MAX, "%s/logical_blocks/%06d.dat", path_original, i);
+        snprintf(path_bl_org, PATH_MAX, "%s/logical_blocks/%06d.dat", path_org_file, i);
         FILE* bl_ptr = fopen(path_bl_org, "r");
         if(bl_ptr == NULL){
             break;
         }
-        bloque_fisico = atoi(lista_asignados[i]);
+        bloque_fisico = bloque_fisico_en_indice(lista_asignados, i);
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
-        snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_destino, i);
+        snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
         log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%06d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
@@ -254,12 +260,10 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
     pthread_mutex_init(nuevo_mutex, NULL);
 
-    char* key_diccionario = string_from_format("%s - %s", file_destino, tag_destino);
-
+    char key_diccionario[PATH_MAX];
+    snprintf(key_diccionario, PATH_MAX, "%s - %s", file_destino, tag_destino);
     dictionary_put(diccionario_mutex_tags, key_diccionario, nuevo_mutex);
-
-    free(path_original);
-    free(path_destino);
+    free(path_tag_destino);
     return ALL_OK;
 }
 
