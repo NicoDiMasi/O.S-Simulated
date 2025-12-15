@@ -144,10 +144,10 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
                 bytes_procesados_en_total += bytes_en_esta_pagina;
 
                 //test lectura (de a partes lo muestra)
-                for (int i = 0; i < bytes_procesados_en_total; i++){
-                    printf("%d - ",buffer_bytes[i]);
-                }
-                printf("\n");
+                // for (int i = 0; i < bytes_procesados_en_total; i++){
+                //     printf("%d - ",buffer_bytes[i]);
+                // }
+                // printf("\n");
 
                 break;
             //luego de traer la pagina a RAM, la piso con el contenido nuevo.
@@ -194,19 +194,25 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //Destructor (list_destroy_and_destroy_elements).
 
 void enviar_paginas_modificadas(){
-    for(int i=0; i<cant_marcos;i++){
-         entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
-                if(pagina_a_enviar->modificado){
-                    enviar_pagina_a_storage(pagina_a_enviar);
-                    pagina_a_enviar->modificado = 0;
-                }
+    for (int i = 0; i < sizeof(marcos_ocupados) ; i++) {
+       entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
+       if (pagina_a_enviar == NULL)
+        continue;
+       
+       if (pagina_a_enviar->modificado) {
+          log_info(logger, "SE ENVIO LA PAGINA %d", pagina_a_enviar->nro_pagina);
+          enviar_pagina_a_storage(pagina_a_enviar);
+          pagina_a_enviar->modificado = 0;
+          op_code op = recibir_operacion(socket_storage);
+          log_debug(logger, "RESPUESTA DE STORAGE: %s (%d)", opcode_to_string(op),op);
+       }
     }
 }
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
     int size = list_size(tabla_paginas->entradas_paginas);
 
-    for (int i = 0; i < size; i++) {
+        for  (int i = 0; i < size; i++) {
         entrada_pagina_t* pagina = (entrada_pagina_t*) list_get(tabla_paginas->entradas_paginas, i);
         if (pagina->nro_pagina == n_pagina) {
             return pagina;   
@@ -223,12 +229,12 @@ bool hay_marco_libre(uint32_t* posicion){
     for(int i=0;i<cant_marcos;i++){
         if(marcos_ocupados[i] == NULL){
             *posicion = i;
-            printf("Marcos Libres: ");
-            for(int j=0;j<cant_marcos;j++){
-                printf("%d - ",j);
+            //printf("Marcos Libres: ");
+            // for(int j=0;j<cant_marcos;j++){
+            //     printf("%d - ",j);
 
-            }
-            printf("\n");
+            // }
+            // printf("\n");
             return true;
         }
     }

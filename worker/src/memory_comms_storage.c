@@ -36,7 +36,9 @@ void enviar_pagina_a_storage(entrada_pagina_t* victima) {
     char* file = victima->tabla_de_paginas->file;
     char* tag  = victima->tabla_de_paginas->tag;
     uint32_t nro_pagina = victima->nro_pagina;
-    void* origen = espacio_memoria + victima->marco * tam_pagina;
+    char* origen = espacio_memoria + victima->marco * tam_pagina;
+    
+    log_info(logger, "TAMAÑO DE PAGINA A ENVIAR: %d", tam_pagina);
 
     t_paquete* paquete = crear_paquete(WRITE_BLOCK);
     agregar_a_paquete(paquete, file, strlen(file) + 1);

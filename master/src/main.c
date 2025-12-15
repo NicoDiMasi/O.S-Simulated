@@ -19,8 +19,10 @@ int main(int argc, char *argv[])
     char *path_config = argv[1];
     logger = log_create("master.log", "MASTER_LOGGER", 1, LOG_LEVEL_DEBUG);
     log_info(logger, "Archivo de configuración: %s", path_config);
-
-    t_config *config = config_create(path_config);
+    
+    char punto_montaje[40] = "./configs/";
+    strcat(punto_montaje,path_config);
+    t_config *config = config_create(punto_montaje);
     alg_planificacion = config_get_string_value(config, "ALGORITMO_PLANIFICACION");
     puerto_escucha = config_get_int_value(config, "PUERTO_ESCUCHA");
     tiempo_aging = config_get_int_value(config, "TIEMPO_AGING");

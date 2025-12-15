@@ -157,20 +157,21 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 int retardo_accesso_bloque = (config_get_int_value(config,"RETARDO_ACCESO_BLOQUE"))*1000;
 
                 void *stream = paquete_de_worker->buffer->stream;
-                
                 memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
                 stream += sizeof(uint32_t);
 
-                operacion->name_file = malloc(operacion->size_file);
+                operacion->name_file = malloc(operacion->size_file + 1);
                 memcpy(operacion->name_file, stream, operacion->size_file);
+                operacion->name_file[operacion->size_file] = '\0';
                 stream += operacion->size_file;
 
                 memcpy(&(operacion->size_tag), stream, sizeof(uint32_t));
                 stream += sizeof(uint32_t);
 
-                operacion->tag = malloc(operacion->size_tag);
+                operacion->tag = malloc(operacion->size_tag + 1);
                 memcpy(operacion->tag, stream, operacion->size_tag);
-                stream += sizeof operacion->size_tag;
+                operacion->tag[operacion->size_tag] = '\0';
+                stream += operacion->size_tag;
 
                 memcpy(&(operacion->bloque_logico), stream, sizeof(uint32_t));
                 stream += sizeof(uint32_t);
@@ -178,11 +179,15 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 memcpy(&(operacion->size_contenido), stream, sizeof(uint32_t));
                 stream += sizeof(uint32_t);
 
-                operacion->contenido = malloc(operacion->contenido);
-                memcpy(operacion->contenido, stream, operacion->contenido);
+                operacion->contenido = malloc(operacion->size_contenido);
+                memcpy(operacion->contenido, stream, operacion->size_contenido);
+                stream += operacion->size_contenido;
 
                 usleep(retardo_operacion);
                 usleep(retardo_accesso_bloque);
+                
+                log_info(storage_logger, "TAMAÑO DEL CONTENIDO %d", operacion->size_contenido);
+
                 enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido));
             break;
         }

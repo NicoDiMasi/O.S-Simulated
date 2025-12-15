@@ -27,7 +27,7 @@
         "type": "cppdbg",
         "request": "launch",
         "program": "${workspaceFolder}/master/bin/master",
-        "args": ["master.config"],
+        "args": ["plani.config"],
         "stopAtEntry": false,
         "cwd": "${workspaceFolder}/master",
         "environment": [],
