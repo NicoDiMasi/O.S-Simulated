@@ -23,10 +23,9 @@ void iniciar_memoria(uint32_t tam_bloque_storage){
 //pensar donde se hace el list_destroy_and_destroy_elements(lista, free); para la tabla de paginas con cada proceso. ELIMINAR ESTE COMENTARIO UNA VEZ SOLUCIONADO
 void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, uint32_t tamanio_lectura, char* contenido_escritura){
 
-    char clave[70] = "";
-    strcat(clave,file);
-    strcat(clave,":");  
-    strcat(clave,tag);
+
+    char clave[140];
+    snprintf(clave, sizeof(clave), "%s:%s", file, tag);
     //log_debug(logger,"%s",clave);   
 
     tabla_paginas_t* tabla_paginas = dictionary_get(map_tabla_paginas, clave); //destruir clave mas adelante;
@@ -37,8 +36,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
         tabla_paginas->entradas_paginas = list_create();
         tabla_paginas->file = strdup(file); // free necesario
         tabla_paginas->tag = strdup(tag);  // free necesario
-         char* clave_heap = strdup(clave);  // free a clave_heap necesario
-        dictionary_put(map_tabla_paginas, clave_heap, tabla_paginas);
+        dictionary_put(map_tabla_paginas, clave, tabla_paginas);
     }
 
     uint32_t marco = 0; 
@@ -73,8 +71,8 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             pagina->modificado = 0;
             list_add(tabla_paginas->entradas_paginas,pagina);
             pagina->tabla_de_paginas = tabla_paginas;
-            pagina->file = file;
-            pagina->tag = tag;
+            pagina->file = tabla_paginas->file;
+            pagina->tag = tabla_paginas->tag;
         }   
         pagina->bit_uso = 1;
         pagina->ultimo_acceso_timestamp = acceso_tick++;
@@ -121,7 +119,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             void* pagina_bytes = pedir_pagina_a_storage(file, tag, numero_pagina); 
             if (pagina_bytes == NULL) {
                 log_error(logger, "No se pudo obtener pagina %u de %s:%s", numero_pagina, file, tag);
-                return; // o ver que hacer si llega el caso.
+                abort(); // o ver que hacer si llega el caso.
             }
             memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
@@ -184,13 +182,16 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     serializar_mensaje(buffer, &mensaje);
 
     t_paquete* paquete = crear_paquete(LECTURA_A_MASTER);
-    paquete->buffer = buffer;
-
+    paquete->buffer->size = buffer->size;
+    paquete->buffer->stream = malloc(paquete->buffer->size);
+    memcpy(paquete->buffer->stream, buffer->stream, buffer->size);
     enviar_paquete(paquete, socket_master);
 
-     /* liberar */
-     free(buffer_bytes);          // 👈 solo esto
-     eliminar_paquete(paquete);  // 👈 libera buffer, stream y paquete
+    free(buffer_bytes);          // 👈 solo esto
+    free(buffer->stream);
+    free(buffer);
+    eliminar_paquete(paquete);  // 👈 libera buffer, stream y paquete
+
     }
 }
     //Traer desde Storage cuando hay page fault. check
@@ -252,15 +253,6 @@ bool hay_marco_libre(uint32_t* posicion){
     return false;
 }
 
-
-
-
-void destruir_memoria(){
-    free(marcos_ocupados);
-    free(espacio_memoria);
-    //ver de destruir la tabla de paginas, la lista, y sus paginas.
-}
-
 void serializar_mensaje(t_buffer* buffer, t_mensaje* mensaje) {
 
     buffer->size = sizeof(uint32_t) + mensaje->file_tag_length + sizeof(uint32_t) + mensaje->contenido_length;
@@ -278,4 +270,33 @@ void serializar_mensaje(t_buffer* buffer, t_mensaje* mensaje) {
     offset += sizeof(uint32_t);
 
     memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
+}
+
+static void destruir_tabla_paginas(void* tabla_void) {
+    if (!tabla_void) return;
+
+    tabla_paginas_t* tabla = (tabla_paginas_t*) tabla_void;
+
+    if (tabla->entradas_paginas) {
+        list_destroy_and_destroy_elements(tabla->entradas_paginas, free);
+        tabla->entradas_paginas = NULL;
+    }
+
+    free(tabla->file);
+    free(tabla->tag);
+
+    free(tabla);
+}
+
+void destruir_memoria() {
+    if (map_tabla_paginas) {
+        dictionary_destroy_and_destroy_elements(map_tabla_paginas, destruir_tabla_paginas);
+        map_tabla_paginas = NULL;
+    }
+
+    free(marcos_ocupados);
+    marcos_ocupados = NULL;
+
+    free(espacio_memoria);
+    espacio_memoria = NULL;
 }

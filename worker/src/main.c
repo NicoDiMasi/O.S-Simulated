@@ -41,17 +41,11 @@ int main(int argc, char* argv[]) {
     while(seguir){
         seguir = query_interpreter();
     }
-    
 
     log_destroy(logger);
     destruir_config(config_global);
-    free(espacio_memoria);
-    free(marcos_ocupados);
-
     close(socket_master);
     close(socket_storage);
-
-
 
     //entorno de preuba de memoria
     // cargar_configuracion_worker("worker.config");
@@ -60,7 +54,8 @@ int main(int argc, char* argv[]) {
     // acceso_memoria("file", "tag", 1, LECTURA, 6, "");
     // acceso_memoria("file", "tag", 2, ESCRITURA, 0, "A");
     // acceso_memoria("file", "tag", 1, LECTURA, 6, "");
-    // destruir_memoria();
+    
+    destruir_memoria();
 
 
     return 0;

@@ -277,6 +277,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             close(query_recuperada->socket_query);
 
+
             free(key);
             free(key_q);
 
@@ -486,7 +487,6 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 dictionary_remove(socketQuery_por_query,key);
                 pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
                 free(key);
-
                 if(query_a_desconectar == NULL){
                    log_warning(logger, "Error al obtener la query del diccionario (cuando de desconecta)");
                    abort();
