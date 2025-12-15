@@ -199,22 +199,33 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         free(nueva_lista);
     }
     pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-    log_debug(storage_logger,"##<%d> - File Truncado <%s>:<%s> - Tamaño: <%d>",query_id,nombre_file,nombre_tag,tamanio);
     return ALL_OK;
 
 }
 
 op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino){
-    char* path_original = obtener_path_tag(nombre_file,tag_original);
-    if(existe_directorio(path_original)==false)
+    
+    char path_org_file[PATH_MAX];
+    snprintf(path_org_file, PATH_MAX, "%s/files/%s", directorio_raiz, nombre_file);
+
+    if(!existe_directorio(path_org_file)){
         return NO_FILE;
-    char path_file_destino[PATH_MAX];
-    snprintf(path_file_destino, PATH_MAX, "%s/files/%s", config_get_string_value(config, "PUNTO_MONTAJE"),file_destino);
-    if(existe_directorio(path_file_destino)==false)
+    }
+
+    char path_dest_file[PATH_MAX];
+    snprintf(path_dest_file, PATH_MAX, "%s/files/%s", directorio_raiz, file_destino);
+    
+    if(!existe_directorio(path_dest_file)){
         return NO_FILE;
-    char* path_destino = obtener_path_tag(file_destino,tag_destino);
-    copiar_directorio(path_original,path_destino);
-    //log_debug(storage_logger,"se copio el TAG:%s en el TAG:%s",tag_original,tag_destino);
+    }
+
+    char path_org_tag[PATH_MAX];
+    snprintf(path_org_tag, PATH_MAX, "%s/%s", path_org_file, tag_original);
+
+    if(!existe_directorio(path_org_tag)){
+        return NO_TAG_STORAGE;
+    }
+
     char path_metadata[PATH_MAX];
     snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_destino);
     t_config* metadata = config_create(path_metadata);
@@ -236,7 +247,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
         snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
-        log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
+        log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%06d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
     }
 
@@ -249,8 +260,6 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
 
     free(path_original);
     free(path_destino);
-    //faltaria hacer los casos por si no funciona
-    log_debug(storage_logger,"##<%d> - Tag creado <%s>:<%s>",query_id,file_destino,tag_destino);
     return ALL_OK;
 }
 
@@ -282,21 +291,29 @@ op_code commit_tag(char* nombre_file,char* tag){
         return NO_OK;
 }
 
-op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** contenido){
+op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** contenido){
     char* path_tag = obtener_path_tag(nombre_file,tag);
-    if(existe_directorio(path_tag)==false)
+    if(!existe_directorio(path_tag)){
         return NO_FILE;
-    char path_bloque[PATH_MAX];
-    snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat",path_tag,numero_bloque);
-    if(existe_archivo(path_bloque)==false)
-        return NO_TAG_STORAGE;
-    *contenido = leer_archivo_completo(path_bloque);
-    if (*contenido == NULL || strlen(*contenido) == 0) {
-    log_warning(storage_logger, "contenido de bloque vacio");
-    return NO_OK;
     }
 
-    log_debug(storage_logger,"##<%d> - Bloque Lógico Leído %s:%s - Número de Bloque: %d ",query_id,nombre_file,tag,numero_bloque);
+    char path_bloque[PATH_MAX];
+    snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat", path_tag, numero_bloque);
+
+    if(!existe_archivo(path_bloque)){
+        return NO_TAG_STORAGE;
+    }
+
+    char key_diccionario[PATH_MAX];
+    snprintf(key_diccionario, PATH_MAX, "%s - %s", nombre_file, tag);
+    pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
+    *contenido = leer_archivo_completo(path_bloque);
+
+    log_debug(storage_logger,"##<%d> - Bloque Lógico Leído %s:%s - Número de Bloque: %d ",query_id, nombre_file, tag, numero_bloque);
+
+    pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
     return ALL_OK;
 }
 
@@ -351,25 +368,23 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         return NO_STORAGE;
     }
 
-    char path_tag[PATH_MAX];
-    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", directorio_raiz, file, tag);
+    char path_file[PATH_MAX];
+    snprintf(path_file, PATH_MAX, "%s/files/%s", directorio_raiz, file);
 
-    if(access(path_tag, F_OK) == -1){
-        log_error(storage_logger, "Error. El tag no existe");
+    char path_tag[PATH_MAX];
+    snprintf(path_tag, PATH_MAX, "%s/%s", path_file, tag);
+
+    if(!existe_directorio(path_tag)){
+        log_error(storage_logger, "Error. La combinacion File: %s - Tag: %s no existe", file, tag);
         return NO_FILE;
     }
 
     char path_bl[PATH_MAX];
     snprintf(path_bl, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, bloque_logico);
 
-    FILE* bl = fopen(path_bl, "r");
-
-    if(bl == NULL){
-        log_error(storage_logger, "Error. El tag %s no tiene el bloque logico %06d", tag, bloque_logico);
-        return NO_OK;
+    if(!existe_archivo(path_bl)){
+        log_error(storage_logger, "Error, el tag %s no tiene el bloque logico %06d", tag, bloque_logico);
     }
-
-    fclose(bl);
 
     char key_diccionario[PATH_MAX];
     snprintf(key_diccionario, PATH_MAX, "%s - %s", file, tag);
@@ -393,16 +408,14 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
         bloque_fisico = asignar_bloque_fisico();
 
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
-
         if(bloque_fisico == -1){
             pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
             return NO_OK;
         }
         
-        linkear_bloques(path_bl, path_bf);
-
         snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+
+        linkear_bloques(path_bl, path_bf);
 
         char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, bloque_logico);
 
@@ -418,27 +431,25 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
         if(stat(path_bf, &info) == -1){
             pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-            log_error(storage_logger, "Error al obtener las estadísticas del bloque fisico");
-            exit(NO_OK);
+            log_error(storage_logger, "Error al obtener las estadísticas del bloque fisico %d", bloque_fisico);
+            exit(EXIT_FAILURE);
         }
 
         log_debug(storage_logger, "LINKS: %d", info.st_nlink);
 
         if(info.st_nlink > 2){
             bloque_fisico = asignar_bloque_fisico();
-            log_debug(storage_logger, "BLOQUE FISICO: %d", bloque_fisico);
-            imprimir_bitmap();
 
-            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+            imprimir_bitmap();
 
             if(bloque_fisico == -1){
                 pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
                 return NO_OK;
             }
 
-            linkear_bloques(path_bl, path_bf);
-
             snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+
+            linkear_bloques(path_bl, path_bf);
 
             char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, bloque_logico);
 
@@ -446,14 +457,15 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             config_save(metadata);
             config_destroy(metadata);
             
-        }
-
-            
+        }            
     }
+
     pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);
     fclose(bf_ptr);
+
     return ALL_OK;
 }
    

@@ -275,4 +275,14 @@ t_buffer* mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
     offset += sizeof(uint32_t);
 
     memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
+
+
+
+}
+
+void destruir_mensaje(t_mensaje* m){
+    if(!m) return;
+    free(m->file_tag);
+    free(m->contenido);
+    free(m);
 }
