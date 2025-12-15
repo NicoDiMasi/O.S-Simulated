@@ -118,18 +118,28 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             //Recibe mensaje de worker
             
             t_buffer* buffer = malloc(sizeof(t_buffer));
-            recv(*socket_worker, &(buffer->size), sizeof(uint32_t), MSG_WAITALL);
+
+            if (recv(*socket_worker, &buffer->size, sizeof(uint32_t), MSG_WAITALL) <= 0){
+                log_error(logger,"Error en Lectura a Master"); //catch de errores
+            }
 
             buffer->stream = malloc(buffer->size);
-            recv(*socket_worker, buffer->stream, buffer->size, MSG_WAITALL);
+
+            if (recv(*socket_worker, buffer->stream, buffer->size, MSG_WAITALL) <= 0){
+                log_error(logger,"Error en Lectura a Master"); //catch de errores
+            }
 
             t_mensaje* mensaje = mensaje_lectura_deserializar(buffer);
-            
+
+            free(buffer->stream);
+            free(buffer);
+
             //busca query para sacarle el socket query
             char *key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
             t_query *query_asociada = dictionary_get(socketWorker_por_query, key);
             pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+            free(key);
 
             if(query_asociada == NULL){
                 log_warning(logger, "En LECTURA A MASTER, no se encontro query asociada al socket de worker.");
@@ -137,16 +147,22 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             }
              
             t_buffer* out = malloc(sizeof(t_buffer));
+            
             mensaje_serializado_lectura(out, mensaje);
 
             t_paquete* paquete = crear_paquete(MENSAJE);
-            paquete->buffer = out;
+            paquete->buffer->size = out->size;
+            paquete->buffer->stream = malloc(out->size);
+            memcpy(paquete->buffer->stream, out->stream, out->size);
+
+            free(out->stream);
+            free(out);
+            destruir_mensaje(mensaje);
+
             pthread_mutex_lock(&mutex_send_worker); // o mutex_send_query
             enviar_paquete(paquete,query_asociada->socket_query);
             pthread_mutex_unlock(&mutex_send_worker);
-
-            /* liberar */
-            free(key);
+            
             eliminar_paquete(paquete);
             break;
         }
@@ -184,9 +200,8 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             list_remove_element(EXEC, query_finalizada);
             pthread_mutex_unlock(&mutex_exec);
 
-
-            pthread_mutex_lock(&mutex_exit);
             set_estado(query_finalizada, 3);
+            pthread_mutex_lock(&mutex_exit);
             list_add(EXIT,query_finalizada);
             pthread_mutex_unlock(&mutex_exit);
 
@@ -225,7 +240,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             memcpy(&mensaje, stream, tamanio_mensaje);
             free(stream);
 
-            pthread_mutex_lock(&mutex_exec);
             char* key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
             t_query* query_recuperada = dictionary_get(socketWorker_por_query, key);
@@ -257,7 +271,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         // Worker Desconexion -> Buscar con socket Worker la query -> Buscar ocn la query el socket Query.
         case WORKER_DESCONECTADO:{  
            
-            pthread_mutex_lock(&mutex_exec);
+
             char* key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
             t_query* query_recuperada = dictionary_get(socketWorker_por_query, key);

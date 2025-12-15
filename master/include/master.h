@@ -128,5 +128,6 @@ bool verifica_query_lista(uint32_t pid, t_list *lista);
 
 //destruccion
 void destruir_entry(char *key, void *value);
+void destruir_mensaje(t_mensaje* m);
 
 #endif /* MASTER_H */
