@@ -35,6 +35,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
     query->prioridad = prioridad;
     query->prioridad_inicial = prioridad;
     query->tiempo_ready = temporal_create();
+    query->cancelada_por_qc = false;
 
     return query;
 }
