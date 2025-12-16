@@ -35,7 +35,7 @@ extern t_log *storage_logger;
 extern t_config *config;
 extern t_config* superblock_config;
 extern uint32_t tam_bloque;
-extern int query_id;
+extern uint32_t query_id;
 extern char* directorio_raiz;
 
 // Semaforos
@@ -160,6 +160,9 @@ int esperar_worker(int socket_servidor);
 
 // Manejar conexion con worker
 void* manejar_worker(void* socket_cliente_ptr);
+
+//Maneja todas las operaciones que llegan desde worker
+void escuchar_operacion(int socket_cliente);
 
 //lee un archivo por completo y devuelve el contenido
 char* leer_archivo_completo(const char*);

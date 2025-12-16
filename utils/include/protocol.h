@@ -46,6 +46,7 @@ typedef enum {
 	READ_BLOCK,
 	ENVIO_BYTES_BLOQUE,
 	DELETE_TAG,
+	TERMINAR_QUERY_STORAGE,
 	//Protocolos de respuestas/errores
 	NO_FILE,
 	FILE_EXIST,

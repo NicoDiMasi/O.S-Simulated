@@ -22,13 +22,13 @@ bool query_interpreter(){
 
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
 
-    if (op == NO_HAY_QUERY) {
-        // no hay laburo espero un toque y vuelvo al while externo
-        usleep(200 * 1000); // 200 ms?
-        free(query->path);
-        free(query);
-        return 1;
-    }
+    // if (op == NO_HAY_QUERY) {
+    //     // no hay laburo espero un toque y vuelvo al while externo
+    //     usleep(200 * 1000); // 200 ms?
+    //     free(query->path);
+    //     free(query);
+    //     return 1;
+    // }
 
     if(op == ENVIO_QUERY_A_WORKER){
         uint32_t buffer_size;
@@ -85,6 +85,9 @@ bool query_interpreter(){
         if(hay_interrupcion())
         {
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
+            t_paquete* paquete_terminal = crear_paquete(TERMINAR_QUERY_STORAGE);
+            enviar_paquete(paquete_terminal,socket_storage);
+            eliminar_paquete(paquete_terminal);
             devolver_query(DEVOLVER_QUERY_A_MASTER);
             break; //sale del while a pedir otra query.
         }
@@ -108,7 +111,9 @@ int procesar_linea(char* linea,int pc){
     //Armo un array con la instruccion (linea)
     separar_segun_delimitador(linea,instruccion," ");
  
-    separar_segun_delimitador(instruccion[1],archivo,":");
+    if(instruccion[0]!= END){
+        separar_segun_delimitador(instruccion[1],archivo,":");
+    }
 
     log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->id,pc,instruccion[0]);
     
@@ -237,7 +242,15 @@ int procesar_linea(char* linea,int pc){
         break;
     case END:
         enviar_paginas_modificadas();
-        devolver_query(FINALIZAR_QUERY_A_MASTER);
+        enviar_handshake(socket_storage,TERMINAR_QUERY_STORAGE);
+        p_instruccion = crear_paquete(FINALIZAR_QUERY_A_MASTER);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
+
+        t_paquete* paquete_master = crear_paquete(FINALIZAR_QUERY_A_MASTER);
+        agregar_uint32_a_paquete(paquete_master,query->id);
+        enviar_paquete(paquete_master,socket_master);
+        eliminar_paquete(paquete_master);
         break;
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);

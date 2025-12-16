@@ -203,7 +203,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
         // Query Estado: EXEC -> EXIT
         // A PARTIR DE "END" EN WORKER 
-        case FINALIZAR_QUERY_A_MASTER: // FALTARIA RECIBIR MOTIVO (LA FUNCION RECIBE UNA QUERY QUE TERMINO DESDE WORKER) LA FUNCION DESENCOLA DE EXEC Y ENCOLA EN END. A LA VEZ LE INDICA A QUERY QUE TERMINE
+        case FINALIZAR_QUERY_A_MASTER: // FALTARIA LA FUNCION DESENCOLA DE EXEC Y ENCOLA EN END. A LA VEZ LE INDICA A QUERY QUE TERMINE
         {
             uint32_t buffer_size;
             recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);

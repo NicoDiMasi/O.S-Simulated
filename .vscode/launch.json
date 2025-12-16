@@ -69,7 +69,7 @@
         "type": "cppdbg",
         "request": "launch",
         "program": "${workspaceFolder}/query/bin/query",
-        "args": ["query.config","FIFO_1","3"],
+        "args": ["query.config","QUERY_TEST","3"],
         "stopAtEntry": false,
         "cwd": "${workspaceFolder}/query",
         "environment": [],
