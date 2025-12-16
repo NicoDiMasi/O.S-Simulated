@@ -11,6 +11,7 @@ int socket_master;
 int socket_storage;
 uint32_t tam_bloque;
 
+
 uint8_t* espacio_memoria;
 uint32_t tam_pagina;
 uint32_t cant_marcos;
@@ -32,6 +33,7 @@ int main(int argc, char* argv[]) {
 
     Worker_ID = (uint32_t) strtol(argv[1], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
+    
 
     inicializar_worker(argv[2]);
     iniciar_memoria(tam_bloque);

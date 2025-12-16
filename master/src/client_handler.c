@@ -46,6 +46,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         case PIDO_QUERY_A_MASTER: //va este
         {
             //gestiona envios actualiza las listas READY-EXEC
+            sem_wait(&sem_hay_queries_ready);
             t_query *query_desencolada = gestiona_envios(alg_planificacion);
 
             if (!query_desencolada) {
@@ -532,9 +533,9 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 }
             
                 log_info(logger, "## Se conecta un Query Control para ejecutar la Query %s con prioridad %d - Id asignado: %d. Nivel multiprocesamiento %d", query_creada->path, query_creada->prioridad, query_creada->pid, cantidad_workers);
-
+                
+                sem_post(&sem_hay_queries_ready);
                 break;
-                //sem_post(&sem_hay_queries_ready);
             }
 
             case QUERY_DESCONECTADA:

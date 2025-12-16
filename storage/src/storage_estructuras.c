@@ -122,12 +122,12 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
     for(int i = 0;cantidad_bloques>=i;i++){
             posicion_bloque = list_get(lista_bloques_ocupados, i);
             //armo leo el directorio physical_blocks para obtener el contenido
-            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%04d.dat",posicion_bloque);
+            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%d.dat",posicion_bloque);
             FILE* archivo_bloque = fopen(ruta_bloque_ocupado,"r");
             fread(&contenido_bloque,1,tam_bloque,archivo_bloque);
             //genero el hash y lo escribo en el archivo
             id = crypto_md5(contenido_bloque,sizeof(tam_bloque));
-            sprintf(mensaje, "%s=block%04d\n",id, i);
+            sprintf(mensaje, "%s=block%d\n",id, i);
             size_t tamanio_texto = strlen(mensaje);
             fseek(ptr_f, 0, SEEK_END);        
             long tamanio_archivo = ftell(ptr_f); 

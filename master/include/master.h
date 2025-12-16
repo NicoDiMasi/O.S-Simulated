@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <semaphore.h>
 #include <sys/socket.h>
 #include <netdb.h>
 
@@ -76,7 +77,7 @@ extern t_dictionary* workerID_por_socketWorker;
 extern int cantidad_workers;
 extern pthread_mutex_t mutex_workers;
 // Semáforo contador: cuántas queries hay en READY
-//extern sem_t sem_hay_queries_ready;
+extern sem_t sem_hay_queries_ready;
 
 // MUTEX para proteger estructuras compartidas (usar pthread_mutex_t)
 extern pthread_mutex_t mutex_ready;         // protege lista READY (lista_ready / cola_ready / READY según algoritmo)
@@ -124,7 +125,7 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
 int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
-void inicializar_estructuras(void);
+void inicializar_estructuras_master(void);
 bool verifica_query_lista(uint32_t pid, t_list *lista);
 
 //destruccion

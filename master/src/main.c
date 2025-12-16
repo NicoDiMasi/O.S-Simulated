@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
 
     int server_fd = iniciar_servidor(puerto_escucha, logger);
 
-    inicializar_estructuras();
+    inicializar_estructuras_master();
     init_sync();  //inicializa los semaforos de la sincronizacion
     while (1)
     {
@@ -43,7 +43,6 @@ int main(int argc, char *argv[])
         {
         case HANDSHAKE_WORKER:
             pthread_t thread_master;
-            
             pthread_create(&thread_master, NULL, manejar_cliente_worker, conexion_puntero);
             pthread_detach(thread_master);
             break;
