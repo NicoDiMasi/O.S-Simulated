@@ -125,11 +125,10 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     char path_tag[MAX_PATH];
     snprintf(path_tag, MAX_PATH, "%s/%s", path_file, nombre_tag);
 
-    if(existe_directorio(path_tag)==false)
+    if(!existe_directorio(path_tag))
         return NO_FILE;
 
     char key_diccionario[MAX_PATH];
-    memset(key_diccionario, 0, MAX_PATH);
     snprintf(key_diccionario, MAX_PATH, "%s - %s", nombre_file, nombre_tag);
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
@@ -271,33 +270,81 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     return ALL_OK;
 }
 
-op_code commit_tag(char* nombre_file,char* tag){
-    char path_tag = obtener_path_tag(nombre_file,tag);
+op_code commit_tag(char* nombre_file, char* tag){
 
-    if(existe_directorio(path_tag)==false)
+    char path_tag[MAX_PATH];
+    snprintf(path_tag, MAX_PATH, "%s/files/%s/%s", directorio_raiz, nombre_file, tag);
+
+    if(!existe_directorio(path_tag)){
         return NO_FILE;
-    
-    char* metadata_path = concatenate(path_tag, "/metadata.config");
+    }
+
+    char key_diccionario[MAX_PATH];
+    snprintf(key_diccionario, MAX_PATH, "%s - %s", nombre_file, tag);
+    pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
+    char metadata_path[MAX_PATH];
+    snprintf(metadata_path, MAX_PATH, "%s/metadata.config", path_tag);
+
     t_config* metadata = config_create(metadata_path);
-    char* estado = config_get_string_value(metadata,"ESTADO");
+
+    char* estado = config_get_string_value(metadata, "ESTADO");
     char** bloques = config_get_array_value(metadata, "BLOCKS");
-    config_destroy(metadata);
-    if(strcmp(estado,"COMMITED")== 0){
-        log_info(storage_logger,"logger ya estaba confirmado");
-        log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
+    int tag_size = config_get_int_value(metadata, "TAMANIO");
+
+    if(!strcmp(estado, "COMMITED")){
+
+        config_destroy(metadata);
+        log_info(storage_logger, "##<%d> - Commit de File:Tag <%s>:<%s>", query_id, nombre_file, tag);
+        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
         return ALL_OK;
-    }else if (strcmp(estado,"WORK_IN_PROGRESS")== 0){
-        // char path_physical[MAX_PATH];
-        // char path_logical[MAX_PATH];
-        // for (int i = 0; bloques[i] != NULL; i++) {
-        // //deberia hacer otro for que vaya de tamanio del bitmap y comparar los hash
-        // int bloque_fisico = atoi(bloques[i]);
-        // snprintf(path_physical, MAX_PATH, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
-        // snprintf(path_logical, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag,i);
-        //}
-        log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
+
+    }else if(!strcmp(estado,"WORK_IN_PROGRESS")){
+
+        char path_bl[MAX_PATH];
+
+        int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+
+        int block_q = (int) ceil((double) tag_size/block_size);
+
+        char* nueva_lista = string_new();
+
+        char* hash_bl;
+
+        char* contenido;
+
+        for(int i = 0; i < block_q; i++){
+            snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
+            contenido = leer_archivo_completo(path_bl);
+            hash_bl = crypto_md5(contenido, block_size);
+
+            int bf = buscar_hash_bloque_fisico(hash_bl, path_bl);
+
+            if(bf == -1){
+                log_error(storage_logger, "Error, no hay bloques fisicos libres para asignarle al bloque logico");
+                return NO_STORAGE;
+            }
+
+            nueva_lista = formatear_lista_config(bf, config_get_string_value(metadata, "BLOCKS"), i);
+
+            config_set_value(metadata, "BLOCKS", nueva_lista);
+            config_save(metadata);
+        }
+
+        config_set_value(metadata, "ESTADO", "COMMITED");
+        config_save(metadata);
+        config_destroy(metadata);
+
+        log_info(storage_logger, "##<%d> - Commit de File:Tag <%s>:<%s>", query_id, nombre_file, tag);
+        
+        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+        free(hash_bl);
+        free(contenido);
+        free(nueva_lista);
         return ALL_OK;
-    }else
+    }
+
+        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
         return NO_OK;
 }
 

@@ -144,6 +144,9 @@ void guardar_diccionario();
 
 // Carga un diccionario guardado previamente en memoria
 void cargar_diccionario();
+
+// Busca en el blocks_hash_index.config algun bloque fisico que tenga el mimso hash que el bloque logico, si no lo encuentra, le asigna uno nuevo y lo ingresa en la config
+buscar_hash_bloque_fisico(char* hash_bl, char* path_bl);
 // =========================================================================================================================================
 
 // storage_conexiones.c

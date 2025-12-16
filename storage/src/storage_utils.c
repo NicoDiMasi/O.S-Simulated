@@ -419,9 +419,68 @@ void cargar_diccionario(){
         }
         pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
         pthread_mutex_init(nuevo_mutex, NULL);
+
+        
         dictionary_put(diccionario_mutex_tags, linea, nuevo_mutex);
     }
 
     free(linea);
     fclose(ptr_file);
+}
+
+int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl){
+
+    char path_hash_index[MAX_PATH];
+    snprintf(path_hash_index, MAX_PATH, "%s/blocks_hash_index.config");
+
+    t_config* blocks_hash = config_create(path_hash_index);
+    
+    char bloque_fisico[20];
+    char path_bf[MAX_PATH];
+
+    int i = 0;
+
+    while(true){
+        snprintf(bloque_fisico, 20, "block%d", i);
+        if(!config_has_property(blocks_hash, bloque_fisico)){
+            break;
+        }
+
+        if(!strcmp(hash_bl, config_get_string_value(blocks_hash, bloque_fisico))){
+            snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, i);
+            char comando[MAX_PATH];
+            snprintf(comando, MAX_PATH, "rm -f %s", path_bl);
+            system(comando);
+            linkear_bloques(path_bl, path_bf);
+            config_destroy(blocks_hash);
+            return i;
+        }
+
+        i++;
+    }
+
+    int bf = asignar_bloque_fisico();
+
+    if(bf == -1){
+        config_destroy(blocks_hash);
+        return -1;
+    }
+
+    snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bf);
+
+    char comando[MAX_PATH];
+    snprintf(comando, MAX_PATH, "rm -f %s", path_bl);
+    system(comando);
+
+    linkear_bloques(path_bl, path_bf);
+
+    snprintf(bloque_fisico, 20, "block%d");
+
+    config_set_value(blocks_hash, bloque_fisico, hash_bl);
+
+    config_save(blocks_hash);
+    
+    config_destroy(blocks_hash);
+
+    return bf;
 }
