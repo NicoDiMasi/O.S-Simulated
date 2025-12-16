@@ -36,7 +36,9 @@ typedef struct {
 
     int socket_query;
     int workerID;
+    bool cancelada_por_qc;
 } t_query;
+
 typedef enum{
     ENCOLAR,
     DESENCOLAR
@@ -66,9 +68,8 @@ extern t_list *READY ; //mutex
 extern t_list *EXEC ; //mutex
 extern t_list *EXIT ; //mutex
 
-extern t_dictionary *socketWorker_por_query ;
-extern t_dictionary *socketQuery_por_query ;
- 
+extern t_dictionary* socketWorker_por_query;
+extern t_dictionary* socketQuery_por_query;
 extern t_dictionary* workerID_por_socketWorker;
  
 // Datos del Worker y planificador
