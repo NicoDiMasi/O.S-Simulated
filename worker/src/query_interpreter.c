@@ -22,14 +22,6 @@ bool query_interpreter(){
 
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
 
-    // if (op == NO_HAY_QUERY) {
-    //     // no hay laburo espero un toque y vuelvo al while externo
-    //     usleep(200 * 1000); // 200 ms?
-    //     free(query->path);
-    //     free(query);
-    //     return 1;
-    // }
-
     if(op == ENVIO_QUERY_A_WORKER){
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
@@ -53,7 +45,7 @@ bool query_interpreter(){
         free(stream);
     }   
 
-    send(socket_storage,&query->id,sizeof(uint32_t),0);
+    send(socket_storage,&(query->id),sizeof(uint32_t),0);
 
     sprintf(query->path, "%s/%s", config_global->path_queries, query->query_name);
     
@@ -242,8 +234,7 @@ int procesar_linea(char* linea,int pc){
         break;
     case END:
         enviar_paginas_modificadas();
-        enviar_handshake(socket_storage,TERMINAR_QUERY_STORAGE);
-        p_instruccion = crear_paquete(FINALIZAR_QUERY_A_MASTER);
+        p_instruccion = crear_paquete(TERMINAR_QUERY_STORAGE);
         enviar_paquete(p_instruccion,socket_storage);
         eliminar_paquete(p_instruccion);
 

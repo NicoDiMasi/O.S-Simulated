@@ -31,11 +31,11 @@ int main(int argc, char* argv[]) {
     config_global = malloc(sizeof(worker_config));
     char* endptr;
 
-    Worker_ID = (uint32_t) strtol(argv[1], &endptr, 10);
+    Worker_ID = (uint32_t) strtol(argv[2], &endptr, 10);
     log_info(logger, "Worker iniciado (ID: %d)", Worker_ID);
     
 
-    inicializar_worker(argv[2]);
+    inicializar_worker(argv[1]);
     iniciar_memoria(tam_bloque);
 
     bool seguir = true;

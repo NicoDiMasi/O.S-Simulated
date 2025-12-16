@@ -39,18 +39,17 @@ void* manejar_worker(void* socket_cliente_ptr) {
 void escuchar_operacion(int socket_cliente){
     recv(socket_cliente,&query_id,sizeof(uint32_t),MSG_WAITALL);
     log_debug(storage_logger,"Recibo la query con ID %d",query_id);
-    t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
-    paquete_de_worker->buffer = malloc(sizeof(t_buffer));
     int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
-    char buffer[1024];
-    int bytes_recibidos;
-
-    (void)buffer;
-    (void)bytes_recibidos;
-
     
     //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
      while(1){
+        t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
+        paquete_de_worker->buffer = malloc(sizeof(t_buffer));
+        char buffer[1024];
+        int bytes_recibidos;
+
+        (void)buffer;
+        (void)bytes_recibidos;
         t_operaciones* operacion = malloc(sizeof(t_operaciones));
         paquete_de_worker->codigo_operacion = recibir_operacion(socket_cliente);
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), MSG_WAITALL);
@@ -248,7 +247,10 @@ void escuchar_operacion(int socket_cliente){
             break; 
         }
         case TERMINAR_QUERY_STORAGE:{
+            log_debug(storage_logger,"se termino la query en ejecucion");
             free(operacion);
+            free(paquete_de_worker->buffer->stream);
+            free(paquete_de_worker->buffer);
             free(paquete_de_worker);
             return;
             break;
@@ -260,5 +262,4 @@ void escuchar_operacion(int socket_cliente){
         }
         free(operacion);
     }
-     free(paquete_de_worker);
 }
