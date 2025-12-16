@@ -40,10 +40,10 @@ void copiar_directorio(const char* origen, const char* destino) {
         if (strcmp(entrada->d_name, ".") == 0 || strcmp(entrada->d_name, "..") == 0)
             continue;
 
-        char ruta_origen[PATH_MAX];
-        char ruta_destino[PATH_MAX];
-        snprintf(ruta_origen, PATH_MAX, "%s/%s", origen, entrada->d_name);
-        snprintf(ruta_destino, PATH_MAX, "%s/%s", destino, entrada->d_name);
+        char ruta_origen[MAX_PATH];
+        char ruta_destino[MAX_PATH];
+        snprintf(ruta_origen, MAX_PATH, "%s/%s", origen, entrada->d_name);
+        snprintf(ruta_destino, MAX_PATH, "%s/%s", destino, entrada->d_name);
 
         struct stat st;
         stat(ruta_origen, &st);
@@ -96,13 +96,13 @@ char* leer_archivo_completo(const char* path) {
 
 char* obtener_path_tag(const char* file,const char* tag){
 
-    char* path_tag = malloc(PATH_MAX);
+    char* path_tag = malloc(MAX_PATH);
     if (path_tag == NULL) {
         perror("malloc");
         return NULL;
     }
 
-    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", directorio_raiz, file, tag);
+    snprintf(path_tag, MAX_PATH, "%s/files/%s/%s", directorio_raiz, file, tag);
     return path_tag;  // el llamador debe hacer free(path_tag)
 }
 
@@ -126,25 +126,27 @@ void copiar_archivo(const char* origen, const char* destino) {
     fclose(dst);
 }
 
-void crear_bloques_logicos(int block_size, char* path_tag, int block_q){
+int crear_bloques_logicos(int block_size, char* path_tag, int block_q, int actual_size){
 
-    char path_physical[PATH_MAX];
-    char path_logical[PATH_MAX];
-    char* metadata_path = concatenate(path_tag, "/metadata.config");
-    t_config* metadata = config_create(metadata_path);
-    int offset = (int) ceil((double) config_get_int_value(metadata, "TAMANIO")/block_size);
-    config_destroy(metadata);
-    free(metadata_path);
-    snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block0.dat", directorio_raiz);
+    char path_physical[MAX_PATH];
+    char path_logical[MAX_PATH];
+    char metadata_path[MAX_PATH];
+
+    int offset = (int) ceil((double) actual_size/block_size);
+   
+
+    snprintf(path_physical, MAX_PATH, "%s/physical_blocks/block0.dat", directorio_raiz);
 
     for (int i = 0; i < block_q; i++) {
-        snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, offset + i);
+        snprintf(path_logical, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, offset + i);
         if (link(path_physical, path_logical) == -1) {
             log_error(storage_logger, "Error al crear los bloques lógicos");
             exit(EXIT_FAILURE);
         }
 
     }
+
+    return offset;
 }
 
 int linkear_bloques(char* path_bl, char* path_bf){
@@ -192,8 +194,8 @@ int asignar_bloque_fisico(void) {
     int cant_bloques = fs_size / block_size;
     int bitmap_bytes = (cant_bloques + 7) / 8;
 
-    char path_bitmap[PATH_MAX];
-    snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin",
+    char path_bitmap[MAX_PATH];
+    snprintf(path_bitmap, MAX_PATH, "%s/bitmap.bin",
              directorio_raiz);
 
     FILE* bitarray = fopen(path_bitmap, "rb+");  // SIEMPRE BINARIO
@@ -291,8 +293,8 @@ char* formatear_lista_config(int nuevo_bloque, char* lista_asignados, int index)
 }
 
 void imprimir_bitmap(void){
-    char path_bitmap[PATH_MAX];
-    snprintf(path_bitmap, PATH_MAX, "%s/bitmap.bin",
+    char path_bitmap[MAX_PATH];
+    snprintf(path_bitmap, MAX_PATH, "%s/bitmap.bin",
              directorio_raiz);
 
     int bitmap_size = (config_get_int_value(superblock_config, "FS_SIZE")
@@ -416,6 +418,7 @@ void cargar_diccionario(){
             linea[l - 1] = '\0';
         }
         pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
+        pthread_mutex_init(nuevo_mutex, NULL);
         dictionary_put(diccionario_mutex_tags, linea, nuevo_mutex);
     }
 

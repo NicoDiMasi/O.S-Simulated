@@ -25,7 +25,7 @@
 
 // Defines operaciones
 #define DEF_METADATA "TAMANIO=0\nBLOCKS=[]\nESTADO=WORK_IN_PROGRESS"
-#define PATH_MAX 300
+#define MAX_PATH 300
 #define BLOCK_MAX 1024
 #define PATH_DICCIONARIO "./Directorios/diccionario.dict"
 
@@ -108,7 +108,7 @@ void imprimir_bitmap(void);
 int asignar_bloque_fisico(void);
 
 // Crea los bloques logicos de para un tag
-void crear_bloques_logicos(int block_size, char* path_tag, int block_q);
+int crear_bloques_logicos(int block_size, char* path_tag, int block_q, int actual_size);
 
 // Determina si un bloque fisico esta referenciado por multiples bloques logicos
 int bloque_fisico_libre(const char* path_bloque);

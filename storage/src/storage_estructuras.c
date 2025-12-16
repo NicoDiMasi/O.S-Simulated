@@ -208,8 +208,8 @@ t_list* esta_ocupado(int cantidad_bloques){
 
     int bitmap_size = cantidad_bloques / 8;
     char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
-    char bitmap_path[PATH_MAX];
-    snprintf(bitmap_path, PATH_MAX, "%s/bitmap.bin", punto_montaje);
+    char bitmap_path[MAX_PATH];
+    snprintf(bitmap_path, MAX_PATH, "%s/bitmap.bin", punto_montaje);
 
     // lock
     FILE* bitmap = fopen(bitmap_path, "r");

@@ -28,9 +28,9 @@ int main(int argc, char* argv[]) {
 
     //Config
     char *config_name = argv[1];
-    char config_path[PATH_MAX];
+    char config_path[MAX_PATH];
 
-    snprintf(config_path,PATH_MAX,"configs/%s",config_name);
+    snprintf(config_path, MAX_PATH, "configs/%s", config_name);
 
     config = config_create(config_path);
     if(config == NULL){
@@ -38,7 +38,6 @@ int main(int argc, char* argv[]) {
         exit(EXIT_FAILURE);
     }
     directorio_raiz = config_get_string_value(config,"PUNTO_MONTAJE");
-
 
     //Estructuras
     char* fresh_start = config_get_string_value(config, "FRESH_START");

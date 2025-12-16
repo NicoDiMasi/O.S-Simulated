@@ -2,10 +2,10 @@
 
 op_code crear_file(char* nombre, char* nombre_tag){
     char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
-    char path[PATH_MAX];
-    char path_tag[PATH_MAX];
-    snprintf(path, PATH_MAX, "%s/files/%s", directorio_raiz, nombre);
-    snprintf(path_tag, PATH_MAX, "%s/files/%s/%s", directorio_raiz, nombre, nombre_tag);
+    char path[MAX_PATH];
+    char path_tag[MAX_PATH];
+    snprintf(path, MAX_PATH, "%s/files/%s", directorio_raiz, nombre);
+    snprintf(path_tag, MAX_PATH, "%s/files/%s/%s", directorio_raiz, nombre, nombre_tag);
     
 
     // Chequeo si existe el file, de no ser asi lo creo
@@ -27,8 +27,8 @@ op_code crear_file(char* nombre, char* nombre_tag){
         exit(NO_OK);
     }
     
-    char logical_blocks[PATH_MAX];
-    snprintf(logical_blocks, PATH_MAX, "%s/logical_blocks", path_tag);
+    char logical_blocks[MAX_PATH];
+    snprintf(logical_blocks, MAX_PATH, "%s/logical_blocks", path_tag);
 
     if(!mkdir(logical_blocks, 0755)){
     } else{
@@ -36,8 +36,8 @@ op_code crear_file(char* nombre, char* nombre_tag){
         exit(NO_OK);
     }
     
-    char path_metadata[PATH_MAX];
-    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+    char path_metadata[MAX_PATH];
+    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
     FILE* metadata = fopen(path_metadata, "w");
 
     if(metadata){
@@ -64,14 +64,14 @@ op_code crear_file(char* nombre, char* nombre_tag){
 
 int truncado_initial_file(void){
 
-    char path_file[PATH_MAX];
-    snprintf(path_file, PATH_MAX, "%s/files/initial_file", directorio_raiz);
+    char path_file[MAX_PATH];
+    snprintf(path_file, MAX_PATH, "%s/files/initial_file", directorio_raiz);
     
-    char path_tag[PATH_MAX];
-    snprintf(path_tag, PATH_MAX, "%s/BASE", path_file);
+    char path_tag[MAX_PATH];
+    snprintf(path_tag, MAX_PATH, "%s/BASE", path_file);
 
-    char path_metadata[PATH_MAX];
-    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+    char path_metadata[MAX_PATH];
+    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
 
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
 
@@ -82,7 +82,7 @@ int truncado_initial_file(void){
     config_save(metadata);
     config_destroy(metadata);
 
-    crear_bloques_logicos(block_size, path_tag, 1);
+    crear_bloques_logicos(block_size, path_tag, 1, 0);
 
     char* ceros = malloc(tam_bloque);
 
@@ -92,13 +92,13 @@ int truncado_initial_file(void){
 
 
 
-    char path_bl[PATH_MAX];
-    snprintf(path_bl, PATH_MAX, "%s/logical_blocks/000000.dat", path_tag);
+    char path_bl[MAX_PATH];
+    snprintf(path_bl, MAX_PATH, "%s/logical_blocks/000000.dat", path_tag);
 
     int bloque_fisico = asignar_bloque_fisico();
 
-    char path_bf[PATH_MAX];
-    snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+    char path_bf[MAX_PATH];
+    snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
     FILE* bf = fopen(path_bf,"w");
 
@@ -119,33 +119,35 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         return NO_OK;
     }
 
-    char path_file[PATH_MAX];
-    snprintf(path_file, PATH_MAX, "%s/files/%s", directorio_raiz, nombre_file);
+    char path_file[MAX_PATH];
+    snprintf(path_file, MAX_PATH, "%s/files/%s", directorio_raiz, nombre_file);
 
-    char path_tag[PATH_MAX];
-    snprintf(path_tag, PATH_MAX, "%s/%s", path_file, nombre_tag);
+    char path_tag[MAX_PATH];
+    snprintf(path_tag, MAX_PATH, "%s/%s", path_file, nombre_tag);
 
     if(existe_directorio(path_tag)==false)
         return NO_FILE;
 
-    char key_diccionario[PATH_MAX];
-    memset(key_diccionario, 0, PATH_MAX);
-    snprintf(key_diccionario, PATH_MAX, "%s - %s", nombre_file, nombre_tag);
+    char key_diccionario[MAX_PATH];
+    memset(key_diccionario, 0, MAX_PATH);
+    snprintf(key_diccionario, MAX_PATH, "%s - %s", nombre_file, nombre_tag);
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
-    char path_metadata[PATH_MAX];
-    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+    char path_metadata[MAX_PATH];
+    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
 
     t_config* metadata = config_create(path_metadata);
 
     int actual_size = config_get_int_value(metadata, "TAMANIO");
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
 
-
+    if(tamanio == actual_size){
+        return ALL_OK;
+    }
 
     if(tamanio == 0){
-        char remove_logical_blocks[PATH_MAX];
-        snprintf(remove_logical_blocks, PATH_MAX, "rm -rf %s/logical_blocks/*", path_tag);
+        char remove_logical_blocks[MAX_PATH];
+        snprintf(remove_logical_blocks, MAX_PATH, "rm -rf %s/logical_blocks/*", path_tag);
         system(remove_logical_blocks);
 
         config_set_value(metadata, "TAMANIO", "0");
@@ -156,9 +158,7 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     }else if(tamanio > actual_size){
         int block_q = (int) ceil((double) (tamanio - actual_size)/block_size);
 
-        crear_bloques_logicos(block_size, path_tag, block_q);
-
-        int index = 0;
+        int index = crear_bloques_logicos(block_size, path_tag, block_q, actual_size);
 
         char* nueva_lista = strdup(config_get_string_value(metadata, "BLOCKS"));
 
@@ -180,12 +180,12 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
         int block_q = (int) ceil((double) (actual_size - tamanio)/block_size);
 
-        char remove_logical_blocks[PATH_MAX];
+        char remove_logical_blocks[MAX_PATH];
         
         char* nueva_lista = strdup(config_get_string_value(metadata, "BLOCKS"));
 
         for(int i = tamanio_lista; i > block_q; i--){
-            snprintf(remove_logical_blocks, PATH_MAX, "rm -f %s/logical_blocks/%06d.dat", path_tag, i - 1);
+            snprintf(remove_logical_blocks, MAX_PATH, "rm -f %s/logical_blocks/%06d.dat", path_tag, i - 1);
             log_debug(storage_logger, "comando = %s", remove_logical_blocks);
             system(remove_logical_blocks);
             char* vieja = nueva_lista;
@@ -207,22 +207,22 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
 op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino){
     
-    char path_org_file[PATH_MAX];
-    snprintf(path_org_file, PATH_MAX, "%s/files/%s", directorio_raiz, nombre_file);
+    char path_org_file[MAX_PATH];
+    snprintf(path_org_file, MAX_PATH, "%s/files/%s", directorio_raiz, nombre_file);
 
     if(!existe_directorio(path_org_file)){
         return NO_FILE;
     }
 
-    char path_dest_file[PATH_MAX];
-    snprintf(path_dest_file, PATH_MAX, "%s/files/%s", directorio_raiz, file_destino);
+    char path_dest_file[MAX_PATH];
+    snprintf(path_dest_file, MAX_PATH, "%s/files/%s", directorio_raiz, file_destino);
     
     if(!existe_directorio(path_dest_file)){
         return NO_FILE;
     }
 
-    char path_org_tag[PATH_MAX];
-    snprintf(path_org_tag, PATH_MAX, "%s/%s", path_org_file, tag_original);
+    char path_org_tag[MAX_PATH];
+    snprintf(path_org_tag, MAX_PATH, "%s/%s", path_org_file, tag_original);
 
     if(!existe_directorio(path_org_tag)){
         return NO_TAG_STORAGE;
@@ -232,26 +232,26 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char* path_tag_destino = obtener_path_tag(file_destino, tag_destino);
     copiar_directorio(path_org_tag, path_tag_destino);
 
-    char path_metadata[PATH_MAX];
-    snprintf(path_metadata,PATH_MAX,"%s/metadata.config", path_tag_destino);
+    char path_metadata[MAX_PATH];
+    snprintf(path_metadata,MAX_PATH,"%s/metadata.config", path_tag_destino);
     t_config* metadata = config_create(path_metadata);
     char* lista_asignados = config_get_string_value(metadata, "BLOCKS");
     
     int i = 0;
     int bloque_fisico;
-    char path_bl_org[PATH_MAX];
-    char path_bl_dest[PATH_MAX];
-    char path_bf[PATH_MAX];
+    char path_bl_org[MAX_PATH];
+    char path_bl_dest[MAX_PATH];
+    char path_bf[MAX_PATH];
 
     while(i <= 10000){
-        snprintf(path_bl_org, PATH_MAX, "%s/logical_blocks/%06d.dat", path_org_file, i);
+        snprintf(path_bl_org, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_file, i);
         FILE* bl_ptr = fopen(path_bl_org, "r");
         if(bl_ptr == NULL){
             break;
         }
         bloque_fisico = bloque_fisico_en_indice(lista_asignados, i);
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
-        snprintf(path_bl_dest, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag_destino, i);
+        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+        snprintf(path_bl_dest, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
         log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%06d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
@@ -260,8 +260,8 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
     pthread_mutex_init(nuevo_mutex, NULL);
 
-    char key_diccionario[PATH_MAX];
-    snprintf(key_diccionario, PATH_MAX, "%s - %s", file_destino, tag_destino);
+    char key_diccionario[MAX_PATH];
+    snprintf(key_diccionario, MAX_PATH, "%s - %s", file_destino, tag_destino);
 
     dictionary_put(diccionario_mutex_tags, key_diccionario, nuevo_mutex);
 
@@ -273,8 +273,10 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
 
 op_code commit_tag(char* nombre_file,char* tag){
     char path_tag = obtener_path_tag(nombre_file,tag);
+
     if(existe_directorio(path_tag)==false)
         return NO_FILE;
+    
     char* metadata_path = concatenate(path_tag, "/metadata.config");
     t_config* metadata = config_create(metadata_path);
     char* estado = config_get_string_value(metadata,"ESTADO");
@@ -285,13 +287,13 @@ op_code commit_tag(char* nombre_file,char* tag){
         log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
         return ALL_OK;
     }else if (strcmp(estado,"WORK_IN_PROGRESS")== 0){
-        // char path_physical[PATH_MAX];
-        // char path_logical[PATH_MAX];
+        // char path_physical[MAX_PATH];
+        // char path_logical[MAX_PATH];
         // for (int i = 0; bloques[i] != NULL; i++) {
         // //deberia hacer otro for que vaya de tamanio del bitmap y comparar los hash
         // int bloque_fisico = atoi(bloques[i]);
-        // snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
-        // snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
+        // snprintf(path_physical, MAX_PATH, "%s/physical_blocks/block%04d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
+        // snprintf(path_logical, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag,i);
         //}
         log_debug(storage_logger,"##<%d> - Commit de File:Tag <%s>:<%s>",query_id,nombre_file,tag);
         return ALL_OK;
@@ -305,15 +307,15 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
         return NO_FILE;
     }
 
-    char path_bloque[PATH_MAX];
-    snprintf(path_bloque,PATH_MAX,"%s/logical_blocks/%06d.dat", path_tag, numero_bloque);
+    char path_bloque[MAX_PATH];
+    snprintf(path_bloque,MAX_PATH,"%s/logical_blocks/%06d.dat", path_tag, numero_bloque);
 
     if(!existe_archivo(path_bloque)){
         return NO_TAG_STORAGE;
     }
 
-    char key_diccionario[PATH_MAX];
-    snprintf(key_diccionario, PATH_MAX, "%s - %s", nombre_file, tag);
+    char key_diccionario[MAX_PATH];
+    snprintf(key_diccionario, MAX_PATH, "%s - %s", nombre_file, tag);
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     *contenido = leer_archivo_completo(path_bloque);
@@ -332,23 +334,23 @@ op_code eliminar_tag(char* nombre_file, char* tag){
     if(existe_directorio(path_tag)==false)
         return NO_FILE;
 
-    char path_metadata[PATH_MAX];
-    snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
+    char path_metadata[MAX_PATH];
+    snprintf(path_metadata,MAX_PATH,"%s/metadata.config",path_tag);
     t_config* metadata = config_create(path_metadata);
 
     char** bloques = config_get_array_value(metadata, "BLOCKS");
     config_destroy(metadata);
-    char path_physical[PATH_MAX];
-    char path_logical[PATH_MAX];
-    char comando[PATH_MAX];
+    char path_physical[MAX_PATH];
+    char path_logical[MAX_PATH];
+    char comando[MAX_PATH];
 
     // Recorre y convierte a int
     for (int i = 0; bloques[i] != NULL; i++) {
         int bloque_fisico = atoi(bloques[i]);
-        snprintf(path_physical, PATH_MAX, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
+        snprintf(path_physical, MAX_PATH, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
         int bloque_libre = bloque_fisico_libre(path_physical);
-        snprintf(path_logical, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag,i);
-        snprintf(comando,PATH_MAX,"rm -f %s",path_logical);
+        snprintf(path_logical, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag,i);
+        snprintf(comando,MAX_PATH,"rm -f %s",path_logical);
         if(bloque_libre == 0){
             
             system(comando);
@@ -365,16 +367,16 @@ op_code eliminar_tag(char* nombre_file, char* tag){
     }
 
     // Elimino el mutex del diccionario
-    char key_diccionario[PATH_MAX];
-    snprintf(key_diccionario, PATH_MAX, "%s - %s", nombre_file, tag);
+    char key_diccionario[MAX_PATH];
+    snprintf(key_diccionario, MAX_PATH, "%s - %s", nombre_file, tag);
     free(dictionary_remove(diccionario_mutex_tags, key_diccionario));
 
     guardar_diccionario();
 
     //elimino el path_metadata
     unlink(path_metadata);
-    char path_dir_log[PATH_MAX];
-    snprintf(path_dir_log, PATH_MAX, "%s/logical_blocks", path_tag);
+    char path_dir_log[MAX_PATH];
+    snprintf(path_dir_log, MAX_PATH, "%s/logical_blocks", path_tag);
     //elimino los directorios restantes
     rmdir(path_dir_log);
     rmdir(path_tag);
@@ -394,30 +396,30 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         return NO_STORAGE;
     }
 
-    char path_file[PATH_MAX];
-    snprintf(path_file, PATH_MAX, "%s/files/%s", directorio_raiz, file);
+    char path_file[MAX_PATH];
+    snprintf(path_file, MAX_PATH, "%s/files/%s", directorio_raiz, file);
 
-    char path_tag[PATH_MAX];
-    snprintf(path_tag, PATH_MAX, "%s/%s", path_file, tag);
+    char path_tag[MAX_PATH];
+    snprintf(path_tag, MAX_PATH, "%s/%s", path_file, tag);
 
     if(!existe_directorio(path_tag)){
         log_error(storage_logger, "Error. La combinacion File: %s - Tag: %s no existe", file, tag);
         return NO_FILE;
     }
 
-    char path_bl[PATH_MAX];
-    snprintf(path_bl, PATH_MAX, "%s/logical_blocks/%06d.dat", path_tag, bloque_logico);
+    char path_bl[MAX_PATH];
+    snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, bloque_logico);
 
     if(!existe_archivo(path_bl)){
         log_error(storage_logger, "Error, el tag %s no tiene el bloque logico %06d", tag, bloque_logico);
     }
 
-    char key_diccionario[PATH_MAX];
-    snprintf(key_diccionario, PATH_MAX, "%s - %s", file, tag);
+    char key_diccionario[MAX_PATH];
+    snprintf(key_diccionario, MAX_PATH, "%s - %s", file, tag);
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
-    char path_metadata[PATH_MAX];
-    snprintf(path_metadata, PATH_MAX, "%s/metadata.config", path_tag);
+    char path_metadata[MAX_PATH];
+    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
 
     t_config* metadata = config_create(path_metadata);
 
@@ -426,7 +428,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         return NO_OK;
     }
 
-    char path_bf[PATH_MAX];
+    char path_bf[MAX_PATH];
     char* array_bloques_char = config_get_string_value(metadata, "BLOCKS");
     int bloque_fisico = bloque_fisico_en_indice(array_bloques_char, bloque_logico);
 
@@ -439,7 +441,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             return NO_OK;
         }
         
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         linkear_bloques(path_bl, path_bf);
 
@@ -451,7 +453,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
     } else{
 
-        snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
         struct stat info;
 
@@ -473,7 +475,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
                 return NO_OK;
             }
 
-            snprintf(path_bf, PATH_MAX, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+            snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
             linkear_bloques(path_bl, path_bf);
 
