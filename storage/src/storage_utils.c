@@ -382,3 +382,43 @@ bool existe_archivo(const char* path) {
     struct stat st;
     return stat(path, &st) == 0 && S_ISREG(st.st_mode);
 }
+
+void guardar_diccionario(){
+
+    pthread_mutex_lock(&mutex_diccionario);
+    t_list* lista_keys = dictionary_keys(diccionario_mutex_tags);
+
+    FILE* ptr_file = fopen(PATH_DICCIONARIO, "w");
+
+    char salto_linea = '\n';
+
+    for(int i = 0; i < list_size(lista_keys); i++){
+        char* key = (char*) list_get(lista_keys, i);
+        fwrite(key, strlen(key), 1, ptr_file);
+        fwrite(&salto_linea, sizeof(char), 1, ptr_file);
+    }
+
+    fclose(ptr_file);
+    pthread_mutex_unlock(&mutex_diccionario);
+
+}
+
+void cargar_diccionario(){
+
+    char* linea = NULL;
+    size_t len = 0;
+
+    FILE* ptr_file = fopen(PATH_DICCIONARIO, "r");
+
+    while(getline(&linea, &len, ptr_file) != -1){
+        size_t l = strlen(linea);
+        if(l > 0 && linea[l - 1] == '\n'){
+            linea[l - 1] = '\0';
+        }
+        pthread_mutex_t* nuevo_mutex = malloc(sizeof(pthread_mutex_t));
+        dictionary_put(diccionario_mutex_tags, linea, nuevo_mutex);
+    }
+
+    free(linea);
+    fclose(ptr_file);
+}

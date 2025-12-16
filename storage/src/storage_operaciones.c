@@ -56,6 +56,8 @@ op_code crear_file(char* nombre, char* nombre_tag){
 
     dictionary_put(diccionario_mutex_tags, key_diccionario, nuevo_mutex);
 
+    guardar_diccionario();
+
     log_debug(storage_logger,"##<%d> - File Creado <%s>:<%s>",query_id,nombre,nombre_tag);
     return ALL_OK;
 }
@@ -226,8 +228,6 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         return NO_TAG_STORAGE;
     }
 
-
-    
     // Copia archivo original en el destino
     char* path_tag_destino = obtener_path_tag(file_destino, tag_destino);
     copiar_directorio(path_org_tag, path_tag_destino);
@@ -262,7 +262,11 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
 
     char key_diccionario[PATH_MAX];
     snprintf(key_diccionario, PATH_MAX, "%s - %s", file_destino, tag_destino);
+
     dictionary_put(diccionario_mutex_tags, key_diccionario, nuevo_mutex);
+
+    guardar_diccionario();
+
     free(path_tag_destino);
     return ALL_OK;
 }
@@ -321,18 +325,23 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
     return ALL_OK;
 }
 
-op_code eliminar_tag(char* nombre_file,char* tag){
-     char* path_tag = obtener_path_tag(nombre_file,tag);
-     if(existe_directorio(path_tag)==false)
+op_code eliminar_tag(char* nombre_file, char* tag){
+
+
+    char* path_tag = obtener_path_tag(nombre_file,tag);
+    if(existe_directorio(path_tag)==false)
         return NO_FILE;
-     char path_metadata[PATH_MAX];
-     snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
-     t_config* metadata = config_create(path_metadata);
-     char** bloques = config_get_array_value(metadata, "BLOCKS");
-     config_destroy(metadata);
-     char path_physical[PATH_MAX];
-     char path_logical[PATH_MAX];
-     char comando[PATH_MAX];
+
+    char path_metadata[PATH_MAX];
+    snprintf(path_metadata,PATH_MAX,"%s/metadata.config",path_tag);
+    t_config* metadata = config_create(path_metadata);
+
+    char** bloques = config_get_array_value(metadata, "BLOCKS");
+    config_destroy(metadata);
+    char path_physical[PATH_MAX];
+    char path_logical[PATH_MAX];
+    char comando[PATH_MAX];
+
     // Recorre y convierte a int
     for (int i = 0; bloques[i] != NULL; i++) {
         int bloque_fisico = atoi(bloques[i]);
@@ -354,6 +363,14 @@ op_code eliminar_tag(char* nombre_file,char* tag){
             return NO_OK;
         }
     }
+
+    // Elimino el mutex del diccionario
+    char key_diccionario[PATH_MAX];
+    snprintf(key_diccionario, PATH_MAX, "%s - %s", nombre_file, tag);
+    free(dictionary_remove(diccionario_mutex_tags, key_diccionario));
+
+    guardar_diccionario();
+
     //elimino el path_metadata
     unlink(path_metadata);
     char path_dir_log[PATH_MAX];
@@ -366,6 +383,11 @@ op_code eliminar_tag(char* nombre_file,char* tag){
 }
 
 op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido){
+
+    if(!strcmp(file, "initial_file")){
+        log_error(storage_logger, "Error, no se puede modificar el archivo inicial");
+        return NO_FILE;
+    }
 
     if(sizeof(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
         log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño del bloque");

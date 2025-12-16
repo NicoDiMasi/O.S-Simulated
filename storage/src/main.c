@@ -8,6 +8,8 @@ char* directorio_raiz;
 
 // Semaforos
 t_dictionary* diccionario_mutex_tags;
+pthread_mutex_t mutex_diccionario;
+pthread_mutex_t mutex_bitmap;
 
 int main(int argc, char* argv[]) {
     
@@ -18,8 +20,11 @@ int main(int argc, char* argv[]) {
 
      if(argc != 2)
         log_error(storage_logger,"parametros erroneos.ingresar unicamente .CONFIG");
-    // Inicializo los semaforos
+    
+        // Inicializo los semaforos
     diccionario_mutex_tags = dictionary_create();
+    pthread_mutex_init(&mutex_diccionario, NULL);
+    pthread_mutex_init(&mutex_bitmap, NULL);
 
     //Config
     char *config_name = argv[1];
@@ -45,21 +50,14 @@ int main(int argc, char* argv[]) {
         crear_initial_file();
     } else{
         inicializar_estructuras(directorio_raiz);
+        cargar_diccionario();
     }
-
-
 
     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
     
     int socket_servidor = iniciar_servidor_storage(puertoEscucha);
     log_info(storage_logger,"Servidor escuchando en puerto %s", puertoEscucha);
-    // espero a que lleguen mensajes de worker
-    // crear_file("prueba", "tag_1_0_0");
-    // truncado_file("prueba", "tag_1_0_0", 129);
-    // escritura_bloque("prueba", "tag_1_0_0", "000001", "HOLA MUNDO");
-    // escritura_bloque("prueba", "tag_1_0_0", "000001", "CHAO");
-    // tag_de_file("prueba","tag_1_0_0","felipe","tag_2_0_0");
-    // escritura_bloque("prueba", "tag_1_0_0", "000001", "1024");
+
     while (1) {
         int cliente_fd = esperar_worker(socket_servidor);
         int* fd_ptr = malloc(sizeof(int));

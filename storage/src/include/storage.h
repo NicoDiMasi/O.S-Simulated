@@ -10,7 +10,6 @@
 #include "../../../utils/include/connections.h"
 #include "../../../utils/include/protocol.h"
 #include <stdio.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -28,6 +27,7 @@
 #define DEF_METADATA "TAMANIO=0\nBLOCKS=[]\nESTADO=WORK_IN_PROGRESS"
 #define PATH_MAX 300
 #define BLOCK_MAX 1024
+#define PATH_DICCIONARIO "./Directorios/diccionario.dict"
 
 // Variables globales
 extern t_log *storageDebugger_logger;
@@ -40,6 +40,8 @@ extern char* directorio_raiz;
 
 // Semaforos
 extern t_dictionary* diccionario_mutex_tags;
+extern pthread_mutex_t mutex_diccionario;
+extern pthread_mutex_t mutex_bitmap;
 
 typedef struct{
 char* name_file;
@@ -136,6 +138,12 @@ int tamanio_lista_blocks(const char* lista_blocks);
 char* eliminar_ultimo_bloque_lista(char* lista);
 
 bool existe_archivo(const char* path);
+
+// Guarda un diccionario en el path especificado
+void guardar_diccionario();
+
+// Carga un diccionario guardado previamente en memoria
+void cargar_diccionario();
 // =========================================================================================================================================
 
 // storage_conexiones.c
