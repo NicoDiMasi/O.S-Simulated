@@ -16,11 +16,19 @@ bool query_interpreter(){
 
     uint32_t protocolo = PIDO_QUERY_A_MASTER;
 
-    send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
+    send(socket_master,&protocolo,sizeof(uint32_t),0);
 
     uint32_t op = recibir_operacion(socket_master);
 
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
+
+    if (op == NO_HAY_QUERY) {
+        // no hay laburo espero un toque y vuelvo al while externo
+        usleep(200 * 1000); // 200 ms?
+        free(query->path);
+        free(query);
+        return 1;
+    }
 
     if(op == ENVIO_QUERY_A_WORKER){
         uint32_t buffer_size;
@@ -45,7 +53,7 @@ bool query_interpreter(){
         free(stream);
     }   
 
-    send(socket_storage,&query->id,sizeof(uint32_t),MSG_WAITALL);
+    send(socket_storage,&query->id,sizeof(uint32_t),0);
 
     sprintf(query->path, "%s/%s", config_global->path_queries, query->query_name);
     
@@ -77,7 +85,8 @@ bool query_interpreter(){
         if(hay_interrupcion())
         {
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
-            devolver_query(DEVOLVER_QUERY_A_MASTER); 
+            devolver_query(DEVOLVER_QUERY_A_MASTER);
+            break; //sale del while a pedir otra query.
         }
     }
     
@@ -350,8 +359,12 @@ void devolver_query(op_code op){
     t_paquete* paquete = crear_paquete(op);
     agregar_uint32_a_paquete(paquete, query->id);
     agregar_uint32_a_paquete(paquete, query->pc);
+    if(op == INTERRUPCION_DESDE_WORKER){
+        char* motivo = "MOTIVO";
+        agregar_a_paquete(paquete, motivo, strlen(motivo) +  1);
+    }
     
-    enviar_paquete(paquete,socket_master);
+    enviar_paquete(paquete, socket_master);
     eliminar_paquete(paquete);
 
 }

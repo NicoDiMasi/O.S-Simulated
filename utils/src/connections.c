@@ -332,7 +332,8 @@ const char *opcode_to_string(op_code code)
         return "WORKER_DESCONECTADO";
     case INTERRUPCION_DESDE_MASTER:
         return "INTERRUPCION_DESDE_MASTER";
-
+    case NO_HAY_QUERY:
+        return "NO_HAY_QUERY";
     // Worker -> Master
     case INTERRUPCION_DESDE_WORKER:
         return "INTERRUPCION_DESDE_WORKER";

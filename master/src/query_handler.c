@@ -40,11 +40,10 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
     return query;
 }
 
+//no usen esta funcion
 void armar_query(uint32_t worker_id)
 {
-
     t_query *query_desencolada = gestiona_envios(alg_planificacion);
-
 
     //esto que hace??
     // if (query_mayor_prioridad != NULL)
@@ -53,9 +52,7 @@ void armar_query(uint32_t worker_id)
     // }
 
     //Asocio el socket Worker con la Query(ID).
-    pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
-    dictionary_put(socketWorker_por_query, string_itoa(worker_id), query_desencolada);
-    pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+
     set_estado(query_desencolada, 2);
     
     pthread_mutex_lock(&mutex_exec);
@@ -178,8 +175,6 @@ t_query *recibir_query(int socket_fd)
 t_query *gestiona_envios(char *alg_planificacion)
 {
     t_query *query_a_desencolar;
-    // esperar que haya ready
-    //sem_wait(&sem_hay_queries_ready);
     if (strcmp(alg_planificacion, "FIFO") == 0){
         pthread_mutex_lock(&mutex_colaready);
         query_a_desencolar = algoritmo_FIFO(DESENCOLAR, NULL);
@@ -188,14 +183,15 @@ t_query *gestiona_envios(char *alg_planificacion)
         pthread_mutex_unlock(&mutex_ready);
         list_remove_element(READY, query_a_desencolar);
         pthread_mutex_unlock(&mutex_ready);
-        // mover a EXEC
+        
         pthread_mutex_lock(&mutex_exec);
         list_add(EXEC, query_a_desencolar);
         pthread_mutex_unlock(&mutex_exec);
+
         return query_a_desencolar;
     }
     else
-    {   
+    {  // PRIORIDADES
         pthread_mutex_lock(&mutex_listaready);
         query_a_desencolar = algoritmo_prioridades(DESENCOLAR, NULL);
         pthread_mutex_unlock(&mutex_listaready);
@@ -203,9 +199,11 @@ t_query *gestiona_envios(char *alg_planificacion)
         pthread_mutex_lock(&mutex_ready);
         list_remove_element(READY, query_a_desencolar);
         pthread_mutex_unlock(&mutex_ready);
+
         pthread_mutex_lock(&mutex_exec);
         list_add(EXEC, query_a_desencolar);
         pthread_mutex_unlock(&mutex_exec);
+
         return query_a_desencolar;
     }
 }
