@@ -401,6 +401,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             pthread_mutex_unlock(&mutex_workers);
 
             log_info(logger, "## Se desconecta el Worker <%d> - Se finaliza la Query <%d> - Cantidad total de Workers: <%d>", worker_id, (query_recuperada->pid), cantidad_workers);
+            return;
             break;
         }
         default:

@@ -215,7 +215,6 @@ void enviar_paginas_modificadas(){
           enviar_pagina_a_storage(pagina_a_enviar);
           pagina_a_enviar->modificado = 0;
           op_code op = recibir_operacion(socket_storage);
-          log_debug(logger, "RESPUESTA DE STORAGE: %s (%d)", opcode_to_string(op),op);
        }
     }
 }

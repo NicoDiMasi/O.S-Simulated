@@ -203,7 +203,7 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
 
         }
         else{
@@ -212,9 +212,9 @@ int procesar_linea(char* linea,int pc){
         }         
         break;
 
-    case FLUSH:  // hay que probar
+    case FLUSH: 
         enviar_paginas_modificadas();
-        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         break;
     case DELETE:
         p_instruccion = crear_paquete(DELETE_TAG);
