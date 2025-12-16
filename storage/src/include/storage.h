@@ -42,6 +42,7 @@ extern char* directorio_raiz;
 extern t_dictionary* diccionario_mutex_tags;
 extern pthread_mutex_t mutex_diccionario;
 extern pthread_mutex_t mutex_bitmap;
+extern pthread_mutex_t mutex_blocks_hash;
 
 typedef struct{
 char* name_file;

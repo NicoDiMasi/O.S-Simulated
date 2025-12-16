@@ -10,6 +10,7 @@ char* directorio_raiz;
 t_dictionary* diccionario_mutex_tags;
 pthread_mutex_t mutex_diccionario;
 pthread_mutex_t mutex_bitmap;
+pthread_mutex_t mutex_blocks_hash;
 
 int main(int argc, char* argv[]) {
     
@@ -25,6 +26,7 @@ int main(int argc, char* argv[]) {
     diccionario_mutex_tags = dictionary_create();
     pthread_mutex_init(&mutex_diccionario, NULL);
     pthread_mutex_init(&mutex_bitmap, NULL);
+    pthread_mutex_init(&mutex_blocks_hash, NULL);
 
     //Config
     char *config_name = argv[1];

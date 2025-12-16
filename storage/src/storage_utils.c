@@ -430,6 +430,8 @@ void cargar_diccionario(){
 
 int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl){
 
+    pthread_mutex_lock(&mutex_blocks_hash);
+
     char path_hash_index[MAX_PATH];
     snprintf(path_hash_index, MAX_PATH, "%s/blocks_hash_index.config");
 
@@ -440,10 +442,16 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl){
 
     int i = 0;
 
-    while(true){
+    int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
+    int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+
+    int blocks_fs = (int) ceil((double) fs_size/block_size);
+
+    while(i < blocks_fs){
         snprintf(bloque_fisico, 20, "block%d", i);
         if(!config_has_property(blocks_hash, bloque_fisico)){
-            break;
+            i++;
+            continue;
         }
 
         if(!strcmp(hash_bl, config_get_string_value(blocks_hash, bloque_fisico))){
@@ -453,16 +461,16 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl){
             system(comando);
             linkear_bloques(path_bl, path_bf);
             config_destroy(blocks_hash);
+            pthread_mutex_unlock(&mutex_blocks_hash);
             return i;
         }
-
-        i++;
     }
 
     int bf = asignar_bloque_fisico();
 
     if(bf == -1){
         config_destroy(blocks_hash);
+        pthread_mutex_unlock(&mutex_blocks_hash);
         return -1;
     }
 
@@ -481,6 +489,8 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl){
     config_save(blocks_hash);
     
     config_destroy(blocks_hash);
+
+    pthread_mutex_unlock(&mutex_blocks_hash);
 
     return bf;
 }
