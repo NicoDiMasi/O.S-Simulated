@@ -122,7 +122,7 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
             void* pagina_bytes = pedir_pagina_a_storage(file, tag, numero_pagina); 
             if (pagina_bytes == NULL) 
                 return respuesta_storage;
-            
+                
             memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
 

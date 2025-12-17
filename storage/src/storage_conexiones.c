@@ -220,7 +220,7 @@ void escuchar_operacion(int socket_cliente){
                 dormir_microsegundos(retardo_accesso_bloque);
                 t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
 
-                agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
+                agregar_a_paquete(paquete_lectura,operacion->contenido, config_get_int_value(superblock_config, "BLOCK_SIZE"));
                 enviar_paquete_debugg(paquete_lectura,socket_cliente);
                 eliminar_paquete(paquete_lectura);
             break;

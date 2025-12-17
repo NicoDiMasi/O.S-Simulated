@@ -209,7 +209,8 @@ void enviar_paquete_debugg(t_paquete *paquete, int socket_cliente)
     void *a_enviar = serializar_paquete(paquete, bytes);
 
     // Sirve para debug visual: te deja ver la estructura exacta que estás mandando por red (byte a byte).
-    printf("[PAQUETE_DEBUGG] op_code = %u, size = %u\n", paquete->codigo_operacion, paquete->buffer->size);
+    // acordate que lo que logea de bytes es el lo que tiene el stream + 12 bytes (3 uint)
+    printf("[PAQUETE_DEBUGG] op_code = %u, size = %u\n", paquete->codigo_operacion , paquete->buffer->size);
     uint8_t *raw = (uint8_t *)a_enviar;
     printf("[PAQUETE_DEBUGG] Bytes enviados (%zu): ", bytes);
     for (size_t i = 0; i < bytes; i++)
@@ -308,6 +309,8 @@ const char *opcode_to_string(op_code code)
         return "HANDSHAKE_STORAGE";
 
     // Query & Master
+    case QUERY_END:
+        return "QUERY_END";
     case CREAR_QUERY_A_MASTER:
         return "CREAR_QUERY_A_MASTER";
     case OK:
