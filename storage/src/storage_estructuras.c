@@ -102,43 +102,13 @@ int crear_bitmap(char* ruta_bitmap, int cantidad_bloques) {
 
 
 int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,char bloques[][tam_bloque]){
-    char* id;
-    char mensaje[50];
-    char ruta_bloque_ocupado[51];
-    char* contenido_bloque;
-    int posicion_bloque;
+
     //reviso que se cree bien el archivo 
-    FILE* ptr_f = fopen(ruta_blocks_hash,"w");
+    FILE* ptr_f = fopen(ruta_blocks_hash, "w");
     if (ptr_f == NULL) {
         log_error(storage_logger,"Error al abrir o crear el archivo!\n");
         return -1; // Indica un error
     }
-    //obtengo la lista de bloques fisicos ocupados y luego lo recorro
-    t_list* lista_bloques_ocupados = esta_ocupado(cantidad_bloques);
-    if(sizeof(lista_bloques_ocupados == 0)){
-        log_warning(storage_logger,"lista de bloques ocupados vacia");
-        return 0;
-    }
-    for(int i = 0;cantidad_bloques>=i;i++){
-            posicion_bloque = list_get(lista_bloques_ocupados, i);
-            //armo leo el directorio physical_blocks para obtener el contenido
-            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%d.dat",posicion_bloque);
-            FILE* archivo_bloque = fopen(ruta_bloque_ocupado,"r");
-            fread(&contenido_bloque,1,tam_bloque,archivo_bloque);
-            //genero el hash y lo escribo en el archivo
-            id = crypto_md5(contenido_bloque,sizeof(tam_bloque));
-            sprintf(mensaje, "%s=block%d\n",id, i);
-            size_t tamanio_texto = strlen(mensaje);
-            fseek(ptr_f, 0, SEEK_END);        
-            long tamanio_archivo = ftell(ptr_f); 
-            ftruncate(ptr_f, tamanio_archivo + tamanio_texto);
-            void* mapeo = mmap(NULL, tamanio_archivo + tamanio_texto, PROT_READ | PROT_WRITE, MAP_SHARED, ptr_f, 0);
-            memcpy((char*)mapeo + tamanio_archivo, mensaje, tamanio_texto);
-            msync(mapeo, tamanio_archivo + tamanio_texto, MS_SYNC);
-            munmap(mapeo, tamanio_archivo + tamanio_texto);
-            fclose(archivo_bloque);
-    }
-    free(id);
     fclose(ptr_f);
 
     return 0;
@@ -207,11 +177,11 @@ char* concatenate(const char* str1, const char* str2) {
 t_list* esta_ocupado(int cantidad_bloques){
 
     int bitmap_size = cantidad_bloques / 8;
-    char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
     char bitmap_path[MAX_PATH];
-    snprintf(bitmap_path, MAX_PATH, "%s/bitmap.bin", punto_montaje);
+    snprintf(bitmap_path, MAX_PATH, "%s/bitmap.bin", directorio_raiz);
 
-    // lock
+    pthread_mutex_lock(&mutex_bitmap);
+
     FILE* bitmap = fopen(bitmap_path, "r");
     char* bitarray = malloc(bitmap_size);
     fseek(bitmap, 0, SEEK_SET);
@@ -220,15 +190,19 @@ t_list* esta_ocupado(int cantidad_bloques){
     
     t_list* lista_ocupados = list_create();
 
-    for(int i = 0; i < cantidad_bloques; i++){
-        if(bitarray_test_bit(bitmap_array, i)){
-            list_add(lista_ocupados, i);
+    for (int i = 0; i < cantidad_bloques; i++) {
+        if (bitarray_test_bit(bitmap_array, i)) {
+            int* bloque = malloc(sizeof(int));
+            *bloque = i;
+            list_add(lista_ocupados, bloque);
         }
     }
+
     
     bitarray_destroy(bitmap_array);
     fclose(bitmap);
-    // unlock
+
+    pthread_mutex_unlock(&mutex_bitmap);
 
     return lista_ocupados;
 }

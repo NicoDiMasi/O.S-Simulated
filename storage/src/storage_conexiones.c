@@ -76,7 +76,7 @@ void escuchar_operacion(int socket_cliente){
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
              
-                usleep(retardo_operacion);
+                dormir_microsegundos(retardo_operacion);
                 enviar_handshake(socket_cliente,crear_file(operacion->name_file,operacion->tag));
             break;
         }
@@ -99,7 +99,7 @@ void escuchar_operacion(int socket_cliente){
 
                 memcpy(&(operacion->tamanio), stream, sizeof(uint32_t));
                 
-                usleep(retardo_operacion);
+                dormir_microsegundos(retardo_operacion);
                 enviar_handshake(socket_cliente,truncado_file(operacion->name_file,operacion->tag,operacion->tamanio));
             break;
         }
@@ -133,7 +133,7 @@ void escuchar_operacion(int socket_cliente){
                 operacion->tag_destino = malloc(operacion->size_tag);
                 memcpy(operacion->tag_destino, stream, operacion->size_tag);
                             
-                usleep(retardo_operacion);
+                dormir_microsegundos(retardo_operacion);
                 enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->file_destino,operacion->tag_destino));
 
             break;
@@ -154,8 +154,8 @@ void escuchar_operacion(int socket_cliente){
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
                 
-                
-                usleep(retardo_operacion);
+                //hay que crear la funcion commit :/
+                dormir_microsegundos(retardo_operacion);
                 enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag));
             break;
         }
@@ -189,8 +189,8 @@ void escuchar_operacion(int socket_cliente){
                 memcpy(operacion->contenido, stream, operacion->size_contenido);
                 stream += operacion->size_contenido;
 
-                usleep(retardo_operacion);
-                usleep(retardo_accesso_bloque);
+                dormir_microsegundos(retardo_operacion);
+                dormir_microsegundos(retardo_accesso_bloque);
                 
 
                 enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido));
@@ -216,8 +216,8 @@ void escuchar_operacion(int socket_cliente){
 
                 memcpy(&(operacion->bloque_logico), stream, sizeof(uint32_t));
 
-                usleep(retardo_operacion);
-                usleep(retardo_accesso_bloque);
+                dormir_microsegundos(retardo_operacion);
+                dormir_microsegundos(retardo_accesso_bloque);
                 t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
 
                 agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
@@ -241,7 +241,7 @@ void escuchar_operacion(int socket_cliente){
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
 
-                usleep(retardo_operacion);
+                dormir_microsegundos(retardo_operacion);
                 //corregir operacion DELTE TAG
                 enviar_handshake(socket_cliente,eliminar_tag(operacion->name_file,operacion->tag));
             break; 

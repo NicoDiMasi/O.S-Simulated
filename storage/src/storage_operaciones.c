@@ -1,7 +1,6 @@
 #include "include/storage.h"
 
 op_code crear_file(char* nombre, char* nombre_tag){
-    char* punto_montaje = config_get_string_value(config, "PUNTO_MONTAJE");
     char path[MAX_PATH];
     char path_tag[MAX_PATH];
     snprintf(path, MAX_PATH, "%s/files/%s", directorio_raiz, nombre);
@@ -28,7 +27,13 @@ op_code crear_file(char* nombre, char* nombre_tag){
     }
     
     char logical_blocks[MAX_PATH];
-    snprintf(logical_blocks, MAX_PATH, "%s/logical_blocks", path_tag);
+    int written = snprintf(logical_blocks, MAX_PATH,
+                       "%s/logical_blocks", path_tag);
+
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }   
 
     if(!mkdir(logical_blocks, 0755)){
     } else{
@@ -37,7 +42,13 @@ op_code crear_file(char* nombre, char* nombre_tag){
     }
     
     char path_metadata[MAX_PATH];
-    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
+
+    written = snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    } 
+
     FILE* metadata = fopen(path_metadata, "w");
 
     if(metadata){
@@ -68,10 +79,18 @@ int truncado_initial_file(void){
     snprintf(path_file, MAX_PATH, "%s/files/initial_file", directorio_raiz);
     
     char path_tag[MAX_PATH];
-    snprintf(path_tag, MAX_PATH, "%s/BASE", path_file);
+    int written = snprintf(path_tag, MAX_PATH, "%s/BASE", path_file);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     char path_metadata[MAX_PATH];
-    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
+    written = snprintf(path_tag, MAX_PATH, "%s/BASE", path_file);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
 
@@ -93,9 +112,15 @@ int truncado_initial_file(void){
 
 
     char path_bl[MAX_PATH];
-    snprintf(path_bl, MAX_PATH, "%s/logical_blocks/000000.dat", path_tag);
+    written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/000000.dat", path_tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     int bloque_fisico = asignar_bloque_fisico();
+
+    log_debug(storage_logger, "Bloque fisico = %d", bloque_fisico);
 
     char path_bf[MAX_PATH];
     snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
@@ -105,9 +130,6 @@ int truncado_initial_file(void){
     fwrite(ceros,tam_bloque,1,bf);
 
     fclose(bf);
-
-    log_debug(storage_logger, "BL = %s - BF = %s", path_bl, path_bf);
-
 
     return ALL_OK;
 }
@@ -123,7 +145,11 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     snprintf(path_file, MAX_PATH, "%s/files/%s", directorio_raiz, nombre_file);
 
     char path_tag[MAX_PATH];
-    snprintf(path_tag, MAX_PATH, "%s/%s", path_file, nombre_tag);
+    int written = snprintf(path_tag, MAX_PATH, "%s/%s", path_file, nombre_tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     if(!existe_directorio(path_tag))
         return NO_FILE;
@@ -133,8 +159,12 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     char path_metadata[MAX_PATH];
-    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
-
+    written = snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
+    
     t_config* metadata = config_create(path_metadata);
 
     int actual_size = config_get_int_value(metadata, "TAMANIO");
@@ -146,7 +176,12 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
     if(tamanio == 0){
         char remove_logical_blocks[MAX_PATH];
-        snprintf(remove_logical_blocks, MAX_PATH, "rm -rf %s/logical_blocks/*", path_tag);
+        written = snprintf(remove_logical_blocks, MAX_PATH, "rm -rf %s/logical_blocks/*", path_tag);
+        if (written < 0 || written >= MAX_PATH) {
+            log_error(storage_logger, "Error, path truncado");
+            exit(EXIT_FAILURE);
+        }
+    
         system(remove_logical_blocks);
 
         config_set_value(metadata, "TAMANIO", "0");
@@ -184,7 +219,12 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         char* nueva_lista = strdup(config_get_string_value(metadata, "BLOCKS"));
 
         for(int i = tamanio_lista; i > block_q; i--){
-            snprintf(remove_logical_blocks, MAX_PATH, "rm -f %s/logical_blocks/%06d.dat", path_tag, i - 1);
+            written = snprintf(remove_logical_blocks, MAX_PATH, "rm -f %s/logical_blocks/%06d.dat", path_tag, i - 1);
+            if (written < 0 || written >= MAX_PATH) {
+                log_error(storage_logger, "Error, path truncado");
+                exit(EXIT_FAILURE);
+            }
+    
             log_debug(storage_logger, "comando = %s", remove_logical_blocks);
             system(remove_logical_blocks);
             char* vieja = nueva_lista;
@@ -221,7 +261,11 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     }
 
     char path_org_tag[MAX_PATH];
-    snprintf(path_org_tag, MAX_PATH, "%s/%s", path_org_file, tag_original);
+    int written = snprintf(path_org_tag, MAX_PATH, "%s/%s", path_org_file, tag_original);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     if(!existe_directorio(path_org_tag)){
         return NO_TAG_STORAGE;
@@ -243,7 +287,11 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char path_bf[MAX_PATH];
 
     while(i <= 10000){
-        snprintf(path_bl_org, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_file, i);
+        written = snprintf(path_bl_org, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_file, i);
+        if (written < 0 || written >= MAX_PATH) {
+            log_error(storage_logger, "Error, path truncado");
+            exit(EXIT_FAILURE);
+        }
         FILE* bl_ptr = fopen(path_bl_org, "r");
         if(bl_ptr == NULL){
             break;
@@ -284,12 +332,15 @@ op_code commit_tag(char* nombre_file, char* tag){
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     char metadata_path[MAX_PATH];
-    snprintf(metadata_path, MAX_PATH, "%s/metadata.config", path_tag);
+    int written = snprintf(metadata_path, MAX_PATH, "%s/metadata.config", path_tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     t_config* metadata = config_create(metadata_path);
 
     char* estado = config_get_string_value(metadata, "ESTADO");
-    char** bloques = config_get_array_value(metadata, "BLOCKS");
     int tag_size = config_get_int_value(metadata, "TAMANIO");
 
     if(!strcmp(estado, "COMMITED")){
@@ -314,11 +365,19 @@ op_code commit_tag(char* nombre_file, char* tag){
         char* contenido;
 
         for(int i = 0; i < block_q; i++){
-            snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
+            written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
+            if (written < 0 || written >= MAX_PATH) {
+                log_error(storage_logger, "Error, path truncado");
+                exit(EXIT_FAILURE);
+            }
+
+            int bf = bloque_fisico_en_indice(config_get_string_value(metadata, "BLOCKS"), i);
+
             contenido = leer_archivo_completo(path_bl);
+
             hash_bl = crypto_md5(contenido, block_size);
 
-            int bf = buscar_hash_bloque_fisico(hash_bl, path_bl);
+            bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bf);
 
             if(bf == -1){
                 log_error(storage_logger, "Error, no hay bloques fisicos libres para asignarle al bloque logico");
@@ -335,9 +394,10 @@ op_code commit_tag(char* nombre_file, char* tag){
         config_save(metadata);
         config_destroy(metadata);
 
+        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
         log_info(storage_logger, "##<%d> - Commit de File:Tag <%s>:<%s>", query_id, nombre_file, tag);
         
-        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
         free(hash_bl);
         free(contenido);
         free(nueva_lista);
@@ -397,7 +457,11 @@ op_code eliminar_tag(char* nombre_file, char* tag){
         snprintf(path_physical, MAX_PATH, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
         int bloque_libre = bloque_fisico_libre(path_physical);
         snprintf(path_logical, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag,i);
-        snprintf(comando,MAX_PATH,"rm -f %s",path_logical);
+        int written = snprintf(comando,MAX_PATH,"rm -f %s",path_logical);
+        if (written < 0 || written >= MAX_PATH) {
+            log_error(storage_logger, "Error, path truncado");
+            exit(EXIT_FAILURE);
+        }
         if(bloque_libre == 0){
             
             system(comando);
@@ -447,7 +511,11 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     snprintf(path_file, MAX_PATH, "%s/files/%s", directorio_raiz, file);
 
     char path_tag[MAX_PATH];
-    snprintf(path_tag, MAX_PATH, "%s/%s", path_file, tag);
+    int written = snprintf(path_tag, MAX_PATH, "%s/%s", path_file, tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     if(!existe_directorio(path_tag)){
         log_error(storage_logger, "Error. La combinacion File: %s - Tag: %s no existe", file, tag);
@@ -455,7 +523,12 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     }
 
     char path_bl[MAX_PATH];
-    snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, bloque_logico);
+    written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, bloque_logico);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
+
 
     if(!existe_archivo(path_bl)){
         log_error(storage_logger, "Error, el tag %s no tiene el bloque logico %06d", tag, bloque_logico);
@@ -466,7 +539,11 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     char path_metadata[MAX_PATH];
-    snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
+    written = snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
+    if (written < 0 || written >= MAX_PATH) {
+        log_error(storage_logger, "Error, path truncado");
+        exit(EXIT_FAILURE);
+    }
 
     t_config* metadata = config_create(path_metadata);
 
@@ -510,12 +587,9 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             exit(EXIT_FAILURE);
         }
 
-        log_debug(storage_logger, "LINKS: %d", info.st_nlink);
 
         if(info.st_nlink > 2){
             bloque_fisico = asignar_bloque_fisico();
-
-            imprimir_bitmap();
 
             if(bloque_fisico == -1){
                 pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
@@ -540,6 +614,8 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);
     fclose(bf_ptr);
+
+    cargar_blocks_hash();
 
     return ALL_OK;
 }
