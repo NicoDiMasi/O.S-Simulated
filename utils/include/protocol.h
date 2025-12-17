@@ -15,7 +15,7 @@ typedef enum {
 	MENSAJE,
 	EXIT_QUERY,
 	EXIT_ERROR_QUERY,
-	//QUERY_END,
+	QUERY_END,
 
 	//Master -> Worker
 	ENVIO_QUERY_A_WORKER,

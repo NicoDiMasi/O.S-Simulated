@@ -63,7 +63,10 @@ bool query_interpreter(){
 
     }
     
-
+    int current_line = 0;
+    while (current_line < query->pc && getline(&line, &size, fp) != -1) {
+        current_line++;
+    }
     //proceso linea x linea de la query
     while ((read = getline(&line, &size, fp)) != -1) {
 

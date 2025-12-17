@@ -308,6 +308,8 @@ const char *opcode_to_string(op_code code)
         return "HANDSHAKE_STORAGE";
 
     // Query & Master
+    case QUERY_END:
+        return "QUERY_END";
     case CREAR_QUERY_A_MASTER:
         return "CREAR_QUERY_A_MASTER";
     case OK:

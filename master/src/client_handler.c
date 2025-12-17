@@ -559,10 +559,10 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 }
                 break;
             }
-            // case QUERY_END:{
-            //     seguir = false;
-            //     break;
-            // }
+            case QUERY_END:{
+                seguir = false;
+                break;
+            }
             default:
                 log_warning(logger, "Operación desconocida de Query: %s (%d)", opcode_to_string(op),op);
                 seguir = false;
@@ -572,7 +572,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
         // Limpieza final: sacar de la lista, cerrar socket, liberar puntero
         close(socket_query);
-        free(*socket_query);
+        //free(*socket_query);
         return NULL;
 }       
 
@@ -638,5 +638,6 @@ void solicito_desalojo( t_query* query_que_se_desaloja){
      pthread_mutex_unlock(&mutex_dict_workerID_por_socketWorker);      
      enviar_handshake(*socket_worker_desalojo_ptr, INTERRUPCION_DESDE_MASTER);
      log_info(logger, "LA QUERY CON ID %d DESALOJO", query_que_se_desaloja->pid);
+     sem_post(&sem_hay_queries_ready);
 
 }
