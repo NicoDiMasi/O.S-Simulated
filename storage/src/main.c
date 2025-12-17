@@ -52,7 +52,9 @@ int main(int argc, char* argv[]) {
     } else{
         inicializar_estructuras(directorio_raiz);
         cargar_diccionario();
+        cargar_blocks_hash();
     }
+    
 
     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
     
@@ -81,4 +83,5 @@ int main(int argc, char* argv[]) {
 void crear_initial_file(void){
     crear_file("initial_file", "BASE");
     truncado_initial_file();
+    cargar_blocks_hash();
 }

@@ -19,6 +19,7 @@
 #include <fcntl.h>
 #include <dirent.h>
 #include <errno.h>
+#include <time.h>
 
 // Defines connections
 #define BACKLOG SOMAXCONN
@@ -75,7 +76,7 @@ int truncado_initial_file(void);
 op_code tag_de_file(char*,char*,char*,char*);
 
 //hace commit del tag para saber que esta sincronizado con los bloques fisicos
-op_code commit_tag(char*,char*);
+op_code commit_tag(char* nombre_file, char* tag);
 
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
 op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido);
@@ -121,7 +122,7 @@ void eliminar_directorio(char* path);
 void copiar_directorio(const char* origen, const char* destino);
 
 // Modifica el estado de la metadata de un tag
-void modificar_estado(const char* path, const char* nuevo_estado);
+void modificar_estado(char* path, char* nuevo_estado);
 
 // Lee un archivo completo
 char* leer_archivo_completo(const char* path);
@@ -147,7 +148,19 @@ void guardar_diccionario();
 void cargar_diccionario();
 
 // Busca en el blocks_hash_index.config algun bloque fisico que tenga el mimso hash que el bloque logico, si no lo encuentra, le asigna uno nuevo y lo ingresa en la config
-buscar_hash_bloque_fisico(char* hash_bl, char* path_bl);
+int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico);
+
+// Carga todos los bloques en la config de blocks_hash_index.config
+int cargar_blocks_hash(void);
+
+// Comprueba si un bloque fisico esta libre, y de estarlo lo libera en el bitmap
+int liberar_bloque_fisico(const int bloque_fisico);
+
+// Funcion auxiliar para evitar un warning
+void liberar_string(char* str);
+
+// Funcion usleep
+void dormir_microsegundos(useconds_t us);
 // =========================================================================================================================================
 
 // storage_conexiones.c
@@ -163,6 +176,7 @@ void* manejar_worker(void* socket_cliente_ptr);
 
 //lee un archivo por completo y devuelve el contenido
 char* leer_archivo_completo(const char*);
+
 //revisa si existe el FILE:TAG al que se le aplica la operacion
 bool existe_directorio(const char* path);
 // -----------------------------------------------------------------------------------------------------------------------------------------
