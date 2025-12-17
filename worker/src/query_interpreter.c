@@ -16,7 +16,7 @@ bool query_interpreter(){
 
     uint32_t protocolo = PIDO_QUERY_A_MASTER;
 
-    send(socket_master,&protocolo,sizeof(uint32_t),MSG_WAITALL);
+    send(socket_master,&protocolo,sizeof(uint32_t),0);
 
     uint32_t op = recibir_operacion(socket_master);
 
@@ -45,7 +45,7 @@ bool query_interpreter(){
         free(stream);
     }   
 
-    send(socket_storage,&query->id,sizeof(uint32_t),MSG_WAITALL);
+    send(socket_storage,&(query->id),sizeof(uint32_t),0);
 
     sprintf(query->path, "%s/%s", config_global->path_queries, query->query_name);
     
@@ -68,7 +68,7 @@ bool query_interpreter(){
     while ((read = getline(&line, &size, fp)) != -1) {
 
         if(line[0] != '\n'){
-            if(procesar_linea(line,query->pc)==EXIT_SUCCESS)
+            if(procesar_linea(line,query->pc))
                 query->pc++;
             else
                 break; //sale del while
@@ -77,15 +77,19 @@ bool query_interpreter(){
         if(hay_interrupcion())
         {
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
-            devolver_query(DEVOLVER_QUERY_A_MASTER); 
+            t_paquete* paquete_terminal = crear_paquete(TERMINAR_QUERY_STORAGE);
+            enviar_paquete(paquete_terminal,socket_storage);
+            eliminar_paquete(paquete_terminal);
+            devolver_query(DEVOLVER_QUERY_A_MASTER);
+            break; //sale del while a pedir otra query.
         }
     }
     
     free(line);
     fclose(fp);
+    free(query->query_name);
     free(query->path);
     free(query);
-    //tengo que eliminar la tabla de paginas del archivo aca?
     return 1;
 
 } 
@@ -99,7 +103,9 @@ int procesar_linea(char* linea,int pc){
     //Armo un array con la instruccion (linea)
     separar_segun_delimitador(linea,instruccion," ");
  
-    separar_segun_delimitador(instruccion[1],archivo,":");
+    if(instruccion[0]!= END){
+        separar_segun_delimitador(instruccion[1],archivo,":");
+    }
 
     log_info(logger,"## Query %i: FETCH - Program Counter: %i - %s",query->id,pc,instruccion[0]);
     
@@ -122,7 +128,7 @@ int procesar_linea(char* linea,int pc){
             log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }
         break;
 
@@ -140,27 +146,35 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }         
         break;
 
     case WRITE: 
         direccion_base = atoi(instruccion[2]);
         contenido = instruccion[3];
-        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
-        acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
-
+        respuesta = acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
+         if(respuesta==ALL_OK){
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
+        }else{
+            err_instruccion(respuesta);
+            return 1;
+        }      
         break;      
 
     case READ: 
         direccion_base = atoi(instruccion[2]);
         tamanio_lectura = atoi(instruccion[3]); 
-        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        log_info(logger, "## Query %d: Acción: LEER - Dirección Física: %d - Valor: %d bytes.",query->id, direccion_base, tamanio_lectura);
-
-        acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
-
+        respuesta = acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
+        if(respuesta==ALL_OK){
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger, "## Query %d: Acción: LEER - Dirección Física: %d - Valor: %d bytes.",query->id, direccion_base, tamanio_lectura);
+        }
+        else{
+            err_instruccion(respuesta);
+            return 1;
+        }         
         break;        
 
     case TAG:
@@ -183,7 +197,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         } 
         break;
         
@@ -197,18 +211,25 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+
+        }
+        else{
+            err_instruccion(respuesta);
+            return 0;
+        }         
+        break;
+
+    case FLUSH: 
+        respuesta = enviar_paginas_modificadas();
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
 
         }
         else{
             err_instruccion(respuesta);
             return 1;
         }         
-        break;
-
-    case FLUSH:  // hay que probar
-        enviar_paginas_modificadas();
-        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         break;
     case DELETE:
         p_instruccion = crear_paquete(DELETE_TAG);
@@ -223,18 +244,29 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }    
         break;
     case END:
         enviar_paginas_modificadas();
-        devolver_query(FINALIZAR_QUERY_A_MASTER);
+        p_instruccion = crear_paquete(TERMINAR_QUERY_STORAGE);
+        enviar_paquete(p_instruccion,socket_storage);
+        eliminar_paquete(p_instruccion);
+
+        t_paquete* paquete_master = crear_paquete(FINALIZAR_QUERY_A_MASTER);
+        agregar_uint32_a_paquete(paquete_master,query->id);
+        enviar_paquete(paquete_master,socket_master);
+        eliminar_paquete(paquete_master);
         break;
+        // devolver_query(FINALIZAR_QUERY_A_MASTER);
+        // return 0;
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
+        return 0;
     default:
         break;
     }
+    return 1;
 }
 
 
@@ -350,8 +382,11 @@ void devolver_query(op_code op){
     t_paquete* paquete = crear_paquete(op);
     agregar_uint32_a_paquete(paquete, query->id);
     agregar_uint32_a_paquete(paquete, query->pc);
-    
-    enviar_paquete(paquete,socket_master);
+    // if(op == INTERRUPCION_DESDE_WORKER){
+    //     char* motivo = "MOTIVO";
+    //     agregar_a_paquete(paquete, motivo, strlen(motivo) +  1);
+    // } 
+    enviar_paquete(paquete, socket_master);
     eliminar_paquete(paquete);
 
 }

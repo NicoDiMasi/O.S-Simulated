@@ -2,7 +2,7 @@
 #define _POSIX_C_SOURCE 200112L
 
 #include "include/storage.h"
-int query_id;
+uint32_t query_id;
 
 int iniciar_servidor_storage(char *puerto_escucha) {
    int socket_servidor = iniciar_servidor(atoi(puerto_escucha), storage_logger);
@@ -27,29 +27,36 @@ void* manejar_worker(void* socket_cliente_ptr) {
     
     int socket_cliente = *(int*)socket_cliente_ptr;
     send(socket_cliente,&tam_bloque,sizeof(uint32_t),0);
-    recv(socket_cliente,&query_id,sizeof(uint32_t),0);
-    log_debug(storage_logger,"Recibo la query con ID %d",query_id);
-    t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
-    paquete_de_worker->buffer = malloc(sizeof(t_buffer));
+    while(socket_cliente != -1){
+        escuchar_operacion(socket_cliente);
+    }
+    log_info(storage_logger, "Cliente desconectado.");
     free(socket_cliente_ptr);
+    close(socket_cliente);
+    return NULL;
+}
 
-    char buffer[1024];
-    int bytes_recibidos;
-
-    (void)buffer;
-    (void)bytes_recibidos;
-
+void escuchar_operacion(int socket_cliente){
+    recv(socket_cliente,&query_id,sizeof(uint32_t),MSG_WAITALL);
+    log_debug(storage_logger,"Recibo la query con ID %d",query_id);
+    int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
     
     //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
      while(1){
+        t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
+        paquete_de_worker->buffer = malloc(sizeof(t_buffer));
+        char buffer[1024];
+        int bytes_recibidos;
+
+        (void)buffer;
+        (void)bytes_recibidos;
         t_operaciones* operacion = malloc(sizeof(t_operaciones));
-        recv(socket_cliente, &(paquete_de_worker->codigo_operacion), sizeof(uint32_t), 0);
-        recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), 0);
+        paquete_de_worker->codigo_operacion = recibir_operacion(socket_cliente);
+        recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), MSG_WAITALL);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
-        recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, 0);
+        recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, MSG_WAITALL);
         
-        int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
-        int op_code_storage = paquete_de_worker->codigo_operacion;
+        uint32_t op_code_storage = paquete_de_worker->codigo_operacion;
 
         switch (op_code_storage)
         {
@@ -147,8 +154,13 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
                 
+<<<<<<< HEAD
                 //hay que crear la funcion commit :/
                 dormir_microsegundos(retardo_operacion);
+=======
+                
+                usleep(retardo_operacion);
+>>>>>>> f7a504239c6dc954e35c0170fdc60274a16847b0
                 enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag));
             break;
         }
@@ -214,7 +226,7 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
 
                 agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
-                enviar_paquete(paquete_lectura,socket_cliente);
+                enviar_paquete_debugg(paquete_lectura,socket_cliente);
                 eliminar_paquete(paquete_lectura);
             break;
         }
@@ -238,7 +250,16 @@ void* manejar_worker(void* socket_cliente_ptr) {
                 //corregir operacion DELTE TAG
                 enviar_handshake(socket_cliente,eliminar_tag(operacion->name_file,operacion->tag));
             break; 
-        }   
+        }
+        case TERMINAR_QUERY_STORAGE:{
+            log_debug(storage_logger,"se termino la query en ejecucion");
+            free(operacion);
+            free(paquete_de_worker->buffer->stream);
+            free(paquete_de_worker->buffer);
+            free(paquete_de_worker);
+            return;
+            break;
+        } 
         default:
             log_error(storage_logger,"No se reconoce el codigo de operacion");
             abort();
@@ -246,8 +267,4 @@ void* manejar_worker(void* socket_cliente_ptr) {
         }
         free(operacion);
     }
-    free(paquete_de_worker);
-    log_info(storage_logger, "Cliente desconectado.");
-    close(socket_cliente);
-    return NULL;
 }

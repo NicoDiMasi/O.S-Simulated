@@ -21,9 +21,12 @@ void inicializar_worker(char* archivo_config){
 
 void cargar_configuracion_worker(char* archivo_config){
     
+    char config_path[300];
+
+    snprintf(config_path, 300, "configs/%s", archivo_config);
     t_config *config_temp;
 
-	config_temp = config_create(archivo_config);
+	config_temp = config_create(config_path);
 
     if(config_temp == NULL){
         log_error(logger,"El archivo de configuracion no fue creado exitosamente.");

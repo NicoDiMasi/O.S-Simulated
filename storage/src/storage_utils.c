@@ -437,7 +437,14 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico){
 
     pthread_mutex_lock(&mutex_blocks_hash);
 
+<<<<<<< HEAD
     t_config* blocks_hash_config = config_create(path_hash_index);
+=======
+    char path_hash_index[MAX_PATH];
+    snprintf(path_hash_index, MAX_PATH, "%s/blocks_hash_index.config",directorio_raiz);
+
+    t_config* blocks_hash = config_create(path_hash_index);
+>>>>>>> f7a504239c6dc954e35c0170fdc60274a16847b0
     
     if(config_has_property(blocks_hash_config, hash_bl)){
 
@@ -485,6 +492,13 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico){
 
     snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bf);
 
+<<<<<<< HEAD
+=======
+    // char comando[MAX_PATH];
+    // snprintf(comando, MAX_PATH, "rm -f %s", path_bl);
+    // system(comando);
+
+>>>>>>> f7a504239c6dc954e35c0170fdc60274a16847b0
     linkear_bloques(path_bl, path_bf);
 
     liberar_bloque_fisico(bloque_fisico);

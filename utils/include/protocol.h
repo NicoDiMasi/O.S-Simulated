@@ -15,6 +15,7 @@ typedef enum {
 	MENSAJE,
 	EXIT_QUERY,
 	EXIT_ERROR_QUERY,
+	//QUERY_END,
 
 	//Master -> Worker
 	ENVIO_QUERY_A_WORKER,
@@ -24,6 +25,7 @@ typedef enum {
 	RECIBIR_CONTEXTO,
 	WORKER_DESCONECTADO,
 	INTERRUPCION_DESDE_MASTER,
+	NO_HAY_QUERY,
 	// Worker -> Master
 	INTERRUPCION_DESDE_WORKER,
 	
@@ -45,6 +47,7 @@ typedef enum {
 	READ_BLOCK,
 	ENVIO_BYTES_BLOQUE,
 	DELETE_TAG,
+	TERMINAR_QUERY_STORAGE,
 	//Protocolos de respuestas/errores
 	NO_FILE,
 	FILE_EXIST,

@@ -40,11 +40,10 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
     return query;
 }
 
+//no usen esta funcion
 void armar_query(uint32_t worker_id)
 {
-
     t_query *query_desencolada = gestiona_envios(alg_planificacion);
-
 
     //esto que hace??
     // if (query_mayor_prioridad != NULL)
@@ -53,9 +52,7 @@ void armar_query(uint32_t worker_id)
     // }
 
     //Asocio el socket Worker con la Query(ID).
-    pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
-    dictionary_put(socketWorker_por_query, string_itoa(worker_id), query_desencolada);
-    pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+
     set_estado(query_desencolada, 2);
     
     pthread_mutex_lock(&mutex_exec);
@@ -175,41 +172,32 @@ t_query *recibir_query(int socket_fd)
     return query;
 }
 
-t_query *gestiona_envios(char *alg_planificacion)
-{
-    t_query *query_a_desencolar;
-    // esperar que haya ready
-    //sem_wait(&sem_hay_queries_ready);
-    if (strcmp(alg_planificacion, "FIFO") == 0){
-        pthread_mutex_lock(&mutex_colaready);
-        query_a_desencolar = algoritmo_FIFO(DESENCOLAR, NULL);
-        pthread_mutex_unlock(&mutex_colaready);
-        
+t_query* gestiona_envios(char *alg_planificacion) {
+  pthread_mutex_lock(&mutex_ready);
+
+    if (list_is_empty(READY)) {
         pthread_mutex_unlock(&mutex_ready);
-        list_remove_element(READY, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_ready);
-        // mover a EXEC
-        pthread_mutex_lock(&mutex_exec);
-        list_add(EXEC, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_exec);
-        return query_a_desencolar;
+        return NULL;
     }
+
+    t_query* query;
+
+    if (strcmp(alg_planificacion, "FIFO") == 0)
+        query = algoritmo_FIFO(READY);
     else
-    {   
-        pthread_mutex_lock(&mutex_listaready);
-        query_a_desencolar = algoritmo_prioridades(DESENCOLAR, NULL);
-        pthread_mutex_unlock(&mutex_listaready);
+        query = algoritmo_prioridades(READY);
 
-        pthread_mutex_lock(&mutex_ready);
-        list_remove_element(READY, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_ready);
-        pthread_mutex_lock(&mutex_exec);
-        list_add(EXEC, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_exec);
-        return query_a_desencolar;
-    }
+    pthread_mutex_unlock(&mutex_ready);
+
+    if (query == NULL)
+        return NULL;
+
+    pthread_mutex_lock(&mutex_exec);
+    list_add(EXEC, query);
+    pthread_mutex_unlock(&mutex_exec);
+
+    return query;
 }
-
 
 // ------------ LIBERAR QUERY ------------
 void liberar_query(t_query *query)
@@ -278,10 +266,20 @@ void mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
     memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
 
 }
-
 void destruir_mensaje(t_mensaje* m){
     if(!m) return;
     free(m->file_tag);
     free(m->contenido);
     free(m);
+}
+t_query* obtener_query_por_socket(t_dictionary* diccionario, int socketWorker)
+{
+    char key[20];
+    snprintf(key, sizeof(key), "%d", socketWorker);
+
+    if (!dictionary_has_key(diccionario, key)) {
+        return NULL;
+    }
+
+    return (t_query*) dictionary_get(diccionario, key);
 }

@@ -10,8 +10,8 @@ void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina){
     eliminar_paquete(paquete);
 
     void* pagina = malloc(tam_pagina);
-
-    if (recibir_operacion(socket_storage) == ALL_OK) {
+    uint32_t op = recibir_operacion(socket_storage);
+    if (op == ALL_OK) {
         uint32_t buffer_size;
         recv(socket_storage, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
 
@@ -26,6 +26,7 @@ void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina){
         return pagina;
     }
     else {
+        respuesta_storage = op;
         log_error(logger, "Fallo el pedido de pagina a Storage (Op equivocada)");
         free(pagina);
         return NULL;

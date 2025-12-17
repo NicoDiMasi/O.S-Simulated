@@ -109,6 +109,35 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
         log_error(storage_logger,"Error al abrir o crear el archivo!\n");
         return -1; // Indica un error
     }
+<<<<<<< HEAD
+=======
+    //obtengo la lista de bloques fisicos ocupados y luego lo recorro
+    t_list* lista_bloques_ocupados = esta_ocupado(cantidad_bloques);
+    if(sizeof(lista_bloques_ocupados == 0)){
+        log_warning(storage_logger,"lista de bloques ocupados vacia");
+        return 0;
+    }
+    for(int i = 0;cantidad_bloques>=i;i++){
+            posicion_bloque = list_get(lista_bloques_ocupados, i);
+            //armo leo el directorio physical_blocks para obtener el contenido
+            sprintf(ruta_bloque_ocupado,"/home/utnso/storage/physical_blocks/block%d.dat",posicion_bloque);
+            FILE* archivo_bloque = fopen(ruta_bloque_ocupado,"r");
+            fread(&contenido_bloque,1,tam_bloque,archivo_bloque);
+            //genero el hash y lo escribo en el archivo
+            id = crypto_md5(contenido_bloque,sizeof(tam_bloque));
+            sprintf(mensaje, "%s=block%d\n",id, i);
+            size_t tamanio_texto = strlen(mensaje);
+            fseek(ptr_f, 0, SEEK_END);        
+            long tamanio_archivo = ftell(ptr_f); 
+            ftruncate(ptr_f, tamanio_archivo + tamanio_texto);
+            void* mapeo = mmap(NULL, tamanio_archivo + tamanio_texto, PROT_READ | PROT_WRITE, MAP_SHARED, ptr_f, 0);
+            memcpy((char*)mapeo + tamanio_archivo, mensaje, tamanio_texto);
+            msync(mapeo, tamanio_archivo + tamanio_texto, MS_SYNC);
+            munmap(mapeo, tamanio_archivo + tamanio_texto);
+            fclose(archivo_bloque);
+    }
+    free(id);
+>>>>>>> f7a504239c6dc954e35c0170fdc60274a16847b0
     fclose(ptr_f);
 
     return 0;

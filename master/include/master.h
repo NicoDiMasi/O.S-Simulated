@@ -2,7 +2,7 @@
 #define MASTER_H
 
 /* Requisito para que hints no tire error */
-#define _POSIX_C_SOURCE 200112L
+#define _POSIX_C_SOURCE 200809L
 #include <string.h>
 #include <stdint.h>
 #include <pthread.h>
@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <semaphore.h>
 #include <sys/socket.h>
 #include <netdb.h>
 
@@ -60,10 +61,7 @@ extern t_log *logger;
 
 // Path actual recibido desde el módulo Query
 
-// Listas y colas globales
-extern t_list *lista_ready; // alg prioridades
-extern t_queue *cola_ready ; // alg fifo
-
+// Listas y diccionarios globales
 extern t_list *READY ; //mutex
 extern t_list *EXEC ; //mutex
 extern t_list *EXIT ; //mutex
@@ -76,13 +74,13 @@ extern t_dictionary* workerID_por_socketWorker;
 extern int cantidad_workers;
 extern pthread_mutex_t mutex_workers;
 // Semáforo contador: cuántas queries hay en READY
-//extern sem_t sem_hay_queries_ready;
+extern sem_t sem_hay_queries_ready;
 
 // MUTEX para proteger estructuras compartidas (usar pthread_mutex_t)
 extern pthread_mutex_t mutex_ready;         // protege lista READY (lista_ready / cola_ready / READY según algoritmo)
 extern pthread_mutex_t mutex_exec;          // protege lista EXEC
 extern pthread_mutex_t mutex_exit;          // protege lista EXIT
-
+extern pthread_mutex_t mutex_auxiliar;
 // Si usás colas/listas separadas para FIFO/prioridades
 extern pthread_mutex_t mutex_colaready;     // protege cola_ready
 extern pthread_mutex_t mutex_listaready;    // protege lista_ready
@@ -96,18 +94,15 @@ extern pthread_mutex_t mutex_dict_workerID_por_socketWorker;
 t_paquete* recibir_paquete(int socket_cliente);
 
 // Algoritmos de planificacion
-t_query* algoritmo_FIFO(alg_accion accion, t_query* query);
-t_query* algoritmo_prioridades(alg_accion accion, t_query *query);
-
+t_query* algoritmo_FIFO(t_list* ready);
+t_query* algoritmo_prioridades(t_list* ready);
 /* Manejo de clientes */
 void* manejar_cliente_worker(void* socket_cliente_ptr);
 void* manejar_cliente_query(void* socket_cliente_ptr);
-
 /* Envío/recepción de query por socket */
 void enviar_query(int socket_fd, t_query* query);
 t_query* recibir_query(int socket_fd);
 t_query* gestiona_envios(char *alg_planificacion);
-
 /* Serialización */
 void serializar_query(t_paquete* paquete, t_query* query);
 t_query* deserializar_query(t_buffer* buffer);
@@ -124,9 +119,15 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad);
 void liberar_query(t_query* query);
 t_query *buscar_query_por_pid(t_list *lista,uint32_t pid);
 int obtener_socket_por_queryid(t_dictionary *dict, uint32_t query_id);
-void inicializar_estructuras(void);
+void inicializar_estructuras_master(void);
 bool verifica_query_lista(uint32_t pid, t_list *lista);
 
+//Desalojo
+bool ejecuta_desalojo(t_query* query_que_recien_entra);
+t_query* busco_victima_desalojo(t_query* query);
+void solicito_desalojo( t_query* query_que_se_desaloja);
+
+t_query* obtener_query_por_socket(t_dictionary* diccionario, int socketWorker);
 //destruccion
 void destruir_entry(char *key, void *value);
 void destruir_mensaje(t_mensaje* m);

@@ -121,6 +121,7 @@ void esperar_master(int socket_master){
                 char* mensaje = malloc(mensaje_size); //hacerle free dsp
                 memcpy(mensaje, stream + desplazamiento, mensaje_size);
                 log_info(query_logger, "## Query Finalizada - %s", mensaje);
+                //enviar_handshake(socket_master,QUERY_END);
                 free(stream);
                 free(mensaje);
                 return; // Salta al final para terminar

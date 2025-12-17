@@ -2,7 +2,7 @@
 
 
 uint32_t acceso_tick = 0;
-
+op_code respuesta_storage = ALL_OK;
 //array dinamico ya que el tam_pagina y tam_memoria puede cambiar
 entrada_pagina_t** marcos_ocupados = NULL;
 
@@ -21,9 +21,9 @@ void iniciar_memoria(uint32_t tam_bloque_storage){
 }
 
 //pensar donde se hace el list_destroy_and_destroy_elements(lista, free); para la tabla de paginas con cada proceso. ELIMINAR ESTE COMENTARIO UNA VEZ SOLUCIONADO
-void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, uint32_t tamanio_lectura, char* contenido_escritura){
+op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, uint32_t tamanio_lectura, char* contenido_escritura){
 
-
+    
     char clave[140];
     snprintf(clave, sizeof(clave), "%s:%s", file, tag);
     //log_debug(logger,"%s",clave);   
@@ -104,23 +104,25 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
 
                 log_info(logger, "## Query %d: Se reemplaza la página %s:%s/%d por la %s:%s/%d", query->id, victima->file, victima->tag, victima->nro_pagina, pagina->file,pagina->tag,pagina->nro_pagina);
 
-                log_info(logger, "## Query %d: Se libera el Marco: %d perteneciente al - File: %s - Tag: %s", query->id, marco, victima->file, victima->tag);
-
                 if(victima->modificado){
                     enviar_pagina_a_storage(victima);
+                    respuesta_storage = recibir_operacion(socket_storage);
                     victima->modificado = 0;
                 }
+                if(respuesta_storage != ALL_OK)
+                    return respuesta_storage;
+                
                 pagina->marco = marco;
                 pagina->presente = true;
                 marcos_ocupados[marco] = pagina;
+                log_info(logger, "## Query %d: Se libera el Marco: %d perteneciente al - File: %s - Tag: %s", query->id, marco, victima->file, victima->tag);
             }
             //Al haber pagefault, necesito pedirle los bytes de la pagina en cuestion a Storage.
             //log_debug(logger,"%d",numero_pagina);
             void* pagina_bytes = pedir_pagina_a_storage(file, tag, numero_pagina); 
-            if (pagina_bytes == NULL) {
-                log_error(logger, "No se pudo obtener pagina %u de %s:%s", numero_pagina, file, tag);
-                abort(); // o ver que hacer si llega el caso.
-            }
+            if (pagina_bytes == NULL) 
+                return respuesta_storage;
+            
             memcpy(espacio_memoria + (marco * tam_pagina), pagina_bytes, tam_pagina);
             free(pagina_bytes);
 
@@ -168,6 +170,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
             default:
                 break;
             }
+        return respuesta_storage;
     }
     //le mando a master
     if(op == LECTURA){
@@ -204,7 +207,7 @@ void acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code op, 
     //
     //Destructor (list_destroy_and_destroy_elements).
 
-void enviar_paginas_modificadas(){
+op_code enviar_paginas_modificadas(){
     for (int i = 0; i < cant_marcos ; i++) {
        entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
        if (pagina_a_enviar == NULL)
@@ -215,9 +218,13 @@ void enviar_paginas_modificadas(){
           enviar_pagina_a_storage(pagina_a_enviar);
           pagina_a_enviar->modificado = 0;
           op_code op = recibir_operacion(socket_storage);
-          log_debug(logger, "RESPUESTA DE STORAGE: %s (%d)", opcode_to_string(op),op);
+          if(op != ALL_OK){
+            respuesta_storage = op;
+            break;
+          }
        }
     }
+    return respuesta_storage;
 }
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t* tabla_paginas, uint32_t n_pagina) {
