@@ -31,7 +31,6 @@
 #define PATH_DICCIONARIO "./Directorios/diccionario.dict"
 
 // Variables globales
-extern t_log *storageDebugger_logger;
 extern t_log *storage_logger;
 extern t_config *config;
 extern t_config* superblock_config;

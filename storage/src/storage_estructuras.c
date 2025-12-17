@@ -59,10 +59,9 @@ void inicializar_estructuras(char *directorio_raiz){
 int punto_montaje(char* directorio_raiz){
 
     if(access(directorio_raiz, F_OK) != -1) {
-        log_debug(storage_logger,"El directorio ya existe: %s\n", directorio_raiz);
+        log_warning(storage_logger,"El directorio ya existe: %s\n", directorio_raiz);
     } else{
             if (mkdir(directorio_raiz, 0777) == 0) {
-            log_debug(storage_logger,"Directorio creado exitosamente: %s\n", directorio_raiz);
         } else {
             log_error(storage_logger,"Error al crear el directorio");
             return -1;
@@ -87,8 +86,6 @@ int crear_bitmap(char* ruta_bitmap, int cantidad_bloques) {
         fclose(ptr_f);
         return -1;
     }
-
-    log_debug(storage_logger, "PATH = %s", ruta_bitmap);
 
     fwrite(bitmap, 1, bitmap_bytes, ptr_f);
 
@@ -117,10 +114,9 @@ int crear_block_hash(char* ruta_blocks_hash,int cantidad_bloques,int tam_bloque,
 int crear_physical_blocks(char* ruta_physical_blocks,int cantidad_bloques,int tam_bloque){
 
     if(access(ruta_physical_blocks, F_OK) != -1) {
-        log_debug(storage_logger,"El directorio ya existe: %s\n", ruta_physical_blocks);
+        log_warning(storage_logger,"El directorio ya existe: %s\n", ruta_physical_blocks);
     } else{
         if (mkdir(ruta_physical_blocks, 0777) == 0) {
-            log_debug(storage_logger,"Directorio creado exitosamente: %s\n", ruta_physical_blocks);
         } else {
             log_error(storage_logger,"Error al crear el directorio");
             return -1;
@@ -151,10 +147,9 @@ int crear_physical_blocks(char* ruta_physical_blocks,int cantidad_bloques,int ta
 int crear_files(char* ruta_files){
 
     if(access(ruta_files, F_OK) != -1) {
-        log_debug(storage_logger,"El directorio ya existe: %s\n", ruta_files);
+        log_warning(storage_logger,"El directorio ya existe: %s\n", ruta_files);
     } else{
             if (mkdir(ruta_files, 0777) == 0) {
-            log_debug(storage_logger,"Directorio creado exitosamente: %s\n", ruta_files);
         } else {
             log_error(storage_logger,"Error al crear el directorio");
             return -1;

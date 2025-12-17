@@ -1,6 +1,5 @@
 #include <include/storage.h>
 
-t_log *storageDebugger_logger;
 t_log *storage_logger;
 t_config *config;
 t_config* superblock_config;
@@ -13,11 +12,8 @@ pthread_mutex_t mutex_bitmap;
 pthread_mutex_t mutex_blocks_hash;
 
 int main(int argc, char* argv[]) {
-    
-
     //Loggers
     storage_logger = log_create("storage.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
-    storageDebugger_logger = log_create("storage_debug.log", "STORAGE_LOGGER", true, LOG_LEVEL_DEBUG);
 
      if(argc != 2)
         log_error(storage_logger,"parametros erroneos.ingresar unicamente .CONFIG");
@@ -46,7 +42,6 @@ int main(int argc, char* argv[]) {
     superblock_config = config_create(concatenate(directorio_raiz, "/superblock.config"));
     if(strcmp(fresh_start, "TRUE") == 0){
         borrar_estructuras(directorio_raiz);
-        log_debug(storage_logger,"FRESH_START = TRUE, se borran las estructuras anteriores");
         inicializar_estructuras(directorio_raiz);
         crear_initial_file();
     } else{
@@ -54,7 +49,6 @@ int main(int argc, char* argv[]) {
         cargar_diccionario();
         cargar_blocks_hash();
     }
-    
 
     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
     

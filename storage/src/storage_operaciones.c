@@ -69,7 +69,10 @@ op_code crear_file(char* nombre, char* nombre_tag){
 
     guardar_diccionario();
 
-    log_debug(storage_logger,"##<%d> - File Creado <%s>:<%s>",query_id,nombre,nombre_tag);
+    if(strcmp(nombre, "initial_file")){
+        log_info(storage_logger,"##%d - File Creado %s:%s",query_id,nombre,nombre_tag);
+    }
+
     return ALL_OK;
 }
 
@@ -109,8 +112,6 @@ int truncado_initial_file(void){
         ceros[i]='0';
     }
 
-
-
     char path_bl[MAX_PATH];
     written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/000000.dat", path_tag);
     if (written < 0 || written >= MAX_PATH) {
@@ -119,8 +120,6 @@ int truncado_initial_file(void){
     }
 
     int bloque_fisico = asignar_bloque_fisico();
-
-    log_debug(storage_logger, "Bloque fisico = %d", bloque_fisico);
 
     char path_bf[MAX_PATH];
     snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
@@ -225,7 +224,6 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
                 exit(EXIT_FAILURE);
             }
     
-            log_debug(storage_logger, "comando = %s", remove_logical_blocks);
             system(remove_logical_blocks);
             char* vieja = nueva_lista;
             nueva_lista = eliminar_ultimo_bloque_lista(vieja);
@@ -240,6 +238,8 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
         free(nueva_lista);
     }
     pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
+    log_info(storage_logger, "##%d - File Truncado %s:%s - Tamaño: %d", query_id, nombre_file, nombre_tag, tamanio);
     return ALL_OK;
 
 }
@@ -268,7 +268,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     }
 
     if(!existe_directorio(path_org_tag)){
-        return NO_TAG_STORAGE;
+        return NO_FILE;
     }
 
     // Copia archivo original en el destino
@@ -300,7 +300,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
         snprintf(path_bl_dest, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
-        log_debug(storage_logger,"##<%d> - <%s>:<%s> Se agregó el hard link del bloque lógico <%06d> al bloque físico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
+        log_info(storage_logger,"##<%d> - <%s>:<%s> Se agrego el hard link del bloque lógico <%06d> al bloque fisico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
     }
 
@@ -315,6 +315,9 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     guardar_diccionario();
 
     free(path_tag_destino);
+
+    log_info(storage_logger, "##%d - Tag creado %s:%s", query_id, file_destino, tag_destino);
+
     return ALL_OK;
 }
 
@@ -346,66 +349,66 @@ op_code commit_tag(char* nombre_file, char* tag){
     if(!strcmp(estado, "COMMITED")){
 
         config_destroy(metadata);
-        log_info(storage_logger, "##<%d> - Commit de File:Tag <%s>:<%s>", query_id, nombre_file, tag);
+        log_warning(storage_logger, "##%d - Commit de File:Tag %s:%s ya existe", query_id, nombre_file, tag);
         pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
         return ALL_OK;
 
-    }else if(!strcmp(estado,"WORK_IN_PROGRESS")){
-
-        char path_bl[MAX_PATH];
-
-        int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
-
-        int block_q = (int) ceil((double) tag_size/block_size);
-
-        char* nueva_lista = string_new();
-
-        char* hash_bl;
-
-        char* contenido;
-
-        for(int i = 0; i < block_q; i++){
-            written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
-            if (written < 0 || written >= MAX_PATH) {
-                log_error(storage_logger, "Error, path truncado");
-                exit(EXIT_FAILURE);
-            }
-
-            int bf = bloque_fisico_en_indice(config_get_string_value(metadata, "BLOCKS"), i);
-
-            contenido = leer_archivo_completo(path_bl);
-
-            hash_bl = crypto_md5(contenido, block_size);
-
-            bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bf);
-
-            if(bf == -1){
-                log_error(storage_logger, "Error, no hay bloques fisicos libres para asignarle al bloque logico");
-                return NO_STORAGE;
-            }
-
-            nueva_lista = formatear_lista_config(bf, config_get_string_value(metadata, "BLOCKS"), i);
-
-            config_set_value(metadata, "BLOCKS", nueva_lista);
-            config_save(metadata);
-        }
-
-        config_set_value(metadata, "ESTADO", "COMMITED");
-        config_save(metadata);
-        config_destroy(metadata);
-
-        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-
-        log_info(storage_logger, "##<%d> - Commit de File:Tag <%s>:<%s>", query_id, nombre_file, tag);
-        
-        free(hash_bl);
-        free(contenido);
-        free(nueva_lista);
-        return ALL_OK;
     }
 
-        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-        return NO_OK;
+    char path_bl[MAX_PATH];
+
+    int block_size = config_get_int_value(superblock_config, "BLOCK_SIZE");
+
+    int block_q = (int) ceil((double) tag_size/block_size);
+
+    char* nueva_lista = string_new();
+
+    char* hash_bl;
+
+    char* contenido;
+
+    for(int i = 0; i < block_q; i++){
+        written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
+        if (written < 0 || written >= MAX_PATH) {
+            log_error(storage_logger, "Error, path truncado");
+            exit(EXIT_FAILURE);
+        }
+
+        int bloque_fisico = bloque_fisico_en_indice(config_get_string_value(metadata, "BLOCKS"), i);
+
+        contenido = leer_archivo_completo(path_bl);
+
+        hash_bl = crypto_md5(contenido, block_size);
+
+        int nuevo_bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bloque_fisico);
+
+        if(nuevo_bf == -1){
+            log_error(storage_logger, "Error, no hay bloques fisicos libres para asignarle al bloque logico");
+            return NO_STORAGE;
+        }
+
+        if(nuevo_bf != bloque_fisico){
+            log_info(storage_logger, "##%d - %s:%s Bloque Lógico %06d se reasigna de %d a %d", query_id, nombre_file, tag, i, bloque_fisico, nuevo_bf);
+        }
+
+        nueva_lista = formatear_lista_config(nuevo_bf, config_get_string_value(metadata, "BLOCKS"), i);
+
+        config_set_value(metadata, "BLOCKS", nueva_lista);
+        config_save(metadata);
+    }
+
+    config_set_value(metadata, "ESTADO", "COMMITED");
+    config_save(metadata);
+    config_destroy(metadata);
+
+    pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+
+    log_info(storage_logger, "##%d - Commit de File:Tag %s:%s", query_id, nombre_file, tag);
+    
+    free(hash_bl);
+    free(contenido);
+    free(nueva_lista);
+    return ALL_OK;
 }
 
 op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** contenido){
@@ -427,7 +430,7 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
 
     *contenido = leer_archivo_completo(path_bloque);
 
-    log_debug(storage_logger,"##<%d> - Bloque Lógico Leído %s:%s - Número de Bloque: %d ",query_id, nombre_file, tag, numero_bloque);
+    log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %06d", query_id, nombre_file, tag, numero_bloque);
 
     pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
@@ -465,13 +468,13 @@ op_code eliminar_tag(char* nombre_file, char* tag){
         if(bloque_libre == 0){
             
             system(comando);
-            log_debug(storage_logger,"##<%d> - <%s>:<%s> Se eliminó el hard link del bloque lógico <%d> al bloque físico <%d>",query_id,nombre_file,tag,i,bloque_fisico);
+            log_info(storage_logger,"##%d - %s:%s Se eliminó el hard link del bloque lógico %d al bloque físico %d",query_id,nombre_file,tag,i,bloque_fisico);
         }else if (bloque_libre==1){            
             //lo desvinculo del bloque fisico
             system(comando);
             //libero el espacio que consume (elimino el archivo)
             //tengo que marcar en el bitmap que esta libre
-            log_debug(storage_logger,"##<%d> - <%s>:<%s> Se eliminó el hard link del bloque lógico <%d> al bloque físico <%d>",query_id,nombre_file,tag,i,bloque_fisico);
+            log_info(storage_logger,"##%d - %s:%s Se eliminó el hard link del bloque lógico %d al bloque físico %d",query_id,nombre_file,tag,i,bloque_fisico);
         }else{
             return NO_OK;
         }
@@ -491,7 +494,7 @@ op_code eliminar_tag(char* nombre_file, char* tag){
     //elimino los directorios restantes
     rmdir(path_dir_log);
     rmdir(path_tag);
-    log_debug(storage_logger,"##<%d> - Tag Eliminado <%s>:<%s>",query_id,nombre_file,tag);
+    log_info(storage_logger,"##%d - Tag Eliminado %s:%s", query_id, nombre_file,tag);
     return ALL_OK;
 }
 
@@ -616,6 +619,8 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     fclose(bf_ptr);
 
     cargar_blocks_hash();
+
+    log_info(storage_logger, "##%d- Bloque Lógico Escrito %s:%s - Número de Bloque: %06d", query_id, file, tag, bloque_logico);
 
     return ALL_OK;
 }
