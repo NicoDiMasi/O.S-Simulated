@@ -16,8 +16,6 @@ t_dictionary* workerID_por_socketWorker = NULL;
 
 sem_t sem_hay_queries_ready;
 
-int cantidad_workers = 0;
-
 
 // ------------ INICIALIZACIÓN ------------
 

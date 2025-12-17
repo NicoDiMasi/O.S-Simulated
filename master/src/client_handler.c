@@ -1,7 +1,7 @@
 #include <master.h>
 #include <time.h>
 #include <pthread.h>
-bool* adelante;
+int cantidad_workers = 0;
 //reever todo el flujo
 void *manejar_cliente_worker(void *socket_cliente_ptr){
     //al final del hilo debo de hacer free(socket_worker) y nada mas, no destruir el diccionario con free.;
@@ -22,9 +22,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
     pthread_mutex_unlock(&mutex_workers);
     log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d", worker_id, cantidad_workers);
     
-    if (strcat(alg_planificacion, "PRIORIDADES") == 0 && list_size(EXEC) == cantidad_workers){
-        adelante = true;
-    }
     char* key_wID = string_itoa(worker_id); 
     pthread_mutex_lock(&mutex_dict_workerID_por_socketWorker);
     dictionary_put(workerID_por_socketWorker, key_wID, socket_worker);
@@ -182,9 +179,9 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             // pthread_mutex_unlock(&mutex_exec);
             // set_estado(query_a_ejecutar, 2);
             
-            pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
-            t_query* query_a_enviar= obtener_query_por_socket(socketWorker_por_query, socket_worker);
-            pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+            pthread_mutex_lock(&mutex_ready);
+            t_query* query_a_enviar = list_get(READY, 0);
+            pthread_mutex_unlock(&mutex_ready);
             
             pthread_mutex_lock(&mutex_exec);
             list_add(EXEC, query_a_enviar);
@@ -483,15 +480,16 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
                 free(key_skQ);  
                 
-                bool hubo_desalojo = ejecuta_desalojo(query_creada);
-
-                if (!hubo_desalojo) {
+                bool desalojo = ejecuta_desalojo(query_creada);
+                if (desalojo){
+                    log_info(logger, "SE EJECUTO EL DESALOJO");
+                }
+                
                 pthread_mutex_lock(&mutex_ready);
                 list_add(READY, query_creada);
                 pthread_mutex_unlock(&mutex_ready);
 
                 sem_post(&sem_hay_queries_ready);
-                }
                 break;
             }
 
@@ -573,8 +571,8 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
         }   
 
         // Limpieza final: sacar de la lista, cerrar socket, liberar puntero
-        close(*socket_query);
-        free(socket_query);
+        close(socket_query);
+        free(*socket_query);
         return NULL;
 }       
 
@@ -598,34 +596,34 @@ t_paquete *recibir_paquete(int socket_cliente)
     return paquete;
 }
 bool ejecuta_desalojo(t_query* query_que_recien_entra){
- 
-    if(!adelante){
-        log_info(logger, "No hay queries a desalojar");
-        return false;
-    }
-
-    t_query* query_desalojada = busco_victima_desalojo(query_que_recien_entra);
-
-    if(query_desalojada == NULL){
+    if (strcmp(alg_planificacion, "PRIORIDADES") == 0 && list_size(EXEC) == cantidad_workers){
+        t_query* query_desalojada = busco_victima_desalojo(query_que_recien_entra);
+        if(query_desalojada == NULL){
         log_info(logger, "No se encontró víctima para desalojar");
         return false;
+        }
+        solicito_desalojo(query_desalojada);
+       return true;
     }
-
-    solicito_desalojo(query_desalojada);
-    return true;
+    return false;
 }
 t_query* busco_victima_desalojo(t_query* query){ 
-    t_query* query_aux = NULL;
-    
+    t_query* victima = NULL;
+
     pthread_mutex_lock(&mutex_exec);
-    for(int i = 0; i < list_size(EXEC) ; i++){
-      t_query* query_en_ejecucion = list_get(EXEC,i);
-      if (!query_aux || query->prioridad < query_en_ejecucion->prioridad){
-        query_aux = query_en_ejecucion;
-      }
+
+    for(int i = 0; i < list_size(EXEC); i++){
+        t_query* q_exec = list_get(EXEC, i);
+
+        if(q_exec->prioridad > query->prioridad){
+            if(!victima || q_exec->prioridad > victima->prioridad){
+                victima = q_exec;
+            }
+        }
     }
+
     pthread_mutex_unlock(&mutex_exec);
-    return query_aux;
+    return victima;
 }
 
 void solicito_desalojo( t_query* query_que_se_desaloja){

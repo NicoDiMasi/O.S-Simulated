@@ -382,11 +382,10 @@ void devolver_query(op_code op){
     t_paquete* paquete = crear_paquete(op);
     agregar_uint32_a_paquete(paquete, query->id);
     agregar_uint32_a_paquete(paquete, query->pc);
-    if(op == INTERRUPCION_DESDE_WORKER){
-        char* motivo = "MOTIVO";
-        agregar_a_paquete(paquete, motivo, strlen(motivo) +  1);
-    }
-    
+    // if(op == INTERRUPCION_DESDE_WORKER){
+    //     char* motivo = "MOTIVO";
+    //     agregar_a_paquete(paquete, motivo, strlen(motivo) +  1);
+    // } 
     enviar_paquete(paquete, socket_master);
     eliminar_paquete(paquete);
 
