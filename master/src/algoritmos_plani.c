@@ -5,106 +5,42 @@
 
 
 // Algoritmo de planificación con prioridades y aging
-t_query *algoritmo_prioridades(alg_accion accion, t_query *query)
+t_query* algoritmo_prioridades(t_list* ready)
 {
-    switch (accion)
-    {
-    case ENCOLAR:
-    { // Encolar
-        if (lista_ready == NULL)
-            lista_ready = list_create();
-
-        // Insertar ordenado por prioridad inicial
-        int i;
-        for (i = 0; i < list_size(lista_ready); i++)
-        {
-            t_query *otro = list_get(lista_ready, i);
-            if (otro->prioridad_inicial > query->prioridad_inicial)
-            {
-                list_add_in_index(lista_ready, i, query);
-                break;
-            }
-        }
-        if (i == list_size(lista_ready))
-            list_add(lista_ready, query);
-
+    if (list_is_empty(ready))
         return NULL;
-    }
 
-    case DESENCOLAR:
-    {
-        // Desencolar con aging
-        if (lista_ready == NULL || list_is_empty(lista_ready))
-            return NULL;
+    int idx_mejor = 0;
+    t_query* mejor = list_get(ready, 0);
 
-        for (int i = 0; i < list_size(lista_ready); i++)
-        {
-            t_query *query1 = list_get(lista_ready, i);
-            int64_t tiempo_ready = temporal_gettime(query1->tiempo_ready);
+    for (int i = 1; i < list_size(ready); i++) {
+        t_query* query = list_get(ready, i);
 
-            if (tiempo_ready >= tiempo_aging && query1->prioridad_inicial > 0)
-            {
-                // Aging: mejorar prioridad
-                query1->prioridad_inicial--;
-
-                list_remove(lista_ready, i);
-
-                // Reinsertar ordenado
-                bool insertado = false;
-                for (int j = 0; j < list_size(lista_ready); j++)
-                {
-                    t_query *otro = list_get(lista_ready, j);
-                    if (otro->prioridad_inicial > query1->prioridad_inicial)
-                    {
-                        list_add_in_index(lista_ready, j, query);
-                        insertado = true;
-                        break;
-                    }
-                }
-                if (!insertado)
-                    list_add(lista_ready, query1);
-
-                log_info(logger, "Proceso %u mejoró prioridad por aging. Nueva: %u",
-                         query1->pid, query->prioridad_inicial);
-                break; // Solo un cambio por iteración
-            }
+        /* AGING */
+        int64_t tiempo = temporal_gettime(query->tiempo_ready);
+        if (tiempo >= tiempo_aging && query->prioridad > 0) {
+            query->prioridad--;
+            temporal_destroy(query->tiempo_ready);
+            query->tiempo_ready = temporal_create(); // reinicia aging
         }
 
-        t_query *seleccionado = list_remove(lista_ready, 0);
-        temporal_stop(seleccionado->tiempo_ready);
-        int64_t ms = temporal_gettime(seleccionado->tiempo_ready);
-        log_info(logger, "Proceso %u estuvo %ld ms en READY", seleccionado->pid, ms);
-        return seleccionado;
+        /* MENOR número = mayor prioridad */
+        if (query->prioridad < mejor->prioridad) {
+            mejor = query;
+            idx_mejor = i;
+        }
     }
 
-    default:
-        return NULL;
-    }
+    temporal_stop(mejor->tiempo_ready);
+    return list_remove(ready, idx_mejor);
 }
 
 // Devuelve un puntero a t_query cuando desencola, o NULL si solo encolamos
-t_query *algoritmo_FIFO(alg_accion accion, t_query *query)
-{
-    switch (accion)
-    {
-    case ENCOLAR:{// Crear y encolar
-
-        queue_push(cola_ready, query); // ✅ encola el proceso
-        
-
+t_query* algoritmo_FIFO(t_list* ready) {
+    if (list_is_empty(ready))
         return NULL;
-    }
-    case DESENCOLAR: // Desencolar (siguiente a ejecutar)
-    {
-        if (cola_ready == NULL || queue_is_empty(cola_ready)){
-            log_warning(logger,"La cola esta Vacia o no esta creada");
-            return NULL;
-        }
-        t_query *query = queue_pop(cola_ready); // ✅ saca el primero (FIFO)
-        return query;
-    }
 
-    default:
-        return NULL;
-    }
+    t_query* query = list_remove(ready, 0);
+    temporal_stop(query->tiempo_ready);
+    return query;
 }

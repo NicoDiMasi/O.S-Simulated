@@ -1,7 +1,7 @@
 #include <master.h>
 #include <time.h>
 #include <pthread.h>
-
+bool* adelante;
 //reever todo el flujo
 void *manejar_cliente_worker(void *socket_cliente_ptr){
     //al final del hilo debo de hacer free(socket_worker) y nada mas, no destruir el diccionario con free.;
@@ -15,13 +15,16 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         log_error(logger, "No se recibio el Worker-ID correctamente");
         abort();
     }
-
+    
     // Hay query disponible? -> hay worker disponible? -> poner a laburar al worker.
     pthread_mutex_lock(&mutex_workers);
     cantidad_workers++;
     pthread_mutex_unlock(&mutex_workers);
     log_info(logger, "## Se conecta el Worker %d - Cantidad total de Workers: %d", worker_id, cantidad_workers);
- 
+    
+    if (strcat(alg_planificacion, "PRIORIDADES") == 0 && list_size(EXEC) == cantidad_workers){
+        adelante = true;
+    }
     char* key_wID = string_itoa(worker_id); 
     pthread_mutex_lock(&mutex_dict_workerID_por_socketWorker);
     dictionary_put(workerID_por_socketWorker, key_wID, socket_worker);
@@ -140,23 +143,11 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         // Query Estado: EXEC -> READY | EXEC -> EXIT (desconexion de qc)
         //REPUESTA POR INTERRUPCION -> REEVER!
         case DEVOLVER_QUERY_A_MASTER:
-        {
-            char *key_socketWorker = string_itoa(*socket_worker);
-
+        {   
+            char *key = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
-            t_query *query_desolojada_worker = dictionary_get(socketWorker_por_query, key_socketWorker);
+            t_query *query_desolojada_worker = dictionary_get(socketWorker_por_query, key);
             pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
-
-            if (!query_desolojada_worker) {
-                log_error(logger, "DEVOLVER_QUERY: no hay query asociada al socket worker %d", *socket_worker);
-                free(key_socketWorker);
-                break;
-            }
-
-            pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
-            dictionary_remove(socketWorker_por_query, key_socketWorker);
-            pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
-
             uint32_t buffer_size;
             recv(*socket_worker, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
             
@@ -165,6 +156,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             list_remove_element(EXEC, query_desolojada_worker);
             pthread_mutex_unlock(&mutex_exec);
 
+            //Se trae el contexto de desalojo
             void* stream = malloc(buffer_size);
             recv(*socket_worker, stream, buffer_size, MSG_WAITALL);
             uint32_t pid,pc;
@@ -173,32 +165,45 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             desplazamiento += sizeof(uint32_t);
             memcpy(&(pc), stream + desplazamiento, sizeof(uint32_t));
             query_desolojada_worker->pc = pc;
-            free(stream);
-
-            pthread_mutex_lock(&mutex_ready);
-            bool cancelada_por_qc = query_desolojada_worker->cancelada_por_qc;
-            pthread_mutex_unlock(&mutex_ready);
-
-            if(cancelada_por_qc){
-                //Si el Query Control fue cerrado con error, no debo de enviarle nada, solo mandar la query a EXIT.
-                pthread_mutex_lock(&mutex_exit);
-                list_add(EXIT,query_desolojada_worker);
-                pthread_mutex_unlock(&mutex_exit);
-                set_estado(query_desolojada_worker, 3);
-                
-                free(key_socketWorker);
-                break;
-            }
-
+            // query desalojada vuelve a ready
+            set_estado(query_desolojada_worker, 1);
+            temporal_destroy(query_desolojada_worker->tiempo_ready);
+            query_desolojada_worker->tiempo_ready = temporal_create();
             pthread_mutex_lock(&mutex_ready);
             list_add(READY, query_desolojada_worker);
             pthread_mutex_unlock(&mutex_ready);
-            set_estado(query_desolojada_worker, 1);
-            
-            free(key_socketWorker);
-            log_info(logger, "LA QUERY CON ID %d VOLVIO DEL DESALOJO", query_desolojada_worker->pid);
 
-            //DESDE ACA EL WORKER LE VUELVE A PEDIR OTRA QUERY.
+            // //ALTERNATIVA A ARMAR_QUERY, VER DESPUES
+            // //t_query *query_a_ejecutar = gestiona_envios("PRIORIDADES");
+
+            // // se actualiza el estado de la query a ejectura
+            // pthread_mutex_lock(&mutex_exec);
+            // list_add(EXEC, query_a_ejecutar);
+            // pthread_mutex_unlock(&mutex_exec);
+            // set_estado(query_a_ejecutar, 2);
+            
+            pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
+            t_query* query_a_enviar= obtener_query_por_socket(socketWorker_por_query, socket_worker);
+            pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
+            
+            pthread_mutex_lock(&mutex_exec);
+            list_add(EXEC, query_a_enviar);
+            pthread_mutex_unlock(&mutex_exec);
+            set_estado(query_a_enviar, 2);
+            query_a_enviar->workerID = worker_id;
+            t_paquete* paquete1 = crear_paquete(ENVIO_QUERY_A_WORKER);
+            agregar_uint32_a_paquete(paquete1,query_a_enviar->pid);
+            agregar_uint32_a_paquete(paquete1,query_a_enviar->pc);
+            agregar_a_paquete(paquete1,query_a_enviar->path,query_a_enviar->path_length);
+            pthread_mutex_lock(&mutex_send_worker);
+            enviar_paquete(paquete1,*socket_worker);
+            pthread_mutex_unlock(&mutex_send_worker);
+            eliminar_paquete(paquete1);
+
+            //armar_query(worker_id);
+            log_info(logger, "LA QUERY CON ID %d VOLVIO DEL DESALOJO", query_desolojada_worker->pid);
+            free(key);
+            free(stream);
             break;
         }
 
@@ -441,8 +446,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
             case CREAR_QUERY_A_MASTER:
             {
-                // Recibo los datos de la query
-
+                
                 // Recibo el tamaño del buffer
                 uint32_t buffer_size;
                 recv(*socket_query, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
@@ -467,76 +471,27 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
 
                 t_query *query_creada = crear_query(query_path, "READY", prioridad);
                 free(query_path);
-
                 query_creada->socket_query = *socket_query;
-                log_info(logger, "PID DE LA QUERY CREADA: %d", query_creada->pid);
-                //Si todos los workers estan trabajando -> No hay worker disponible -> Hay que verificar si es necesario desalojar.
-                if(strcmp(alg_planificacion, "PRIORIDADES") == 0 && list_size(EXEC) == cantidad_workers){ 
 
-                    t_query* query_en_ejecucion_menor_prioridad =  query_creada;
-                    int n = list_size(EXEC);
-
-                    for(int i = 0; i < n; i++){
-                         pthread_mutex_lock(&mutex_exec);
-                         t_query* query_en_ejecucion = list_get(EXEC,i);
-                         pthread_mutex_unlock(&mutex_exec);
-                      if (query_en_ejecucion_menor_prioridad->prioridad < query_en_ejecucion->prioridad){
-                            query_en_ejecucion_menor_prioridad = query_en_ejecucion;
-                         }
-                    }
-                    //aca es que encontro una query a reemplazar (NO SE MODIFICAN ESTADOS, ESO LO HACE WORKER_HANDLER)
-                    if(query_en_ejecucion_menor_prioridad != query_creada){
-
-                        char* key_wID = string_itoa(query_en_ejecucion_menor_prioridad->workerID);
-                        pthread_mutex_lock(&mutex_dict_workerID_por_socketWorker); 
-                        int* socket_worker_desalojo_ptr = dictionary_get(workerID_por_socketWorker, key_wID);
-                        free(key_wID);
-                        if (!socket_worker_desalojo_ptr) {
-                            log_warning(logger, "No encontré worker %d para desalojar", query_en_ejecucion_menor_prioridad->workerID);
-                        }
-                        pthread_mutex_unlock(&mutex_dict_workerID_por_socketWorker); 
-                        enviar_handshake(*socket_worker_desalojo_ptr, INTERRUPCION_DESDE_MASTER);
-                        log_info(logger, "LA QUERY CON ID %d DESALOJO", query_en_ejecucion_menor_prioridad->pid);
-
-                        break;
-                        }
-                    }
-                 
-                //HASTA ACA VA
-                // UNA VEZ CREADA LA QUERY, ASOCIA SOCKET_QUERY A LA QUERY ENTERA
-
-                char* key_socketQuery = string_itoa(*socket_query); 
-
-                pthread_mutex_lock(&mutex_dict_socketQuery_por_query);
-                dictionary_put(socketQuery_por_query, key_socketQuery, query_creada);
-                pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
-
-                free(key_socketQuery);  
-
-                if (strcmp(alg_planificacion, "FIFO") == 0){
-
-                    pthread_mutex_lock(&mutex_colaready);
-                    algoritmo_FIFO(ENCOLAR, query_creada);
-                    pthread_mutex_lock(&mutex_ready);
-                    list_add(READY,query_creada);
-                    pthread_mutex_unlock(&mutex_ready);
-                    pthread_mutex_unlock(&mutex_colaready);
-                }
-                else if (strcmp(alg_planificacion, "PRIORIDADES") == 0){
-                    pthread_mutex_lock(&mutex_listaready);
-                    algoritmo_prioridades(ENCOLAR, query_creada);
-                    pthread_mutex_lock(&mutex_ready); 
-                    list_add(READY,query_creada);
-                    pthread_mutex_unlock(&mutex_ready);
-                    pthread_mutex_unlock(&mutex_listaready);
-                }
-                else{
-                    log_warning(logger, "Algoritmo desconocido: %s", alg_planificacion);
-                }
-            
                 log_info(logger, "## Se conecta un Query Control para ejecutar la Query %s con prioridad %d - Id asignado: %d. Nivel multiprocesamiento %d", query_creada->path, query_creada->prioridad, query_creada->pid, cantidad_workers);
+                //Si todos los workers estan trabajando -> No hay worker disponible -> Hay que verificar si es necesario desalojar.
+
                 
+                char* key_skQ = string_itoa(*socket_query); 
+                pthread_mutex_lock(&mutex_dict_socketQuery_por_query);
+                dictionary_put(socketQuery_por_query, key_skQ, query_creada);
+                pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
+                free(key_skQ);  
+                
+                bool hubo_desalojo = ejecuta_desalojo(query_creada);
+
+                if (!hubo_desalojo) {
+                pthread_mutex_lock(&mutex_ready);
+                list_add(READY, query_creada);
+                pthread_mutex_unlock(&mutex_ready);
+
                 sem_post(&sem_hay_queries_ready);
+                }
                 break;
             }
 
@@ -641,4 +596,49 @@ t_paquete *recibir_paquete(int socket_cliente)
     recv(socket_cliente, paquete->buffer->stream, paquete->buffer->size, MSG_WAITALL);
 
     return paquete;
+}
+bool ejecuta_desalojo(t_query* query_que_recien_entra){
+ 
+    if(!adelante){
+        log_info(logger, "No hay queries a desalojar");
+        return false;
+    }
+
+    t_query* query_desalojada = busco_victima_desalojo(query_que_recien_entra);
+
+    if(query_desalojada == NULL){
+        log_info(logger, "No se encontró víctima para desalojar");
+        return false;
+    }
+
+    solicito_desalojo(query_desalojada);
+    return true;
+}
+t_query* busco_victima_desalojo(t_query* query){ 
+    t_query* query_aux = NULL;
+    
+    pthread_mutex_lock(&mutex_exec);
+    for(int i = 0; i < list_size(EXEC) ; i++){
+      t_query* query_en_ejecucion = list_get(EXEC,i);
+      if (!query_aux || query->prioridad < query_en_ejecucion->prioridad){
+        query_aux = query_en_ejecucion;
+      }
+    }
+    pthread_mutex_unlock(&mutex_exec);
+    return query_aux;
+}
+
+void solicito_desalojo( t_query* query_que_se_desaloja){
+      
+   char* key_wID = string_itoa(query_que_se_desaloja->workerID);
+     pthread_mutex_lock(&mutex_dict_workerID_por_socketWorker); 
+     int* socket_worker_desalojo_ptr = dictionary_get(workerID_por_socketWorker, key_wID);
+     free(key_wID);
+     if (!socket_worker_desalojo_ptr) {
+       log_warning(logger, "No encontré worker %d para desalojar", query_que_se_desaloja->workerID);
+     }
+     pthread_mutex_unlock(&mutex_dict_workerID_por_socketWorker);      
+     enviar_handshake(*socket_worker_desalojo_ptr, INTERRUPCION_DESDE_MASTER);
+     log_info(logger, "LA QUERY CON ID %d DESALOJO", query_que_se_desaloja->pid);
+
 }

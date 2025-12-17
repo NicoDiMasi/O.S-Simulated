@@ -172,42 +172,32 @@ t_query *recibir_query(int socket_fd)
     return query;
 }
 
-t_query *gestiona_envios(char *alg_planificacion)
-{
-    t_query *query_a_desencolar;
-    if (strcmp(alg_planificacion, "FIFO") == 0){
-        pthread_mutex_lock(&mutex_colaready);
-        query_a_desencolar = algoritmo_FIFO(DESENCOLAR, NULL);
-        pthread_mutex_unlock(&mutex_colaready);
-        
-        pthread_mutex_unlock(&mutex_ready);
-        list_remove_element(READY, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_ready);
-        
-        pthread_mutex_lock(&mutex_exec);
-        list_add(EXEC, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_exec);
+t_query* gestiona_envios(char *alg_planificacion) {
+  pthread_mutex_lock(&mutex_ready);
 
-        return query_a_desencolar;
+    if (list_is_empty(READY)) {
+        pthread_mutex_unlock(&mutex_ready);
+        return NULL;
     }
+
+    t_query* query;
+
+    if (strcmp(alg_planificacion, "FIFO") == 0)
+        query = algoritmo_FIFO(READY);
     else
-    {  // PRIORIDADES
-        pthread_mutex_lock(&mutex_listaready);
-        query_a_desencolar = algoritmo_prioridades(DESENCOLAR, NULL);
-        pthread_mutex_unlock(&mutex_listaready);
+        query = algoritmo_prioridades(READY);
 
-        pthread_mutex_lock(&mutex_ready);
-        list_remove_element(READY, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_ready);
+    pthread_mutex_unlock(&mutex_ready);
 
-        pthread_mutex_lock(&mutex_exec);
-        list_add(EXEC, query_a_desencolar);
-        pthread_mutex_unlock(&mutex_exec);
+    if (query == NULL)
+        return NULL;
 
-        return query_a_desencolar;
-    }
+    pthread_mutex_lock(&mutex_exec);
+    list_add(EXEC, query);
+    pthread_mutex_unlock(&mutex_exec);
+
+    return query;
 }
-
 
 // ------------ LIBERAR QUERY ------------
 void liberar_query(t_query *query)
@@ -276,10 +266,20 @@ void mensaje_serializado_lectura(t_buffer* buffer,t_mensaje* mensaje){
     memcpy(buffer->stream + offset, mensaje->contenido, mensaje->contenido_length);
 
 }
-
 void destruir_mensaje(t_mensaje* m){
     if(!m) return;
     free(m->file_tag);
     free(m->contenido);
     free(m);
+}
+t_query* obtener_query_por_socket(t_dictionary* diccionario, int socketWorker)
+{
+    char key[20];
+    snprintf(key, sizeof(key), "%d", socketWorker);
+
+    if (!dictionary_has_key(diccionario, key)) {
+        return NULL;
+    }
+
+    return (t_query*) dictionary_get(diccionario, key);
 }
