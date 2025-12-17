@@ -221,7 +221,7 @@ void escuchar_operacion(int socket_cliente){
                 t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
 
                 agregar_a_paquete(paquete_lectura,operacion->contenido,strlen(operacion->contenido));
-                enviar_paquete(paquete_lectura,socket_cliente);
+                enviar_paquete_debugg(paquete_lectura,socket_cliente);
                 eliminar_paquete(paquete_lectura);
             break;
         }

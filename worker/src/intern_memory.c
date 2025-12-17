@@ -104,8 +104,6 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
 
                 log_info(logger, "## Query %d: Se reemplaza la página %s:%s/%d por la %s:%s/%d", query->id, victima->file, victima->tag, victima->nro_pagina, pagina->file,pagina->tag,pagina->nro_pagina);
 
-                log_info(logger, "## Query %d: Se libera el Marco: %d perteneciente al - File: %s - Tag: %s", query->id, marco, victima->file, victima->tag);
-
                 if(victima->modificado){
                     enviar_pagina_a_storage(victima);
                     respuesta_storage = recibir_operacion(socket_storage);
@@ -117,6 +115,7 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
                 pagina->marco = marco;
                 pagina->presente = true;
                 marcos_ocupados[marco] = pagina;
+                log_info(logger, "## Query %d: Se libera el Marco: %d perteneciente al - File: %s - Tag: %s", query->id, marco, victima->file, victima->tag);
             }
             //Al haber pagefault, necesito pedirle los bytes de la pagina en cuestion a Storage.
             //log_debug(logger,"%d",numero_pagina);

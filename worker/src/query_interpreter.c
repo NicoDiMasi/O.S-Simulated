@@ -68,7 +68,7 @@ bool query_interpreter(){
     while ((read = getline(&line, &size, fp)) != -1) {
 
         if(line[0] != '\n'){
-            if(procesar_linea(line,query->pc)==EXIT_SUCCESS)
+            if(procesar_linea(line,query->pc))
                 query->pc++;
             else
                 break; //sale del while
@@ -87,9 +87,9 @@ bool query_interpreter(){
     
     free(line);
     fclose(fp);
+    free(query->query_name);
     free(query->path);
     free(query);
-    //tengo que eliminar la tabla de paginas del archivo aca?
     return 1;
 
 } 
@@ -128,7 +128,7 @@ int procesar_linea(char* linea,int pc){
             log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }
         break;
 
@@ -146,7 +146,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }         
         break;
 
@@ -197,7 +197,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         } 
         break;
         
@@ -216,7 +216,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }         
         break;
 
@@ -244,7 +244,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }    
         break;
     case END:
@@ -258,11 +258,15 @@ int procesar_linea(char* linea,int pc){
         enviar_paquete(paquete_master,socket_master);
         eliminar_paquete(paquete_master);
         break;
+        // devolver_query(FINALIZAR_QUERY_A_MASTER);
+        // return 0;
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
+        return 0;
     default:
         break;
     }
+    return 1;
 }
 
 

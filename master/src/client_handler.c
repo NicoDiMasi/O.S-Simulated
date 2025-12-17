@@ -10,6 +10,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
     uint32_t worker_id;
     int bytes;
     bytes = recv(*socket_worker, &worker_id, sizeof(uint32_t), 0); 
+
     if (bytes <= 0){
         log_error(logger, "No se recibio el Worker-ID correctamente");
         abort();
@@ -358,7 +359,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
                 pthread_mutex_unlock(&mutex_workers);
 
                 log_info(logger, "## Se desconecta el Worker %d - No tenía Query asignada - Cantidad total de Workers: %d", worker_id, cantidad_workers);
-                break;
+                return;
             }
             
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
@@ -402,7 +403,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
             log_info(logger, "## Se desconecta el Worker <%d> - Se finaliza la Query <%d> - Cantidad total de Workers: <%d>", worker_id, (query_recuperada->pid), cantidad_workers);
             return;
-            break;
+           
         }
         default:
             log_warning(logger, "Operación desconocida en worker.");
@@ -551,7 +552,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 pthread_mutex_lock(&mutex_dict_socketQuery_por_query);
                 t_query *query_a_desconectar = dictionary_get(socketQuery_por_query, key_socketQuery);
                 if(query_a_desconectar == NULL){ // el workerHandler ya la limpio del diccionario -> cerrar socket
-                    log_debug(logger,"No se encuentra la query del diccionario, posiblemente el workerHandler ya la limpio");
+                    log_debug(logger,"No se encuentra la query del diccionario, porque el workerHandler ya la limpio");
                     pthread_mutex_unlock(&mutex_dict_socketQuery_por_query);
                     break;
                 }
