@@ -154,13 +154,8 @@ void escuchar_operacion(int socket_cliente){
                 operacion->tag = malloc(operacion->size_tag);
                 memcpy(operacion->tag, stream, operacion->size_tag);
                 
-<<<<<<< HEAD
                 //hay que crear la funcion commit :/
                 dormir_microsegundos(retardo_operacion);
-=======
-                
-                usleep(retardo_operacion);
->>>>>>> f7a504239c6dc954e35c0170fdc60274a16847b0
                 enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag));
             break;
         }
