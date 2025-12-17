@@ -153,20 +153,28 @@ int procesar_linea(char* linea,int pc){
     case WRITE: 
         direccion_base = atoi(instruccion[2]);
         contenido = instruccion[3];
-        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
-        acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
-
+        respuesta = acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
+         if(respuesta==ALL_OK){
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
+        }else{
+            err_instruccion(respuesta);
+            return 1;
+        }      
         break;      
 
     case READ: 
         direccion_base = atoi(instruccion[2]);
         tamanio_lectura = atoi(instruccion[3]); 
-        log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
-        log_info(logger, "## Query %d: Acción: LEER - Dirección Física: %d - Valor: %d bytes.",query->id, direccion_base, tamanio_lectura);
-
-        acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
-
+        respuesta = acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
+        if(respuesta==ALL_OK){
+            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger, "## Query %d: Acción: LEER - Dirección Física: %d - Valor: %d bytes.",query->id, direccion_base, tamanio_lectura);
+        }
+        else{
+            err_instruccion(respuesta);
+            return 1;
+        }         
         break;        
 
     case TAG:
@@ -213,8 +221,15 @@ int procesar_linea(char* linea,int pc){
         break;
 
     case FLUSH: 
-        enviar_paginas_modificadas();
-        log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+        respuesta = enviar_paginas_modificadas();
+        if(respuesta==ALL_OK){
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+
+        }
+        else{
+            err_instruccion(respuesta);
+            return 1;
+        }         
         break;
     case DELETE:
         p_instruccion = crear_paquete(DELETE_TAG);

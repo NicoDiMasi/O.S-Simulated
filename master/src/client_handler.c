@@ -30,8 +30,8 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
     bool seguir = true;
 
     while (seguir){
-
-        op_code op = recibir_operacion(*socket_worker); 
+        op_code op;
+        op = recibir_operacion(*socket_worker); 
 
         if (op <= 0){ // error / desconexion
             log_info(logger, "Worker desconectado (fd=%d)", *socket_worker);
@@ -430,7 +430,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
     while (seguir){
 
         op_code op = recibir_operacion(*socket_query); // Espera mensajes del query.
-
+        
         if (op <= 0){ // error / desconexión
             log_error(logger, "Query desconectada (fd=%d)", *socket_query);
             op = QUERY_DESCONECTADA;
@@ -605,6 +605,10 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 }
                 break;
             }
+            // case QUERY_END:{
+            //     seguir = false;
+            //     break;
+            // }
             default:
                 log_warning(logger, "Operación desconocida de Query: %s (%d)", opcode_to_string(op),op);
                 seguir = false;

@@ -26,6 +26,7 @@ void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina){
         return pagina;
     }
     else {
+        respuesta_storage = op;
         log_error(logger, "Fallo el pedido de pagina a Storage (Op equivocada)");
         free(pagina);
         return NULL;
