@@ -287,6 +287,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char path_metadata[MAX_PATH];
     snprintf(path_metadata,MAX_PATH,"%s/metadata.config", path_tag_destino);
     t_config* metadata = config_create(path_metadata);
+    modificar_estado(path_metadata,"WORK_IN_PROGRESS");
     char* lista_asignados = config_get_string_value(metadata, "BLOCKS");
     
     int i = 0;
