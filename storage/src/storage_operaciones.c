@@ -85,7 +85,7 @@ int truncado_initial_file(void){
     }
 
     char path_metadata[MAX_PATH];
-    written = snprintf(path_tag, MAX_PATH, "%s/BASE", path_file);
+    written = snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
     if (written < 0 || written >= MAX_PATH) {
         log_error(storage_logger, "Error, path truncado");
         exit(EXIT_FAILURE);
@@ -353,6 +353,8 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
     char* estado = config_get_string_value(metadata, "ESTADO");
     int tag_size = config_get_int_value(metadata, "TAMANIO");
 
+    log_debug(storage_logger, "TAG_SIZE = %d", tag_size);
+
     if(!strcmp(estado, "COMMITED")){
 
         config_destroy(metadata);
@@ -424,6 +426,9 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
 }
 
 op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** contenido){
+
+    *contenido = "0";
+
     char* path_tag = obtener_path_tag(nombre_file,tag);
     if(!existe_directorio(path_tag)){
         return NO_FILE;
@@ -431,6 +436,8 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
 
     char path_bloque[MAX_PATH];
     snprintf(path_bloque,MAX_PATH,"%s/logical_blocks/%06d.dat", path_tag, numero_bloque);
+
+    log_debug(storage_logger, "path = %s", path_bloque);
 
     if(!existe_archivo(path_bloque)){
         return NO_TAG_STORAGE;

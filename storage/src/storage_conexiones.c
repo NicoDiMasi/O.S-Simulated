@@ -32,6 +32,7 @@ void* manejar_worker(int socket_cliente) {
 
     while(socket_cliente != -1){
         escuchar_operacion(socket_cliente);
+        log_debug(storage_logger, "ENTRE");
     }
 
     log_warning(storage_logger, "Cliente desconectado.");
@@ -82,7 +83,9 @@ void escuchar_operacion(int socket_cliente){
                 memcpy(operacion->tag, stream, operacion->size_tag);
              
                 dormir_microsegundos(retardo_operacion);
-                enviar_handshake(socket_cliente,crear_file(operacion->name_file,operacion->tag));
+                int op_code = crear_file(operacion->name_file,operacion->tag);
+                log_debug(storage_logger, "op code crear = %d", op_code);
+                enviar_handshake(socket_cliente, op_code);
 
                 if(strcmp(operacion->name_file, "initial_file")){
                     log_info(storage_logger,"##%d - File Creado %s:%s", query_id, operacion->name_file,operacion->tag);
@@ -230,12 +233,18 @@ void escuchar_operacion(int socket_cliente){
 
                 dormir_microsegundos(retardo_operacion);
                 dormir_microsegundos(retardo_accesso_bloque);
-                t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file, operacion->tag, operacion->bloque_logico, &(operacion->contenido)));
 
-                agregar_a_paquete(paquete_lectura,operacion->contenido, config_get_int_value(superblock_config, "BLOCK_SIZE"));
-                log_debug(storage_logger, "CONTENIDO = %s", operacion->contenido);
-                enviar_paquete_debugg(paquete_lectura, socket_cliente);
-                eliminar_paquete(paquete_lectura);
+                u_int32_t opcode = lectura_bloque(operacion->name_file, operacion->tag, operacion->bloque_logico, &(operacion->contenido));
+
+                if(opcode == ALL_OK){
+                    t_paquete* paquete_lectura = crear_paquete(opcode);
+                    agregar_a_paquete(paquete_lectura,operacion->contenido, (uint32_t) config_get_int_value(superblock_config, "BLOCK_SIZE"));
+                    log_debug(storage_logger, "CONTENIDO = %s", operacion->contenido);
+                    enviar_paquete(paquete_lectura, socket_cliente);
+                    eliminar_paquete(paquete_lectura);
+                } else{
+                    enviar_handshake(socket_cliente, opcode);
+                }
 
                 log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %06d", query_id, operacion->name_file, operacion->tag, operacion->bloque_logico);
             break;
@@ -267,6 +276,7 @@ void escuchar_operacion(int socket_cliente){
             free(paquete_de_worker->buffer->stream);
             free(paquete_de_worker->buffer);
             free(paquete_de_worker);
+            enviar_handshake(socket_cliente, ALL_OK);
             return;
             break;
         } 

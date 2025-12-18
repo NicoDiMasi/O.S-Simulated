@@ -127,6 +127,7 @@ int procesar_linea(char* linea,int pc){
         enviar_paquete(p_instruccion,socket_storage);
         eliminar_paquete(p_instruccion);
         respuesta = recibir_operacion(socket_storage);
+        log_debug(logger, "RESPUESTA = %d", respuesta);
         if(respuesta==ALL_OK)
             log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         else{
@@ -310,6 +311,7 @@ void enviar_interrupcion(char* mensaje){
     agregar_a_paquete(p_instruccion, "OK", 3);
     enviar_paquete(p_instruccion,socket_storage);
     eliminar_paquete(p_instruccion);
+    recibir_handshake(socket_storage);
 }
 
 static instruccion_map tabla_instrucciones[] = {
