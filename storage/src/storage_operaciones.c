@@ -69,10 +69,6 @@ op_code crear_file(char* nombre, char* nombre_tag){
 
     guardar_diccionario();
 
-    if(strcmp(nombre, "initial_file")){
-        log_info(storage_logger,"##%d - File Creado %s:%s",query_id,nombre,nombre_tag);
-    }
-
     return ALL_OK;
 }
 
@@ -133,7 +129,7 @@ int truncado_initial_file(void){
     return ALL_OK;
 }
 
-op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
+op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio, int query_id){
 
     if(strcmp(nombre_file, "initial_file") == 0){
         log_error(storage_logger, "Error. No se puede modificar el initial_file");
@@ -193,6 +189,12 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
 
         int index = crear_bloques_logicos(block_size, path_tag, block_q, actual_size);
 
+        int offset = (int) ceil((double) actual_size/block_size);
+
+        for(int i = 0; i <= block_q; i++){
+            log_info(storage_logger, "##%d - %s:%s Se agregó el hard link del bloque lógico %d al bloque físico 0", query_id, nombre_file, nombre_tag, i + offset);
+        }
+
         char* nueva_lista = strdup(config_get_string_value(metadata, "BLOCKS"));
 
         for(int i = 0; i < block_q; i++){
@@ -223,6 +225,8 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio){
                 log_error(storage_logger, "Error, path truncado");
                 exit(EXIT_FAILURE);
             }
+
+            log_info(storage_logger, "##%d - %s:%s Se eliminó el hard link del bloque lógico %06d al bloque físico %d", query_id, nombre_file, nombre_tag, i - 1, bloque_fisico_en_indice(nueva_lista, i - 1));
     
             system(remove_logical_blocks);
             char* vieja = nueva_lista;
@@ -316,12 +320,10 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
 
     free(path_tag_destino);
 
-    log_info(storage_logger, "##%d - Tag creado %s:%s", query_id, file_destino, tag_destino);
-
     return ALL_OK;
 }
 
-op_code commit_tag(char* nombre_file, char* tag){
+op_code commit_tag(char* nombre_file, char* tag, int query_id){
 
     char path_tag[MAX_PATH];
     snprintf(path_tag, MAX_PATH, "%s/files/%s/%s", directorio_raiz, nombre_file, tag);
@@ -429,17 +431,14 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     *contenido = leer_archivo_completo(path_bloque);
-    log_debug(storage_logger, "contenido: %s", *contenido);
-
-    log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %06d", query_id, nombre_file, tag, numero_bloque);
-
+    // log_debug(storage_logger, "contenido: %s", *contenido);
 
     pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     return ALL_OK;
 }
 
-op_code eliminar_tag(char* nombre_file, char* tag){
+op_code eliminar_tag(char* nombre_file, char* tag, int query_id){
 
 
     char* path_tag = obtener_path_tag(nombre_file,tag);
@@ -500,7 +499,7 @@ op_code eliminar_tag(char* nombre_file, char* tag){
     return ALL_OK;
 }
 
-op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido){
+op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido, int query_id){
 
     if(!strcmp(file, "initial_file")){
         log_error(storage_logger, "Error, no se puede modificar el archivo inicial");
@@ -567,7 +566,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
         if(bloque_fisico == -1){
             pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-            return NO_OK;
+            exit(EXIT_FAILURE);
         }
         
         snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
@@ -604,6 +603,8 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
             linkear_bloques(path_bl, path_bf);
+
+            log_info(storage_logger, "##%d - %s:%s Se agregó el hard link del bloque lógico %06d al bloque físico %d", query_id, file, tag, bloque_logico, bloque_fisico);
 
             char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, bloque_logico);
 

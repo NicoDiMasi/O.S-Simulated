@@ -56,7 +56,7 @@ void* pedir_pagina_a_storage(char* file, char* tag, uint32_t numero_pagina) {
     uint32_t op = recibir_operacion(socket_storage);
 
     // según tus logs, la respuesta vuelve con READ_BLOCK (39), no ALL_OK
-    if (op != READ_BLOCK) {
+    if (op != ALL_OK) {
         respuesta_storage = op;
         return NULL;
     }

@@ -23,25 +23,29 @@ int esperar_worker(int socket_servidor) {
     return socket_cliente;
 }
 
-void* manejar_worker(void* socket_cliente_ptr) {
+void* manejar_worker(int socket_cliente) {
     
-    int socket_cliente = *(int*)socket_cliente_ptr;
-    send(socket_cliente,&tam_bloque,sizeof(uint32_t),0);
+
+    log_debug(storage_logger, "socket = %d", socket_cliente);
+
+    send(socket_cliente, &tam_bloque, sizeof(uint32_t), 0);
+
     while(socket_cliente != -1){
         escuchar_operacion(socket_cliente);
     }
-    log_info(storage_logger, "Cliente desconectado.");
-    free(socket_cliente_ptr);
+
+    log_warning(storage_logger, "Cliente desconectado.");
     close(socket_cliente);
     return NULL;
 }
 
 void escuchar_operacion(int socket_cliente){
-    recv(socket_cliente,&query_id,sizeof(uint32_t),MSG_WAITALL);
-    log_debug(storage_logger,"Recibo la query con ID %d",query_id);
+    int query_id;
+    recv(socket_cliente, &query_id, sizeof(uint32_t), MSG_WAITALL);
+    log_debug(storage_logger, "Recibo la query con ID %d", query_id);
+
     int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
     
-    //while ((bytes_recibidos = recv(socket_cliente, buffer, sizeof(buffer) - 1, 0)) > 0) {
      while(1){
         t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
         paquete_de_worker->buffer = malloc(sizeof(t_buffer));
@@ -52,10 +56,11 @@ void escuchar_operacion(int socket_cliente){
         (void)bytes_recibidos;
         t_operaciones* operacion = malloc(sizeof(t_operaciones));
         paquete_de_worker->codigo_operacion = recibir_operacion(socket_cliente);
+        log_debug(storage_logger, "LLGUEEEE");
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), MSG_WAITALL);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
         recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, MSG_WAITALL);
-        
+
         uint32_t op_code_storage = paquete_de_worker->codigo_operacion;
 
         switch (op_code_storage)
@@ -78,6 +83,11 @@ void escuchar_operacion(int socket_cliente){
              
                 dormir_microsegundos(retardo_operacion);
                 enviar_handshake(socket_cliente,crear_file(operacion->name_file,operacion->tag));
+
+                if(strcmp(operacion->name_file, "initial_file")){
+                    log_info(storage_logger,"##%d - File Creado %s:%s", query_id, operacion->name_file,operacion->tag);
+                }
+
             break;
         }
         case TRUNCATE_FILE:{
@@ -100,7 +110,7 @@ void escuchar_operacion(int socket_cliente){
                 memcpy(&(operacion->tamanio), stream, sizeof(uint32_t));
                 
                 dormir_microsegundos(retardo_operacion);
-                enviar_handshake(socket_cliente,truncado_file(operacion->name_file,operacion->tag,operacion->tamanio));
+                enviar_handshake(socket_cliente,truncado_file(operacion->name_file,operacion->tag,operacion->tamanio, query_id));
             break;
         }
         case TAG_FILE:{
@@ -136,6 +146,8 @@ void escuchar_operacion(int socket_cliente){
                 dormir_microsegundos(retardo_operacion);
                 enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->file_destino,operacion->tag_destino));
 
+                log_info(storage_logger, "##%d - Tag creado %s:%s", query_id, operacion->file_destino, operacion->tag_destino);
+
             break;
         }
         case COMMIT_TAG:{
@@ -156,7 +168,7 @@ void escuchar_operacion(int socket_cliente){
                 
                 //hay que crear la funcion commit :/
                 dormir_microsegundos(retardo_operacion);
-                enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag));
+                enviar_handshake(socket_cliente,commit_tag(operacion->name_file,operacion->tag, query_id));
             break;
         }
         case WRITE_BLOCK:{
@@ -193,7 +205,7 @@ void escuchar_operacion(int socket_cliente){
                 dormir_microsegundos(retardo_accesso_bloque);
                 
 
-                enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido));
+                enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido, query_id));
             break;
         }
         case READ_BLOCK:{
@@ -218,11 +230,14 @@ void escuchar_operacion(int socket_cliente){
 
                 dormir_microsegundos(retardo_operacion);
                 dormir_microsegundos(retardo_accesso_bloque);
-                t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,&(operacion->contenido)));
+                t_paquete* paquete_lectura = crear_paquete(lectura_bloque(operacion->name_file, operacion->tag, operacion->bloque_logico, &(operacion->contenido)));
 
                 agregar_a_paquete(paquete_lectura,operacion->contenido, config_get_int_value(superblock_config, "BLOCK_SIZE"));
-                enviar_paquete_debugg(paquete_lectura,socket_cliente);
+                log_debug(storage_logger, "CONTENIDO = %s", operacion->contenido);
+                enviar_paquete_debugg(paquete_lectura, socket_cliente);
                 eliminar_paquete(paquete_lectura);
+
+                log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %06d", query_id, operacion->name_file, operacion->tag, operacion->bloque_logico);
             break;
         }
         case DELETE_TAG:{
@@ -243,7 +258,7 @@ void escuchar_operacion(int socket_cliente){
 
                 dormir_microsegundos(retardo_operacion);
                 //corregir operacion DELTE TAG
-                enviar_handshake(socket_cliente,eliminar_tag(operacion->name_file,operacion->tag));
+                enviar_handshake(socket_cliente, eliminar_tag(operacion->name_file,operacion->tag, query_id));
             break; 
         }
         case TERMINAR_QUERY_STORAGE:{

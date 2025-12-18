@@ -56,6 +56,7 @@ uint32_t size_file;
 uint32_t size_tag;
 uint32_t size_contenido;
 }t_operaciones;
+
 // =========================================================================================================================================
 
 // Prototipos
@@ -66,7 +67,7 @@ uint32_t size_contenido;
 op_code crear_file(char* nombre, char* nombre_tag);
 
 // Trunca un archivo, asignandole o sacandole bloques
-op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio);
+op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio, int query_id);
 
 // Trunca el initial_file
 int truncado_initial_file(void);
@@ -75,16 +76,16 @@ int truncado_initial_file(void);
 op_code tag_de_file(char*,char*,char*,char*);
 
 //hace commit del tag para saber que esta sincronizado con los bloques fisicos
-op_code commit_tag(char* nombre_file, char* tag);
+op_code commit_tag(char* nombre_file, char* tag, int query_id);
 
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido);
+op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido, int query_id);
 
 // Lee el contenido de un bloque
 op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** contenido);
 
 // Elimina un tag de un archivo
-op_code eliminar_tag(char* nombre_file, char* tag);
+op_code eliminar_tag(char* nombre_file, char* tag, int query_id);
 
 // =========================================================================================================================================
 
@@ -171,7 +172,7 @@ int iniciar_servidor_storage(char *puerto_escucha);
 int esperar_worker(int socket_servidor);
 
 // Manejar conexion con worker
-void* manejar_worker(void* socket_cliente_ptr);
+void* manejar_worker(int id_worker);
 
 //Maneja todas las operaciones que llegan desde worker
 void escuchar_operacion(int socket_cliente);

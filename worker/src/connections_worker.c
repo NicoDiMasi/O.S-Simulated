@@ -35,7 +35,11 @@ void conectar_a_storage(char *ip, int puerto){
     }
 
     enviar_handshake(socket_storage,HANDSHAKE_WORKER);
-    if(recibir_handshake(socket_storage)==HANDSHAKE_STORAGE){
+    log_debug(logger, "id = %d", Worker_ID);
+    send(socket_storage, &Worker_ID, sizeof(uint32_t), 0);
+
+    op_code op_code = recibir_handshake(socket_storage);
+    if(op_code == HANDSHAKE_STORAGE){
         log_info(logger, "Worker (ID: %d) logro conectarse al servidor Storage.", Worker_ID);
         recv(socket_storage,&tam_bloque,sizeof(uint32_t),MSG_WAITALL);
         log_info(logger,"Se recibe el tamanio del bloque a utilizar: %d",tam_bloque);

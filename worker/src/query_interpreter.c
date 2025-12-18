@@ -253,6 +253,7 @@ int procesar_linea(char* linea,int pc){
     case END:
         enviar_paginas_modificadas();
         p_instruccion = crear_paquete(TERMINAR_QUERY_STORAGE);
+        agregar_a_paquete(p_instruccion, "OK", 3);
         enviar_paquete(p_instruccion,socket_storage);
         eliminar_paquete(p_instruccion);
 
@@ -261,8 +262,7 @@ int procesar_linea(char* linea,int pc){
         enviar_paquete(paquete_master,socket_master);
         eliminar_paquete(paquete_master);
         break;
-        // devolver_query(FINALIZAR_QUERY_A_MASTER);
-        // return 0;
+        
     case INVALID:
         log_warning(logger,"No se reconoce operacion: %s", instruccion[0]);
         return 0;
