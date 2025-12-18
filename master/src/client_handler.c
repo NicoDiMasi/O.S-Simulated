@@ -181,6 +181,8 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             list_add(READY, query_desolojada_worker);
             pthread_mutex_unlock(&mutex_ready);
             
+            replanificar_ready();
+            
             pthread_mutex_lock(&mutex_exec);
             list_add(EXEC, query_a_enviar);
             pthread_mutex_unlock(&mutex_exec);
@@ -495,7 +497,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 pthread_mutex_lock(&mutex_ready);
                 list_add(READY, query_creada);
                 pthread_mutex_unlock(&mutex_ready);
-
+                replanificar_ready();
                 sem_post(&sem_hay_queries_ready);
                 break;
             }
