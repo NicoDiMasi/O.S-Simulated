@@ -4,12 +4,14 @@ t_log *storage_logger;
 t_config *config;
 t_config* superblock_config;
 char* directorio_raiz;
+int contador_workers = 0;
 
 // Semaforos
 t_dictionary* diccionario_mutex_tags;
 pthread_mutex_t mutex_diccionario;
 pthread_mutex_t mutex_bitmap;
 pthread_mutex_t mutex_blocks_hash;
+pthread_mutex_t mutex_contador_workers;
 
 int main(int argc, char* argv[]) {
     //Loggers
@@ -23,6 +25,7 @@ int main(int argc, char* argv[]) {
     pthread_mutex_init(&mutex_diccionario, NULL);
     pthread_mutex_init(&mutex_bitmap, NULL);
     pthread_mutex_init(&mutex_blocks_hash, NULL);
+    pthread_mutex_init(&mutex_contador_workers, NULL);
 
     //Config
     char *config_name = argv[1];
@@ -69,13 +72,23 @@ int main(int argc, char* argv[]) {
     
         log_debug(storage_logger, "socket = %d", cliente_fd);
 
-        log_info(storage_logger, "##Se conecta el Worker %d - Cantidad de Workers: <CANTIDAD>", id_worker);
-
         enviar_handshake(cliente_fd,HANDSHAKE_STORAGE);
 
         pthread_t thread;
+        pthread_mutex_lock(&mutex_contador_workers);
+        contador_workers++;
+        pthread_mutex_unlock(&mutex_contador_workers);
+          
+        log_info(storage_logger, "##Se conecta el Worker %d - Cantidad de Workers: %d", id_worker,contador_workers);
+
         pthread_create(&thread, NULL, manejar_worker, cliente_fd);
         pthread_detach(thread);
+        
+        pthread_mutex_lock(&mutex_contador_workers);
+        contador_workers--;
+        pthread_mutex_unlock(&mutex_contador_workers);
+
+        log_info(storage_logger, "##Se desconecta el Worker %d - Cantidad de Workers: %d", id_worker,contador_workers);
     }
 
     //libero todo cuando termino

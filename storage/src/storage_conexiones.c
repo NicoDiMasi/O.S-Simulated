@@ -246,7 +246,7 @@ void escuchar_operacion(int socket_cliente){
                     enviar_handshake(socket_cliente, opcode);
                 }
 
-                log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %06d", query_id, operacion->name_file, operacion->tag, operacion->bloque_logico);
+                log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %d", query_id, operacion->name_file, operacion->tag, operacion->bloque_logico);
             break;
         }
         case DELETE_TAG:{
