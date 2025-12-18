@@ -283,3 +283,20 @@ t_query* obtener_query_por_socket(t_dictionary* diccionario, int socketWorker)
 
     return (t_query*) dictionary_get(diccionario, key);
 }
+
+bool comparar_prioridad(void* a, void* b) {
+    t_query* q1 = (t_query) a;
+    t_query q2 = (t_query*) b;
+
+    // menor número = mayor prioridad
+    if (q1->prioridad != q2->prioridad)
+        return q1->prioridad < q2->prioridad;
+
+    // empate → FIFO (tiempo en READY)
+    return temporal_gettime(q1->tiempo_ready) < temporal_gettime(q2->tiempo_ready);
+}
+void replanificar_ready(void) {
+    pthread_mutex_lock(&mutex_ready);
+    list_sort(READY, comparar_prioridad);
+    pthread_mutex_unlock(&mutex_ready);
+}
