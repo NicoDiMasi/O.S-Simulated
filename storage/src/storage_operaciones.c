@@ -371,6 +371,9 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
 
     for(int i = 0; i < block_q; i++){
         written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
+        if(!existe_archivo(path_bl)){
+            return;
+        }
         if (written < 0 || written >= MAX_PATH) {
             log_error(storage_logger, "Error, path truncado");
             exit(EXIT_FAILURE);
@@ -381,6 +384,8 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
         contenido = leer_archivo_completo(path_bl);
 
         hash_bl = crypto_md5(contenido, block_size);
+        log_debug(storage_logger,"%s", hash_bl);
+        log_debug(storage_logger,"%s", contenido);
 
         int nuevo_bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bloque_fisico);
 
