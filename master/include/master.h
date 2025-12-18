@@ -90,6 +90,8 @@ extern pthread_mutex_t mutex_dict_socketWorker_por_query;
 extern pthread_mutex_t mutex_dict_socketQuery_por_query;
 extern pthread_mutex_t mutex_dict_workerID_por_socketWorker;
 
+
+
 //paquetes
 t_paquete* recibir_paquete(int socket_cliente);
 
@@ -131,5 +133,8 @@ t_query* obtener_query_por_socket(t_dictionary* diccionario, int socketWorker);
 //destruccion
 void destruir_entry(char *key, void *value);
 void destruir_mensaje(t_mensaje* m);
+
+bool comparar_prioridad(void* a, void* b);
+void replanificar_ready(void);
 
 #endif /* MASTER_H */

@@ -40,45 +40,6 @@ t_query *crear_query(const char *path, const char *estado, uint32_t prioridad)
     return query;
 }
 
-//no usen esta funcion
-void armar_query(uint32_t worker_id)
-{
-    t_query *query_desencolada = gestiona_envios(alg_planificacion);
-
-    //esto que hace??
-    // if (query_mayor_prioridad != NULL)
-    // {
-    //     query_mayor_prioridad = query_desencolada;
-    // }
-
-    //Asocio el socket Worker con la Query(ID).
-
-    set_estado(query_desencolada, 2);
-    
-    pthread_mutex_lock(&mutex_exec);
-    list_add(EXEC, query_desencolada);
-    pthread_mutex_unlock(&mutex_exec);
-
-    t_paquete *paquete1 = crear_paquete(RECIBIR_QUERY);
-    agregar_uint32_a_paquete(paquete1, query_desencolada->pid);
-    agregar_uint32_a_paquete(paquete1, query_desencolada->pc);
-    agregar_a_paquete(paquete1, query_desencolada->path, query_desencolada->path_length);
-     
-    pthread_mutex_lock(&mutex_dict_socketWorker_por_query); 
-    int* socket_worker = dictionary_get(workerID_por_socketWorker, string_itoa(worker_id));
-    pthread_mutex_unlock(&mutex_dict_socketWorker_por_query);
-    log_debug(logger,"%d",*socket_worker);
-    pthread_mutex_lock(&mutex_send_worker);
-    enviar_paquete(paquete1, *socket_worker);
-    pthread_mutex_unlock(&mutex_send_worker);
-    log_info(logger, "## Se envía la Query %d (%d) al Worker %d", query_desencolada->pid, query_desencolada->prioridad, worker_id);
-    eliminar_paquete(paquete1);
-
-}
-
-
-
-
 void set_estado(t_query *query, int dato)
 {
     free(query->estado);
@@ -282,4 +243,22 @@ t_query* obtener_query_por_socket(t_dictionary* diccionario, int socketWorker)
     }
 
     return (t_query*) dictionary_get(diccionario, key);
+}
+
+bool comparar_prioridad(void* a, void* b) {
+    t_query* q1 = (t_query*) a;
+    t_query* q2 = (t_query*) b;
+
+    // menor número = mayor prioridad
+    if (q1->prioridad != q2->prioridad)
+        return q1->prioridad < q2->prioridad;
+
+    // empate → FIFO (tiempo en READY)
+    return temporal_gettime(q1->tiempo_ready) > temporal_gettime(q2->tiempo_ready);
+}
+
+void replanificar_ready(void) {
+    pthread_mutex_lock(&mutex_ready);
+    list_sort(READY, comparar_prioridad);
+    pthread_mutex_unlock(&mutex_ready);
 }
