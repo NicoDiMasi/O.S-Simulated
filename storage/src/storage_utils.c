@@ -566,7 +566,6 @@ int liberar_bloque_fisico(const int bloque_fisico){
     snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat",
              directorio_raiz, bloque_fisico);
 
-    // Si el bloque ya está libre, no hay nada que hacer
     if (!bloque_fisico_libre(path_bf)) {
         return 1;
     }

@@ -458,27 +458,19 @@ op_code eliminar_tag(char* nombre_file, char* tag, int query_id){
     // Recorre y convierte a int
     for (int i = 0; bloques[i] != NULL; i++) {
         int bloque_fisico = atoi(bloques[i]);
-        snprintf(path_physical, MAX_PATH, "%s/physical_blocks/block%d.dat", config_get_string_value(config, "PUNTO_MONTAJE"),i);
-        int bloque_libre = bloque_fisico_libre(path_physical);
+
         snprintf(path_logical, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag,i);
-        int written = snprintf(comando,MAX_PATH,"rm -f %s",path_logical);
+        int written = snprintf(comando,MAX_PATH,"rm -f %s", path_logical);
         if (written < 0 || written >= MAX_PATH) {
             log_error(storage_logger, "Error, path truncado");
             exit(EXIT_FAILURE);
         }
-        if(bloque_libre == 0){
-            
-            system(comando);
-            log_info(storage_logger,"##%d - %s:%s Se eliminó el hard link del bloque lógico %d al bloque físico %d",query_id,nombre_file,tag,i,bloque_fisico);
-        }else if (bloque_libre==1){            
-            //lo desvinculo del bloque fisico
-            system(comando);
-            //libero el espacio que consume (elimino el archivo)
-            //tengo que marcar en el bitmap que esta libre
-            log_info(storage_logger,"##%d - %s:%s Se eliminó el hard link del bloque lógico %d al bloque físico %d",query_id,nombre_file,tag,i,bloque_fisico);
-        }else{
-            return NO_OK;
-        }
+
+        system(comando);
+
+        log_info(storage_logger,"##%d - %s:%s Se eliminó el hard link del bloque lógico %d al bloque físico %d",query_id,nombre_file,tag,i,bloque_fisico);
+
+        liberar_bloque_fisico(bloque_fisico);
     }
 
     // Elimino el mutex del diccionario
@@ -545,6 +537,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     char path_metadata[MAX_PATH];
     written = snprintf(path_metadata, MAX_PATH, "%s/metadata.config", path_tag);
     if (written < 0 || written >= MAX_PATH) {
+        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
         log_error(storage_logger, "Error, path truncado");
         exit(EXIT_FAILURE);
     }
@@ -552,8 +545,9 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
     t_config* metadata = config_create(path_metadata);
 
     if(strcmp(config_get_string_value(metadata, "ESTADO"), "COMMITED") == 0){
+        pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
         log_error(storage_logger, "Error. El tag %s se encuentra en estado COMMITED, no puede ser escrito", tag);
-        return NO_OK;
+        return BLOCKED_WRITE;
     }
 
     char path_bf[MAX_PATH];
@@ -566,7 +560,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
         if(bloque_fisico == -1){
             pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-            exit(EXIT_FAILURE);
+            return NO_STORAGE;
         }
         
         snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
@@ -597,7 +591,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
             if(bloque_fisico == -1){
                 pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
-                return NO_OK;
+                return NO_STORAGE;
             }
 
             snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
@@ -611,15 +605,16 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             config_set_value(metadata, "BLOCKS", lista);
             config_save(metadata);
             config_destroy(metadata);
-            
         }            
     }
 
-    pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
+    
 
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);
     fclose(bf_ptr);
+
+    pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     cargar_blocks_hash();
 
