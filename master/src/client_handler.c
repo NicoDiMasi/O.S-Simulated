@@ -32,12 +32,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
 
     while (seguir){
         op_code op;
-        op = recibir_operacion(*socket_worker); 
-
-        if (op <= 0){ // error / desconexion
-            log_info(logger, "Worker desconectado (fd=%d)", *socket_worker);
-            op = WORKER_DESCONECTADO;
-        }
+        op = recibir_operacion(*socket_worker);
 
         log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
         fflush(stdout);

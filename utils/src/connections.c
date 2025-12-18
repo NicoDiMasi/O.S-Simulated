@@ -389,6 +389,8 @@ const char *opcode_to_string(op_code code)
         return "NO_TAG_STORAGE";
     case ALL_OK:
         return "ALL_OK";
+    case TERMINAR_QUERY_STORAGE:
+        return "TERMINAR_QUERY_STORAGE";
 
     // Test / default
     case TEST:

@@ -162,7 +162,7 @@ int procesar_linea(char* linea,int pc){
             log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
         }else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }      
         break;      
 
@@ -176,7 +176,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }         
         break;        
 
@@ -231,7 +231,7 @@ int procesar_linea(char* linea,int pc){
         }
         else{
             err_instruccion(respuesta);
-            return 1;
+            return 0;
         }         
         break;
     case DELETE:
@@ -305,6 +305,11 @@ void enviar_interrupcion(char* mensaje){
      agregar_a_paquete(paquete,mensaje,strlen(mensaje) + 1);
      enviar_paquete(paquete,socket_master);
      eliminar_paquete(paquete);
+
+    t_paquete* p_instruccion = crear_paquete(TERMINAR_QUERY_STORAGE);
+    agregar_a_paquete(p_instruccion, "OK", 3);
+    enviar_paquete(p_instruccion,socket_storage);
+    eliminar_paquete(p_instruccion);
 }
 
 static instruccion_map tabla_instrucciones[] = {

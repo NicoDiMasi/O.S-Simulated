@@ -56,7 +56,7 @@ void escuchar_operacion(int socket_cliente){
         (void)bytes_recibidos;
         t_operaciones* operacion = malloc(sizeof(t_operaciones));
         paquete_de_worker->codigo_operacion = recibir_operacion(socket_cliente);
-        log_debug(storage_logger, "LLGUEEEE");
+        log_debug(storage_logger, "opcode = %s", opcode_to_string(paquete_de_worker->codigo_operacion));
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), MSG_WAITALL);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
         recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, MSG_WAITALL);

@@ -277,6 +277,11 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
 
     // Copia archivo original en el destino
     char* path_tag_destino = obtener_path_tag(file_destino, tag_destino);
+
+    if(existe_directorio(path_tag_destino)){
+        return FILE_EXIST;
+    }
+
     copiar_directorio(path_org_tag, path_tag_destino);
 
     char path_metadata[MAX_PATH];
