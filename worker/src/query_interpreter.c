@@ -73,14 +73,17 @@ bool query_interpreter(){
         if(line[0] != '\n'){
             if(procesar_linea(line,query->pc))
                 query->pc++;
-            else
+            else{
                 break; //sale del while
+            }
+                
         }
         
         if(hay_interrupcion())
         {
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
             t_paquete* paquete_terminal = crear_paquete(TERMINAR_QUERY_STORAGE);
+            agregar_a_paquete(paquete_terminal, "OK", 3);
             enviar_paquete(paquete_terminal,socket_storage);
             eliminar_paquete(paquete_terminal);
             devolver_query(DEVOLVER_QUERY_A_MASTER);
