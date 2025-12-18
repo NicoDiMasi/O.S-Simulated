@@ -86,6 +86,7 @@ bool query_interpreter(){
             agregar_a_paquete(paquete_terminal, "OK", 3);
             enviar_paquete(paquete_terminal,socket_storage);
             eliminar_paquete(paquete_terminal);
+            recibir_handshake(socket_storage);
             devolver_query(DEVOLVER_QUERY_A_MASTER);
             break; //sale del while a pedir otra query.
         }
@@ -260,6 +261,7 @@ int procesar_linea(char* linea,int pc){
         agregar_a_paquete(p_instruccion, "OK", 3);
         enviar_paquete(p_instruccion,socket_storage);
         eliminar_paquete(p_instruccion);
+        recibir_handshake(socket_storage);
 
         t_paquete* paquete_master = crear_paquete(FINALIZAR_QUERY_A_MASTER);
         agregar_uint32_a_paquete(paquete_master,query->id);
