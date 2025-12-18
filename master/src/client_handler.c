@@ -216,7 +216,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             uint32_t pid;
             memcpy(&pid, stream, sizeof(uint32_t));
             free(stream);
-
+            //
             char* key_socketWorker = string_itoa(*socket_worker);
 
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
