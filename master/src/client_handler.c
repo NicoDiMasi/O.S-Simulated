@@ -498,7 +498,9 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 list_add(READY, query_creada);
                 pthread_mutex_unlock(&mutex_ready);
 
-                replanificar_ready();
+                if(!strcmp(alg_planificacion, "PRIORIDADES")){
+                    replanificar_ready();
+                }
                 sem_post(&sem_hay_queries_ready);
                 break;
             }

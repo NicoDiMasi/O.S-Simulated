@@ -51,6 +51,9 @@ int main(int argc, char* argv[]) {
         inicializar_estructuras(directorio_raiz);
         cargar_diccionario();
         cargar_blocks_hash();
+        if(!dictionary_has_key(diccionario_mutex_tags, "initial_file - BASE")){
+            crear_initial_file();
+        }        
     }
 
     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
