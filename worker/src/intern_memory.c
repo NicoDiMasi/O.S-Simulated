@@ -210,21 +210,46 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
     //
     //Destructor (list_destroy_and_destroy_elements).
 
-op_code enviar_paginas_modificadas(){
-    for (int i = 0; i < cant_marcos ; i++) {
-       entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
+op_code enviar_paginas_modificadas(char*file,char*tag){
+    char clave[140];
+    snprintf(clave, sizeof(clave), "%s:%s", file, tag);
+    tabla_paginas_t* tabla_paginas = dictionary_get(map_tabla_paginas, clave);
+    if(tabla_paginas == NULL){
+        return respuesta_storage;
+    }
+    int size = list_size(tabla_paginas->entradas_paginas);
+    for (int i = 0; i < size ; i++) {
+       entrada_pagina_t* pagina_a_enviar = buscar_entrada(tabla_paginas,i);
+       
        if (pagina_a_enviar == NULL)
         continue;
-       
-       if (pagina_a_enviar->modificado) {
+       if (pagina_a_enviar->presente && pagina_a_enviar->modificado) {
           log_info(logger, "SE ENVIO LA PAGINA %d", pagina_a_enviar->nro_pagina);
           enviar_pagina_a_storage(pagina_a_enviar);
           pagina_a_enviar->modificado = 0;
-          op_code op = recibir_operacion(socket_storage);
-          if(op != ALL_OK){
-            respuesta_storage = op;
+          respuesta_storage = recibir_operacion(socket_storage);
+          if(respuesta_storage != ALL_OK)
             break;
-          }
+          
+       }
+    }
+    return respuesta_storage;
+}
+op_code enviar_paginas_modificadas_end(){
+
+    for (int i = 0; i < cant_marcos ; i++) {
+       entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
+       
+       if (pagina_a_enviar == NULL)
+        continue;
+       if (pagina_a_enviar->presente && pagina_a_enviar->modificado) {
+          log_info(logger, "SE ENVIO LA PAGINA %d", pagina_a_enviar->nro_pagina);
+          enviar_pagina_a_storage(pagina_a_enviar);
+          pagina_a_enviar->modificado = 0;
+          respuesta_storage = recibir_operacion(socket_storage);
+          if(respuesta_storage != ALL_OK)
+            break;
+          
        }
     }
     return respuesta_storage;

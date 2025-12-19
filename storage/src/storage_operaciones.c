@@ -401,7 +401,7 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
     for(int i = 0; i < block_q; i++){
         written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag, i);
         if(!existe_archivo(path_bl)){
-            return;
+            return NO_FILE;
         }
         if (written < 0 || written >= MAX_PATH) {
             log_error(storage_logger, "Error, path truncado");
@@ -421,6 +421,8 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
         int nuevo_bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bloque_fisico);
 
         if(nuevo_bf == -1){
+            free(hash_bl);
+            free(contenido);
             log_error(storage_logger, "Error, no hay bloques fisicos libres para asignarle al bloque logico");
             return NO_STORAGE;
         }
@@ -433,6 +435,8 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
 
         config_set_value(metadata, "BLOCKS", nueva_lista);
         config_save(metadata);
+        free(hash_bl);
+        free(contenido);
     }
 
     config_set_value(metadata, "ESTADO", "COMMITED");
@@ -443,8 +447,6 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
 
     log_info(storage_logger, "##%d - Commit de File:Tag %s:%s", query_id, nombre_file, tag);
     
-    free(hash_bl);
-    free(contenido);
     free(nueva_lista);
     return ALL_OK;
 }

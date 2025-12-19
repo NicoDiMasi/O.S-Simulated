@@ -43,7 +43,8 @@ extern entrada_pagina_t** marcos_ocupados;
 
 void iniciar_memoria(uint32_t );
 op_code acceso_memoria(char*, char*,uint32_t, op_code, uint32_t , char* );
-op_code enviar_paginas_modificadas();
+op_code enviar_paginas_modificadas(char*file,char*tag);
+op_code enviar_paginas_modificadas_end();
 
 
 entrada_pagina_t* buscar_entrada(tabla_paginas_t*, uint32_t );
