@@ -218,7 +218,7 @@ op_code enviar_paginas_modificadas(char*file,char*tag){
         return respuesta_storage;
     }
     int size = list_size(tabla_paginas->entradas_paginas);
-    for (int i = 0; i < size ; i++) {
+    for (int i = 0; i <= size ; i++) {
        entrada_pagina_t* pagina_a_enviar = buscar_entrada(tabla_paginas,i);
        
        if (pagina_a_enviar == NULL)
