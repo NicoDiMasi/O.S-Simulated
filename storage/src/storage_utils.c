@@ -7,12 +7,9 @@ int bloque_fisico_libre(const char* path_bloque) {
         return -1; // error
     }
 
-    // Si el número de enlaces es 1, significa que este bloque físico
-    // sólo está vinculado a un bloque lógico
-    if (info.st_nlink == 2) {
-        return 1; // se puede liberar
-    } else if(info.st_nlink <= 1){
-        return EXIT_FAILURE; // nunca estuvo referenciado (la lista esta mal cosa que no puede pasar)
+    if(info.st_nlink < 2){
+        return 1;
+    
     }else {
         return 0; // todavía está referenciado
     }
@@ -487,11 +484,11 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico){
 
     linkear_bloques(path_bl, path_bf);
 
-    liberar_bloque_fisico(bloque_fisico);
-
     if(!liberar_bloque_fisico(bloque_fisico)){
-        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/%s.dat", directorio_raiz, bloque_fisico_str);
+        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
+        log_debug(storage_logger, "PATH BF = %s", path_bf);
         char* contenido = leer_archivo_completo(path_bf);
+        log_debug(storage_logger, "CONTENIDO PARA HASHEAR = %s - TAMANIO = %d", contenido, strlen(contenido));
 
         char* hash = crypto_md5(contenido, config_get_int_value(superblock_config, "BLOCK_SIZE"));
 

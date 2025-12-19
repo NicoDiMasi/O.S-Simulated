@@ -25,14 +25,10 @@ int esperar_worker(int socket_servidor) {
 
 void* manejar_worker(int socket_cliente) {
     
-
-    log_debug(storage_logger, "socket = %d", socket_cliente);
-
     send(socket_cliente, &tam_bloque, sizeof(uint32_t), 0);
 
     while(socket_cliente != -1){
         escuchar_operacion(socket_cliente);
-        log_debug(storage_logger, "ENTRE");
     }
 
     log_warning(storage_logger, "Cliente desconectado.");
@@ -43,7 +39,6 @@ void* manejar_worker(int socket_cliente) {
 void escuchar_operacion(int socket_cliente){
     int query_id;
     recv(socket_cliente, &query_id, sizeof(uint32_t), MSG_WAITALL);
-    log_debug(storage_logger, "Recibo la query con ID %d", query_id);
 
     int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
     
@@ -57,7 +52,6 @@ void escuchar_operacion(int socket_cliente){
         (void)bytes_recibidos;
         t_operaciones* operacion = malloc(sizeof(t_operaciones));
         paquete_de_worker->codigo_operacion = recibir_operacion(socket_cliente);
-        log_debug(storage_logger, "opcode = %s", opcode_to_string(paquete_de_worker->codigo_operacion));
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), MSG_WAITALL);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
         recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, MSG_WAITALL);
@@ -84,7 +78,6 @@ void escuchar_operacion(int socket_cliente){
              
                 dormir_microsegundos(retardo_operacion);
                 int op_code = crear_file(operacion->name_file,operacion->tag);
-                log_debug(storage_logger, "op code crear = %d", op_code);
                 enviar_handshake(socket_cliente, op_code);
 
                 if(strcmp(operacion->name_file, "initial_file")){
@@ -204,10 +197,12 @@ void escuchar_operacion(int socket_cliente){
                 memcpy(operacion->contenido, stream, operacion->size_contenido);
                 stream += operacion->size_contenido;
 
+                operacion->contenido[16] = '\0';
+
                 dormir_microsegundos(retardo_operacion);
                 dormir_microsegundos(retardo_accesso_bloque);
                 
-
+                log_debug(storage_logger, "CONTENIDO ESCRITURA = %s - SIZE = %d", operacion->contenido, strlen(operacion->contenido));
                 enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido, query_id));
             break;
         }
@@ -239,7 +234,6 @@ void escuchar_operacion(int socket_cliente){
                 if(opcode == ALL_OK){
                     t_paquete* paquete_lectura = crear_paquete(opcode);
                     agregar_a_paquete(paquete_lectura,operacion->contenido, (uint32_t) config_get_int_value(superblock_config, "BLOCK_SIZE"));
-                    log_debug(storage_logger, "CONTENIDO = %s", operacion->contenido);
                     enviar_paquete(paquete_lectura, socket_cliente);
                     eliminar_paquete(paquete_lectura);
                 } else{
@@ -247,7 +241,8 @@ void escuchar_operacion(int socket_cliente){
                 }
 
                 log_info(storage_logger,"##%d - Bloque Lógico Leído %s:%s - Número de Bloque: %d", query_id, operacion->name_file, operacion->tag, operacion->bloque_logico);
-            break;
+                log_debug(storage_logger, "CONTENIDO LECTURA = %s", operacion->contenido);
+                break;
         }
         case DELETE_TAG:{
                 void *stream = paquete_de_worker->buffer->stream;
@@ -271,7 +266,6 @@ void escuchar_operacion(int socket_cliente){
             break; 
         }
         case TERMINAR_QUERY_STORAGE:{
-            log_debug(storage_logger,"se termino la query en ejecucion");
             free(operacion);
             free(paquete_de_worker->buffer->stream);
             free(paquete_de_worker->buffer);

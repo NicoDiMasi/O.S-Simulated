@@ -80,7 +80,7 @@ op_code tag_de_file(char*,char*,char*,char*);
 op_code commit_tag(char* nombre_file, char* tag, int query_id);
 
 // Escribe el contenido en un bloque fisico asociado a un bloque logico
-op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido, int query_id);
+op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, const char* contenido, int query_id);
 
 // Lee el contenido de un bloque
 op_code lectura_bloque(char* nombre_file,char* tag,int numero_bloque,char** contenido);

@@ -94,6 +94,8 @@ void enviar_pagina_a_storage(entrada_pagina_t* victima) {
     char* tag  = victima->tabla_de_paginas->tag;
     uint32_t nro_pagina = victima->nro_pagina;
     char* origen = espacio_memoria + victima->marco * tam_pagina;
+
+    log_debug(logger, "CONTENIDO = %s - SIZE = %d", origen, strlen(origen));
     
     t_paquete* paquete = crear_paquete(WRITE_BLOCK);
     agregar_a_paquete(paquete, file, strlen(file) + 1);

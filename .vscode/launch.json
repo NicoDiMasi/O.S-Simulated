@@ -48,7 +48,7 @@
         "type": "cppdbg",
         "request": "launch",
         "program": "${workspaceFolder}/storage/bin/storage",
-        "args": ["errores.config"],
+        "args": ["storage.config"],
         "stopAtEntry": false,
         "cwd": "${workspaceFolder}/storage",
         "environment": [],

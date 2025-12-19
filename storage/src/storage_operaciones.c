@@ -354,8 +354,6 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
     char* estado = config_get_string_value(metadata, "ESTADO");
     int tag_size = config_get_int_value(metadata, "TAMANIO");
 
-    log_debug(storage_logger, "TAG_SIZE = %d", tag_size);
-
     if(!strcmp(estado, "COMMITED")){
 
         config_destroy(metadata);
@@ -392,8 +390,8 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
         contenido = leer_archivo_completo(path_bl);
 
         hash_bl = crypto_md5(contenido, block_size);
-        log_debug(storage_logger,"%s", hash_bl);
-        log_debug(storage_logger,"%s", contenido);
+
+        log_debug(storage_logger, "HASH = %s", hash_bl);
 
         int nuevo_bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bloque_fisico);
 
@@ -438,8 +436,6 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
     char path_bloque[MAX_PATH];
     snprintf(path_bloque,MAX_PATH,"%s/logical_blocks/%06d.dat", path_tag, numero_bloque);
 
-    log_debug(storage_logger, "path = %s", path_bloque);
-
     if(!existe_archivo(path_bloque)){
         return NO_TAG_STORAGE;
     }
@@ -449,7 +445,6 @@ op_code lectura_bloque(char* nombre_file, char* tag, int numero_bloque, char** c
     pthread_mutex_lock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
     *contenido = leer_archivo_completo(path_bloque);
-    // log_debug(storage_logger, "contenido: %s", *contenido);
 
     pthread_mutex_unlock(dictionary_get(diccionario_mutex_tags, key_diccionario));
 
@@ -509,14 +504,15 @@ op_code eliminar_tag(char* nombre_file, char* tag, int query_id){
     return ALL_OK;
 }
 
-op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, char* contenido, int query_id){
+op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, const char* contenido, int query_id){
+
 
     if(!strcmp(file, "initial_file")){
         log_error(storage_logger, "Error, no se puede modificar el archivo inicial");
         return NO_FILE;
     }
 
-    if(sizeof(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
+    if(strlen(contenido) > config_get_int_value(superblock_config, "BLOCK_SIZE")){
         log_error(storage_logger, "Error. El contenido a escribir es mayor que el tamaño del bloque");
         return NO_STORAGE;
     }
@@ -603,7 +599,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             exit(EXIT_FAILURE);
         }
 
-
+        log_debug(storage_logger, "LINKS = %d", info.st_nlink);
         if(info.st_nlink > 2){
             bloque_fisico = asignar_bloque_fisico();
 
