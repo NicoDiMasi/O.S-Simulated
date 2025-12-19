@@ -248,7 +248,7 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio, int quer
 
 }
 
-op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino){
+op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino, int query_id){
     
     char path_org_file[MAX_PATH];
     snprintf(path_org_file, MAX_PATH, "%s/files/%s", directorio_raiz, nombre_file);
@@ -297,7 +297,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
     char path_bf[MAX_PATH];
 
     while(i <= 10000){
-        written = snprintf(path_bl_org, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_file, i);
+        written = snprintf(path_bl_org, MAX_PATH, "%s/logical_blocks/%06d.dat", path_org_tag, i);
         if (written < 0 || written >= MAX_PATH) {
             log_error(storage_logger, "Error, path truncado");
             exit(EXIT_FAILURE);
@@ -310,7 +310,7 @@ op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, cha
         snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
         snprintf(path_bl_dest, MAX_PATH, "%s/logical_blocks/%06d.dat", path_tag_destino, i);
         linkear_bloques(path_bl_dest, path_bf);
-        log_info(storage_logger,"##<%d> - <%s>:<%s> Se agrego el hard link del bloque lógico <%06d> al bloque fisico <%d>",query_id,file_destino,tag_destino,i,bloque_fisico);
+        log_info(storage_logger,"##%d - %s:%s Se agrego el hard link del bloque lógico %06d al bloque fisico %d", query_id,file_destino,tag_destino,i,bloque_fisico);
         i++;
     }
 
@@ -387,11 +387,13 @@ op_code commit_tag(char* nombre_file, char* tag, int query_id){
 
         int bloque_fisico = bloque_fisico_en_indice(config_get_string_value(metadata, "BLOCKS"), i);
 
+        if(bloque_fisico == 0){
+            continue;
+        }
+
         contenido = leer_archivo_completo(path_bl);
 
         hash_bl = crypto_md5(contenido, block_size);
-
-        log_debug(storage_logger, "HASH = %s", hash_bl);
 
         int nuevo_bf = buscar_hash_bloque_fisico(hash_bl, path_bl, bloque_fisico);
 
@@ -600,6 +602,7 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
         }
 
         log_debug(storage_logger, "LINKS = %d", info.st_nlink);
+
         if(info.st_nlink > 2){
             bloque_fisico = asignar_bloque_fisico();
 
@@ -621,8 +624,6 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
             config_destroy(metadata);
         }            
     }
-
-    
 
     FILE* bf_ptr = fopen(path_bf, "w");
     fwrite(contenido, strlen(contenido), 1, bf_ptr);

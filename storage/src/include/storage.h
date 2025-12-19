@@ -74,7 +74,7 @@ op_code truncado_file(char* nombre_file, char* nombre_tag, int tamanio, int quer
 int truncado_initial_file(void);
 
 //copia el tag original en un tag destino dentro de un mismo archivo
-op_code tag_de_file(char*,char*,char*,char*);
+op_code tag_de_file(char* nombre_file, char* tag_original,char*file_destino, char* tag_destino, int query_id);
 
 //hace commit del tag para saber que esta sincronizado con los bloques fisicos
 op_code commit_tag(char* nombre_file, char* tag, int query_id);
@@ -162,6 +162,9 @@ void liberar_string(char* str);
 
 // Funcion usleep
 void dormir_microsegundos(useconds_t us);
+
+// Encuentra el MENOR bloque fisico que tenga el mismo hash en el blocks_hash_index.config
+int encontrar_mismo_hash(char* hash_bl);
 // =========================================================================================================================================
 
 // storage_conexiones.c

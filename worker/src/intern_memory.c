@@ -136,6 +136,19 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
 
         bytes_en_esta_pagina = tam_pagina - desplazamiento;
 
+            //Si bytes_restantes > bytes_en_esta_pagina -> necesitare traer otra pagina adicional.
+        if(bytes_restantes > bytes_en_esta_pagina){
+            bytes_restantes = bytes_restantes - bytes_en_esta_pagina;
+            log_debug(logger, "Bytes restantes = %d", bytes_restantes);
+
+            desplazamiento = 0;
+            numero_pagina++;
+        }
+        else{
+            bytes_en_esta_pagina = bytes_restantes;
+            bytes_restantes = 0; // Para salir del while
+        } 
+
         switch(op){
             case LECTURA:
                 memcpy(buffer_bytes + bytes_procesados_en_total, espacio_memoria + direccion_fisica, bytes_en_esta_pagina);
@@ -160,18 +173,7 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
                 break;
             }
 
-            //Si bytes_restantes > bytes_en_esta_pagina -> necesitare traer otra pagina adicional.
-        if(bytes_restantes > bytes_en_esta_pagina){
-            bytes_restantes = bytes_restantes - bytes_en_esta_pagina;
-            log_debug(logger, "Bytes restantes = %d", bytes_restantes);
-
-            desplazamiento = 0;
-            numero_pagina++;
-        }
-        else{
-            bytes_en_esta_pagina = bytes_restantes;
-            bytes_restantes = 0; // Para salir del while
-        } 
+        
     }
     //le mando a master
     if(op == LECTURA){

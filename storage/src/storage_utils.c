@@ -146,7 +146,7 @@ int crear_bloques_logicos(int block_size, char* path_tag, int block_q, int actua
 
 int linkear_bloques(char* path_bl, char* path_bf){
 
-    if(remove(path_bl) != 0){
+    if(remove(path_bl) == -1){
         log_error(storage_logger, "Error al eliminar el archivo %s", path_bl);
         exit(EXIT_FAILURE);
     }
@@ -429,31 +429,29 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico){
     char path_hash_index[MAX_PATH];
     snprintf(path_hash_index, MAX_PATH, "%s/blocks_hash_index.config", directorio_raiz);
     
-    char bloque_fisico_str[20];
     char path_bf[MAX_PATH];
 
     pthread_mutex_lock(&mutex_blocks_hash);
-
     t_config* blocks_hash_config = config_create(path_hash_index);
-    
+
     if(config_has_property(blocks_hash_config, hash_bl)){
+        
+        int bf_igual = encontrar_mismo_hash(hash_bl);
 
-        snprintf(bloque_fisico_str, 20, "block%d", bloque_fisico);
-        char* bf_igual = config_get_string_value(blocks_hash_config, hash_bl);
-        int bf_igual_int = atoi(bf_igual + 5);
 
-        if(!strcmp(bf_igual, bloque_fisico_str)){
+        if(bf_igual == bloque_fisico){
             config_destroy(blocks_hash_config);
 
             pthread_mutex_unlock(&mutex_blocks_hash);
-            return bloque_fisico;
+            return bf_igual;
         }
 
-        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/%s.dat", directorio_raiz, bf_igual);
+        snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bf_igual);
         linkear_bloques(path_bl, path_bf);
 
+
         if(!liberar_bloque_fisico(bloque_fisico)){
-            snprintf(path_bf, MAX_PATH, "%s/physical_blocks/%s.dat", directorio_raiz, bloque_fisico_str);
+            snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
             char* contenido = leer_archivo_completo(path_bf);
 
             char* hash = crypto_md5(contenido, config_get_int_value(superblock_config, "BLOCK_SIZE"));
@@ -470,7 +468,7 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico){
 
         cargar_blocks_hash();
 
-        return bf_igual_int;
+        return bf_igual;
     }
 
     int bf = asignar_bloque_fisico();
@@ -486,9 +484,7 @@ int buscar_hash_bloque_fisico(char* hash_bl, char* path_bl, int bloque_fisico){
 
     if(!liberar_bloque_fisico(bloque_fisico)){
         snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
-        log_debug(storage_logger, "PATH BF = %s", path_bf);
         char* contenido = leer_archivo_completo(path_bf);
-        log_debug(storage_logger, "CONTENIDO PARA HASHEAR = %s - TAMANIO = %d", contenido, strlen(contenido));
 
         char* hash = crypto_md5(contenido, config_get_int_value(superblock_config, "BLOCK_SIZE"));
 
@@ -619,4 +615,32 @@ void dormir_microsegundos(useconds_t us){
     ts.tv_sec  = us / 1000000;
     ts.tv_nsec = (us % 1000000) * 1000;
     nanosleep(&ts, NULL);
+}
+
+int encontrar_mismo_hash(char* hash_bl){
+
+    char path_blocks_hash[MAX_PATH];
+    snprintf(path_blocks_hash, MAX_PATH, "%s/blocks_hash_index.config", directorio_raiz);
+
+    FILE* blocks_hash = fopen(path_blocks_hash, "r");
+
+    char* linea = NULL;
+    size_t len = 0;
+    int bf = 99999999;
+
+    while(getline(&linea, &len, blocks_hash) != -1){
+        if(string_contains(linea, hash_bl)){
+            char* bloque = string_substring_from(linea, 33);
+            bloque[strlen(bloque) - 1] = '\0';
+            if(atoi(bloque + 5) < bf){
+                bf = atoi(bloque + 5);
+            }
+        }
+    }
+
+    if(bf == 99999999){
+        return -1;
+    } else{
+        return bf;
+    }
 }

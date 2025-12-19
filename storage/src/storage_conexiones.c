@@ -140,7 +140,7 @@ void escuchar_operacion(int socket_cliente){
                 memcpy(operacion->tag_destino, stream, operacion->size_tag);
                             
                 dormir_microsegundos(retardo_operacion);
-                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->file_destino,operacion->tag_destino));
+                enviar_handshake(socket_cliente,tag_de_file(operacion->name_file,operacion->tag,operacion->file_destino,operacion->tag_destino, query_id));
 
                 log_info(storage_logger, "##%d - Tag creado %s:%s", query_id, operacion->file_destino, operacion->tag_destino);
 
@@ -202,7 +202,6 @@ void escuchar_operacion(int socket_cliente){
                 dormir_microsegundos(retardo_operacion);
                 dormir_microsegundos(retardo_accesso_bloque);
                 
-                log_debug(storage_logger, "CONTENIDO ESCRITURA = %s - SIZE = %d", operacion->contenido, strlen(operacion->contenido));
                 enviar_handshake(socket_cliente,escritura_bloque(operacion->name_file,operacion->tag,operacion->bloque_logico,operacion->contenido, query_id));
             break;
         }
