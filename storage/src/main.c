@@ -51,9 +51,11 @@ int main(int argc, char* argv[]) {
         inicializar_estructuras(directorio_raiz);
         cargar_diccionario();
         cargar_blocks_hash();
-        if(!dictionary_has_key(diccionario_mutex_tags, "initial_file - BASE")){
+        char* path_tag = obtener_path_tag("initial_file", "BASE");
+        if(!existe_directorio(path_tag)){
             crear_initial_file();
-        }        
+        }    
+        free(path_tag);
     }
 
     char* puertoEscucha = config_get_string_value(config, "PUERTO_ESCUCHA");
@@ -82,14 +84,14 @@ int main(int argc, char* argv[]) {
         contador_workers++;
         pthread_mutex_unlock(&mutex_contador_workers);
           
-        log_info(storage_logger, "##Se conecta el Worker %d - Cantidad de Workers: %d", id_worker,contador_workers);
+        log_info(storage_logger, "##Se conecta el Worker %d - Cantidad de Workers: %d", id_worker, contador_workers);
 
-        pthread_create(&thread, NULL, manejar_worker, cliente_fd);
+        t_thread_args* args = malloc(sizeof(t_thread_args));
+        args->id_worker = id_worker;
+        args->socket_cliente = cliente_fd;
+ 
+        pthread_create(&thread, NULL, manejar_worker, args);
         pthread_detach(thread);
-        
-        pthread_mutex_lock(&mutex_contador_workers);
-        contador_workers--;
-        pthread_mutex_unlock(&mutex_contador_workers);
 
         log_info(storage_logger, "##Se desconecta el Worker %d - Cantidad de Workers: %d", id_worker,contador_workers);
     }

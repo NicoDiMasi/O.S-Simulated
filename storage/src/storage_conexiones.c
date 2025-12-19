@@ -23,16 +23,19 @@ int esperar_worker(int socket_servidor) {
     return socket_cliente;
 }
 
-void* manejar_worker(int socket_cliente) {
+void* manejar_worker(t_thread_args* args) {
     
-    send(socket_cliente, &tam_bloque, sizeof(uint32_t), 0);
+    send(args->socket_cliente, &tam_bloque, sizeof(uint32_t), 0);
 
-    while(socket_cliente != -1){
-        escuchar_operacion(socket_cliente);
+    while(args->socket_cliente != -1){
+        escuchar_operacion(args->socket_cliente);
     }
-
-    log_warning(storage_logger, "Cliente desconectado.");
-    close(socket_cliente);
+    pthread_mutex_lock(&mutex_contador_workers);
+    contador_workers--;
+    pthread_mutex_unlock(&mutex_contador_workers);
+    log_info(storage_logger, "##Se desconecta el Worker %d - Cantidad de Workers: %d", args->id_worker);
+    close(args->socket_cliente);
+    free(args);
     return NULL;
 }
 
@@ -55,6 +58,10 @@ void escuchar_operacion(int socket_cliente){
         recv(socket_cliente, &(paquete_de_worker->buffer->size), sizeof(uint32_t), MSG_WAITALL);
         paquete_de_worker->buffer->stream = malloc(paquete_de_worker->buffer->size);
         recv(socket_cliente, paquete_de_worker->buffer->stream, paquete_de_worker->buffer->size, MSG_WAITALL);
+
+        if(socket_cliente == -1){
+            return;
+        }
 
         uint32_t op_code_storage = paquete_de_worker->codigo_operacion;
 

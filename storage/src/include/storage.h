@@ -37,6 +37,7 @@ extern t_config* superblock_config;
 extern uint32_t tam_bloque;
 extern uint32_t query_id;
 extern char* directorio_raiz;
+extern int contador_workers;
 
 // Semaforos
 extern t_dictionary* diccionario_mutex_tags;
@@ -57,6 +58,11 @@ uint32_t size_file;
 uint32_t size_tag;
 uint32_t size_contenido;
 }t_operaciones;
+
+typedef struct{
+    int socket_cliente;
+    int id_worker;
+}t_thread_args;
 
 // =========================================================================================================================================
 
@@ -176,7 +182,7 @@ int iniciar_servidor_storage(char *puerto_escucha);
 int esperar_worker(int socket_servidor);
 
 // Manejar conexion con worker
-void* manejar_worker(int id_worker);
+void* manejar_worker(t_thread_args* args);
 
 //Maneja todas las operaciones que llegan desde worker
 void escuchar_operacion(int socket_cliente);

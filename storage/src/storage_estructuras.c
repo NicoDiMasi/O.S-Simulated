@@ -115,9 +115,9 @@ int crear_physical_blocks(char* ruta_physical_blocks,int cantidad_bloques,int ta
 
     if(access(ruta_physical_blocks, F_OK) != -1) {
         log_warning(storage_logger,"El directorio ya existe: %s\n", ruta_physical_blocks);
+        return 0;
     } else{
-        if (mkdir(ruta_physical_blocks, 0777) == 0) {
-        } else {
+        if (mkdir(ruta_physical_blocks, 0777) != 0) {
             log_error(storage_logger,"Error al crear el directorio");
             return -1;
         }

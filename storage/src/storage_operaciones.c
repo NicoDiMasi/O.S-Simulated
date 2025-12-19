@@ -102,12 +102,6 @@ int truncado_initial_file(void){
 
     crear_bloques_logicos(block_size, path_tag, 1, 0);
 
-    char* ceros = malloc(tam_bloque);
-
-    for(int i = 0;i<tam_bloque ;i++){
-        ceros[i]='0';
-    }
-
     char path_bl[MAX_PATH];
     written = snprintf(path_bl, MAX_PATH, "%s/logical_blocks/000000.dat", path_tag);
     if (written < 0 || written >= MAX_PATH) {
@@ -115,16 +109,45 @@ int truncado_initial_file(void){
         exit(EXIT_FAILURE);
     }
 
-    int bloque_fisico = asignar_bloque_fisico();
+    int bloque_fisico = 0;
+
+    int fs_size = config_get_int_value(superblock_config, "FS_SIZE");
+    int bitmap_size = (fs_size/block_size)/8;
+
+    char path_bitmap[MAX_PATH];
+    snprintf(path_bitmap, MAX_PATH, "%s/bitmap.bin", directorio_raiz);
+
+    FILE* bitmap = fopen(path_bitmap, "r+");
+
+    char* buffer = malloc(bitmap_size);
+    fread(buffer, bitmap_size, 1, bitmap);
+
+    t_bitarray* bitarray = bitarray_create(buffer, bitmap_size);
+
+    bitarray_set_bit(bitarray, 0);
+
+    fseek(bitmap, 0, SEEK_SET);
+    fwrite(buffer, bitmap_size, 1, bitmap);
+    fclose(bitmap);
+    free(buffer);
+    bitarray_destroy(bitarray);
 
     char path_bf[MAX_PATH];
     snprintf(path_bf, MAX_PATH, "%s/physical_blocks/block%d.dat", directorio_raiz, bloque_fisico);
 
     FILE* bf = fopen(path_bf,"w");
 
+    char* ceros = malloc(tam_bloque);
+
+    for(int i = 0;i<tam_bloque ;i++){
+        ceros[i]='0';
+    }
+
     fwrite(ceros,tam_bloque,1,bf);
 
     fclose(bf);
+
+    linkear_bloques(path_bl, path_bf);
 
     return ALL_OK;
 }

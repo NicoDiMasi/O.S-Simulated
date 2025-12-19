@@ -213,7 +213,7 @@ int asignar_bloque_fisico(void) {
 
     int index = -1;
 
-    for (int i = 0; i < cant_bloques; i++) {
+    for (int i = 1; i < cant_bloques; i++) {
         if (!bitarray_test_bit(bitmap, i)) {
             index = i;
             bitarray_set_bit(bitmap, i);
@@ -627,6 +627,8 @@ int encontrar_mismo_hash(char* hash_bl){
     char* linea = NULL;
     size_t len = 0;
     int bf = 99999999;
+    
+    getline(&linea, &len, blocks_hash);
 
     while(getline(&linea, &len, blocks_hash) != -1){
         if(string_contains(linea, hash_bl)){
