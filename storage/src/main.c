@@ -93,7 +93,6 @@ int main(int argc, char* argv[]) {
         pthread_create(&thread, NULL, manejar_worker, args);
         pthread_detach(thread);
 
-        log_info(storage_logger, "##Se desconecta el Worker %d - Cantidad de Workers: %d", id_worker,contador_workers);
     }
 
     //libero todo cuando termino

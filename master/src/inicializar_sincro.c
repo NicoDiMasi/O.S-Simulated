@@ -7,12 +7,14 @@ pthread_mutex_t mutex_exit;
 pthread_mutex_t mutex_colaready;
 pthread_mutex_t mutex_listaready;
 
+pthread_mutex_t mutex_send_query;
 pthread_mutex_t mutex_send_worker;
 pthread_mutex_t mutex_workers;
 
 pthread_mutex_t mutex_dict_socketWorker_por_query;
 pthread_mutex_t mutex_dict_socketQuery_por_query;
 pthread_mutex_t mutex_dict_workerID_por_socketWorker;
+ 
 
 void init_sync() {
     pthread_mutex_init(&mutex_ready, NULL);
@@ -23,6 +25,7 @@ void init_sync() {
     pthread_mutex_init(&mutex_listaready, NULL);
 
     pthread_mutex_init(&mutex_send_worker, NULL);
+    pthread_mutex_init(&mutex_send_query, NULL);
     pthread_mutex_init(&mutex_workers, NULL);
 
     pthread_mutex_init(&mutex_dict_socketWorker_por_query, NULL);
@@ -38,6 +41,7 @@ void destroy_sync() {
     pthread_mutex_destroy(&mutex_colaready);
     pthread_mutex_destroy(&mutex_listaready);
 
+    pthread_mutex_destroy(&mutex_send_query);
     pthread_mutex_destroy(&mutex_send_worker);
     pthread_mutex_destroy(&mutex_workers);
 

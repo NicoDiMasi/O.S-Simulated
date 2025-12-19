@@ -60,6 +60,7 @@ void err_instruccion(int );
 void enviar_interrupcion(char* );
 void devolver_query(op_code op);
 bool hay_interrupcion();
+static bool try_peek_u32(int fd, uint32_t* out);
 
 
 #endif //query_interpreter_H_

@@ -14,6 +14,16 @@ bool query_interpreter(){
     query = malloc(sizeof(query_t));
     query->path = malloc(256);
 
+    // if(try_peek_u32(socket_master, &op) == ENVIO_QUERY_A_WORKER_POR_DESALOJO){ // SE FIJA SI EN EL SOCKET HAY MENSAJE DE DESALOJO "ENVIO_QUERY_A_WORKER_POR_DESALOJO"
+    //    recv(socket_master, &op, sizeof(uint32_t), MSG_WAITALL); // CONSUMO EL PROTOCOLO "ENVIO_QUERY_A_WORKER_POR_DESALOJO"
+    // }
+
+    // else{ // SINO, LE PIDO A MASTER LA QUERY SIGUIENTE
+    //     uint32_t protocolo = PIDO_QUERY_A_MASTER;
+    //     send(socket_master,&protocolo,sizeof(uint32_t),0);
+    //     op = recibir_operacion(socket_master);
+    // }
+
     uint32_t protocolo = PIDO_QUERY_A_MASTER;
 
     send(socket_master,&protocolo,sizeof(uint32_t),0);
@@ -21,32 +31,28 @@ bool query_interpreter(){
     uint32_t op = recibir_operacion(socket_master);
 
     log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
-
-    if(op == ENVIO_QUERY_A_WORKER){
+     if(op == ENVIO_QUERY_A_WORKER){
+        //DESEREALIZO LA QUERY
         uint32_t buffer_size;
         recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
         void* stream = malloc(buffer_size);
         recv(socket_master, stream, buffer_size, MSG_WAITALL);
 
         int desplazamiento = 0;
-
         memcpy(&(query->id), stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
-
         memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
-
         memcpy(&(query->path_size), stream + desplazamiento, sizeof(uint32_t));
         desplazamiento += sizeof(uint32_t);
 
         query->query_name = malloc(query->path_size);
         memcpy(query->query_name, stream + desplazamiento, query->path_size);
-        
+
         free(stream);
-    }   
+     }
 
     send(socket_storage,&(query->id),sizeof(uint32_t),0);
-
     sprintf(query->path, "%s/%s", config_global->path_queries, query->query_name);
     
     FILE* fp = fopen(query->path,"r+");
@@ -367,29 +373,54 @@ void recorrer_array(char* array[]){
     }
 }
 
-bool hay_interrupcion(){
+// bool hay_interrupcion(){
 
     
-    fd_set readfds;
-    FD_ZERO(&readfds);
-    FD_SET(socket_master, &readfds);
+//     fd_set readfds;
+//     FD_ZERO(&readfds);
+//     FD_SET(socket_master, &readfds);
 
-    struct timeval timeout;
-    timeout.tv_sec = 0;
-    timeout.tv_usec = 0; // no esperar
+//     struct timeval timeout;
+//     timeout.tv_sec = 0;
+//     timeout.tv_usec = 0; // no esperar
 
-    int ready = select(socket_master + 1, &readfds, NULL, NULL, &timeout);
-    if (ready > 0 && FD_ISSET(socket_master, &readfds)) {
-        uint32_t op_code;
-        int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_WAITALL);
+//     int ready = select(socket_master + 1, &readfds, NULL, NULL, &timeout);
+//     if (ready > 0 && FD_ISSET(socket_master, &readfds)) {
+//         uint32_t op_code;
+//         int bytes = recv(socket_master,&op_code,sizeof(uint32_t),MSG_WAITALL);
 
-        if(bytes == sizeof(uint32_t) && op_code == INTERRUPCION_DESDE_MASTER){
-                return true;
-        }
-        else
-            return false;
-    }
+//         if(bytes == sizeof(uint32_t) && op_code == INTERRUPCION_DESDE_MASTER){
+//                 return true;
+//         }
+//         else
+//             return false;
+//     }
+// }
+
+bool hay_interrupcion(void) {
+    uint32_t op;
+
+    if (!try_peek_u32(socket_master, &op)) return false;
+
+    if (op != INTERRUPCION_DESDE_MASTER) return false;
+
+    // consumo
+    recv(socket_master, &op, sizeof(op), MSG_WAITALL);
+    return true;
 }
+static bool try_peek_u32(int fd, uint32_t* out) {
+    fd_set rfds;
+    FD_ZERO(&rfds);
+    FD_SET(fd, &rfds);
+
+    struct timeval tv = { .tv_sec = 0, .tv_usec = 0 };
+    int r = select(fd + 1, &rfds, NULL, NULL, &tv);
+    if (r <= 0) return false;
+
+    ssize_t n = recv(fd, out, sizeof(*out), MSG_PEEK | MSG_DONTWAIT);
+    return n == sizeof(*out);
+}
+
 
 void devolver_query(op_code op){
     //si es interrupcion -> mencionar motivo

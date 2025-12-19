@@ -26,7 +26,6 @@ int esperar_worker(int socket_servidor) {
 void* manejar_worker(t_thread_args* args) {
     
     send(args->socket_cliente, &tam_bloque, sizeof(uint32_t), 0);
-
     while(args->socket_cliente != -1){
         escuchar_operacion(args->socket_cliente);
     }

@@ -35,7 +35,6 @@ void conectar_a_storage(char *ip, int puerto){
     }
 
     enviar_handshake(socket_storage,HANDSHAKE_WORKER);
-    log_debug(logger, "id = %d", Worker_ID);
     send(socket_storage, &Worker_ID, sizeof(uint32_t), 0);
 
     op_code op_code = recibir_handshake(socket_storage);
@@ -44,10 +43,7 @@ void conectar_a_storage(char *ip, int puerto){
         recv(socket_storage,&tam_bloque,sizeof(uint32_t),MSG_WAITALL);
         log_info(logger,"Se recibe el tamanio del bloque a utilizar: %d",tam_bloque);
     }   
-    
 }
-
-
 
 // void obtener_query(query_t **query_path){
 //     t_paquete* paquete_del_query = malloc(sizeof(t_paquete));

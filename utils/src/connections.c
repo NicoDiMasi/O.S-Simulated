@@ -210,7 +210,7 @@ void enviar_paquete_debugg(t_paquete *paquete, int socket_cliente)
 
     // Sirve para debug visual: te deja ver la estructura exacta que estás mandando por red (byte a byte).
     // acordate que lo que logea de bytes es el lo que tiene el stream + 12 bytes (3 uint)
-    printf("[PAQUETE_DEBUGG] op_code = %u, size = %u\n", paquete->codigo_operacion , paquete->buffer->size);
+    printf("[PAQUETE_DEBUGG] op_code = %u (%s), size = %u\n", paquete->codigo_operacion, opcode_to_string(paquete->codigo_operacion), paquete->buffer->size);
     uint8_t *raw = (uint8_t *)a_enviar;
     printf("[PAQUETE_DEBUGG] Bytes enviados (%zu): ", bytes);
     for (size_t i = 0; i < bytes; i++)
@@ -337,6 +337,8 @@ const char *opcode_to_string(op_code code)
         return "INTERRUPCION_DESDE_MASTER";
     case NO_HAY_QUERY:
         return "NO_HAY_QUERY";
+    case ENVIO_QUERY_A_WORKER_POR_DESALOJO:
+        return "ENVIO_QUERY_A_WORKER_POR_DESALOJO";
     // Worker -> Master
     case INTERRUPCION_DESDE_WORKER:
         return "INTERRUPCION_DESDE_WORKER";

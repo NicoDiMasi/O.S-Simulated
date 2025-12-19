@@ -12,9 +12,9 @@ t_query* algoritmo_prioridades(t_list* ready)
 
     int idx_mejor = 0;
     t_query* mejor = list_get(ready, 0);
-
+    t_query* query;
     for (int i = 1; i < list_size(ready); i++) {
-        t_query* query = list_get(ready, i);
+        query = list_get(ready, i);
 
         /* AGING */
         int64_t tiempo = temporal_gettime(query->tiempo_ready);
@@ -30,7 +30,8 @@ t_query* algoritmo_prioridades(t_list* ready)
             idx_mejor = i;
         }
     }
-
+    log_debug(logger, "Se modifico la prioridad de la query %d, a prioridad %d", query->pid, query->prioridad);
+    
     temporal_stop(mejor->tiempo_ready);
     return list_remove(ready, idx_mejor);
 }

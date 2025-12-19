@@ -148,7 +148,6 @@ op_code acceso_memoria(char* file, char* tag, uint32_t direccion_base, op_code o
             bytes_en_esta_pagina = bytes_restantes;
             bytes_restantes = 0; // Para salir del while
         } 
-
         switch(op){
             case LECTURA:
                 memcpy(buffer_bytes + bytes_procesados_en_total, espacio_memoria + direccion_fisica, bytes_en_esta_pagina);

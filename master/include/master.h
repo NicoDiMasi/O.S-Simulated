@@ -85,6 +85,7 @@ extern pthread_mutex_t mutex_auxiliar;
 extern pthread_mutex_t mutex_colaready;     // protege cola_ready
 extern pthread_mutex_t mutex_listaready;    // protege lista_ready
 extern pthread_mutex_t mutex_send_worker; 
+extern pthread_mutex_t mutex_send_query;
 // Diccionarios
 extern pthread_mutex_t mutex_dict_socketWorker_por_query;
 extern pthread_mutex_t mutex_dict_socketQuery_por_query;
@@ -136,5 +137,9 @@ void destruir_mensaje(t_mensaje* m);
 
 bool comparar_prioridad(void* a, void* b);
 void replanificar_ready(void);
+
+static t_query* ready_pop_blocking();
+static void ready_push();
+
 
 #endif /* MASTER_H */
