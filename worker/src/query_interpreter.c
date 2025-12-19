@@ -116,7 +116,7 @@ int procesar_linea(char* linea,int pc){
     //Armo un array con la instruccion (linea)
     separar_segun_delimitador(linea,instruccion," ");
  
-    if(instruccion[0]!= END){
+    if(obtener_tipo_instruccion(instruccion[0]) != END){
         separar_segun_delimitador(instruccion[1],archivo,":");
     }
 

@@ -635,7 +635,7 @@ static void ready_push(t_query* q) {
     sem_post(&sem_hay_queries_ready);
     int v;
     sem_getvalue(&sem_hay_queries_ready, &v);
-    log_debug(logger, "SEM READY POST %d", v);
+    //log_debug(logger, "SEM READY POST %d", v);
 }
 
 static t_query* ready_pop_blocking(void) {
@@ -643,14 +643,13 @@ static t_query* ready_pop_blocking(void) {
         int v;
         sem_wait(&sem_hay_queries_ready);
         sem_getvalue(&sem_hay_queries_ready, &v);
-        log_debug(logger, "SEM READY WAIT %d", v);
+        //log_debug(logger, "SEM READY WAIT %d", v);
         pthread_mutex_lock(&mutex_ready);
         t_query* q = list_remove(READY, 0);
-        log_debug(logger,"QUERY SALIENDO DE READY = ID: %d, PC: %d, Prioridad: %d",q->pid,q->pc,q->prioridad);
+        //log_debug(logger,"QUERY SALIENDO DE READY = ID: %d, PC: %d, Prioridad: %d",q->pid,q->pc,q->prioridad);
 
         pthread_mutex_unlock(&mutex_ready);
 
-        log_debug(logger,"Query estado cancelada: %d", q->cancelada_por_qc);
 
         if (!q) continue;
 
@@ -659,6 +658,7 @@ static t_query* ready_pop_blocking(void) {
             pthread_mutex_lock(&mutex_exit);
             list_add(EXIT, q);
             pthread_mutex_unlock(&mutex_exit);
+            log_debug(logger,"Query %d fue cancelada por desconexion del QC, por lo que se elimina de ready: %d", q->pid, q->cancelada_por_qc);
             continue; // buscar otra
         }
 
