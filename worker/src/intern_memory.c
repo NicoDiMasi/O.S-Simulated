@@ -224,7 +224,7 @@ op_code enviar_paginas_modificadas(char*file,char*tag){
        if (pagina_a_enviar == NULL)
         continue;
        if (pagina_a_enviar->presente && pagina_a_enviar->modificado) {
-          log_info(logger, "SE ENVIO LA PAGINA %d", pagina_a_enviar->nro_pagina);
+          log_info(logger, "SE ENVIO LA PAGINA %d del file:%s y el tag:%s", pagina_a_enviar->nro_pagina,pagina_a_enviar->file,pagina_a_enviar->tag);
           enviar_pagina_a_storage(pagina_a_enviar);
           pagina_a_enviar->modificado = 0;
           respuesta_storage = recibir_operacion(socket_storage);
@@ -243,7 +243,7 @@ op_code enviar_paginas_modificadas_end(){
        if (pagina_a_enviar == NULL)
         continue;
        if (pagina_a_enviar->presente && pagina_a_enviar->modificado) {
-          log_info(logger, "SE ENVIO LA PAGINA %d", pagina_a_enviar->nro_pagina);
+          log_info(logger, "SE ENVIO LA PAGINA %d del file:%s y el tag:%s", pagina_a_enviar->nro_pagina,pagina_a_enviar->file,pagina_a_enviar->tag);
           enviar_pagina_a_storage(pagina_a_enviar);
           pagina_a_enviar->modificado = 0;
           respuesta_storage = recibir_operacion(socket_storage);
