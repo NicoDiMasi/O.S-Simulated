@@ -15,13 +15,16 @@ t_dictionary *socketQuery_por_query = NULL;
 t_dictionary* workerID_por_socketWorker = NULL;
 
 sem_t sem_hay_queries_ready;
+sem_t sem_hay_desalojo;
 
 
 // ------------ INICIALIZACIÓN ------------
 
 void inicializar_estructuras_master(void)
 {
-      sem_init(&sem_hay_queries_ready,0,0);
+    sem_init(&sem_hay_queries_ready,0,0);
+    sem_init(&sem_hay_desalojo,0,0);
+
     // Inicializamos las estructuras globales si no existen
     if (lista_ready == NULL)
         lista_ready = list_create();

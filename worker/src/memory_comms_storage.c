@@ -106,3 +106,22 @@ void enviar_pagina_a_storage(entrada_pagina_t* victima) {
     eliminar_paquete(paquete);
 
 }
+
+// op_code enviar_paginas_modificadas(){
+//     for (int i = 0; i < cant_marcos ; i++) {
+//        entrada_pagina_t* pagina_a_enviar = marcos_ocupados[i];
+//        if (pagina_a_enviar == NULL)
+//         continue;
+       
+//        if (pagina_a_enviar->modificado) {
+//           log_info(logger, "SE ENVIO LA PAGINA %d", pagina_a_enviar->nro_pagina);
+//           enviar_pagina_a_storage(pagina_a_enviar);
+//           pagina_a_enviar->modificado = 0;
+//           op_code op = recibir_operacion(socket_storage);
+//           if(op != ALL_OK){
+//             respuesta_storage = op;
+//             break;
+//           }
+//        }
+//     }
+//     return respuesta_storage;

@@ -31,7 +31,15 @@ int main(int argc, char *argv[])
     int server_fd = iniciar_servidor(puerto_escucha, logger);
 
     inicializar_estructuras_master();
-    init_sync();  //inicializa los semaforos de la sincronizacion
+    init_sync();
+
+    //desalojo con aging unicamente
+    if (strcmp(alg_planificacion, "PRIORIDADES") == 0 && tiempo_aging > 0){
+        pthread_t thread_query_prioridades;
+        pthread_create(&thread_query_prioridades, NULL, hilo_aging , NULL);
+        pthread_detach(thread_query_prioridades);
+    } 
+
     while (1)
     {
         int *conexion_puntero = malloc(sizeof(int));

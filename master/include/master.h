@@ -75,6 +75,7 @@ extern int cantidad_workers;
 extern pthread_mutex_t mutex_workers;
 // Semáforo contador: cuántas queries hay en READY
 extern sem_t sem_hay_queries_ready;
+extern sem_t sem_hay_desalojo;
 
 // MUTEX para proteger estructuras compartidas (usar pthread_mutex_t)
 extern pthread_mutex_t mutex_ready;         // protege lista READY (lista_ready / cola_ready / READY según algoritmo)
@@ -140,6 +141,11 @@ void replanificar_ready(void);
 
 static t_query* ready_pop_blocking();
 static void ready_push();
+
+void* hilo_aging(void* _);
+
+t_query* query_en_EXEC_menor_prioridad();
+void evaluar_desalojo_por_ready(void);
 
 
 #endif /* MASTER_H */

@@ -13,7 +13,7 @@ t_query* algoritmo_prioridades(t_list* ready)
     int idx_mejor = 0;
     t_query* mejor = list_get(ready, 0);
     t_query* query;
-    for (int i = 1; i < list_size(ready); i++) {
+    for (int i = 0; i < list_size(ready); i++) {
         query = list_get(ready, i);
 
         /* AGING */

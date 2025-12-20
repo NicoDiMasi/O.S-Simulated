@@ -31,6 +31,8 @@ void init_sync() {
     pthread_mutex_init(&mutex_dict_socketWorker_por_query, NULL);
     pthread_mutex_init(&mutex_dict_socketQuery_por_query, NULL);
     pthread_mutex_init(&mutex_dict_workerID_por_socketWorker, NULL);
+
+
 }
 
 void destroy_sync() {
@@ -48,4 +50,5 @@ void destroy_sync() {
     pthread_mutex_destroy(&mutex_dict_socketWorker_por_query);
     pthread_mutex_destroy(&mutex_dict_socketQuery_por_query);
     pthread_mutex_destroy(&mutex_dict_workerID_por_socketWorker);
+
 }
