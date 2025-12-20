@@ -29,7 +29,7 @@ void* manejar_worker(t_thread_args* args) {
     send(args->socket_cliente, &tam_bloque, sizeof(uint32_t), 0);
     while(seguir){
         seguir = escuchar_operacion(args->socket_cliente);
-        log_debug(storage_logger, "SOCKET = %d", args->socket_cliente);
+        //log_debug(storage_logger, "SOCKET = %d", args->socket_cliente);
     }
     pthread_mutex_lock(&mutex_contador_workers);
     contador_workers--;
@@ -45,7 +45,7 @@ bool escuchar_operacion(int socket_cliente){
     recv(socket_cliente, &query_id, sizeof(uint32_t), MSG_WAITALL);
 
     int retardo_operacion = config_get_int_value(config,"RETARDO_OPERACION")*1000;
-    
+
      while(1){
         t_paquete* paquete_de_worker = malloc(sizeof(t_paquete));
         paquete_de_worker->buffer = malloc(sizeof(t_buffer));
@@ -57,7 +57,7 @@ bool escuchar_operacion(int socket_cliente){
         t_operaciones* operacion = malloc(sizeof(t_operaciones));
 
         paquete_de_worker->codigo_operacion = recibir_operacion(socket_cliente);
-
+        //log_debug(storage_logger, "llegue %s",opcode_to_string(paquete_de_worker->codigo_operacion));
         if(paquete_de_worker->codigo_operacion == 0){
             free(paquete_de_worker->buffer);
             free(paquete_de_worker->codigo_operacion);
@@ -78,7 +78,7 @@ bool escuchar_operacion(int socket_cliente){
         {
         case CREATE_FILE:{ 
                 void *stream = paquete_de_worker->buffer->stream;
-
+                log_debug(storage_logger,"asd");
                 memcpy(&(operacion->size_file), stream, sizeof(uint32_t));
                 stream += sizeof(uint32_t);
 

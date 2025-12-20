@@ -70,6 +70,9 @@ int main(int argc, char* argv[]) {
 
         uint32_t id_worker;
 
+        if(HANDSHAKE_WORKER == recibir_handshake(cliente_fd)){
+            //log_debug(storage_logger,"salute");
+        }
         recv(cliente_fd, &id_worker, sizeof(uint32_t), MSG_WAITALL);
     
         enviar_handshake(cliente_fd,HANDSHAKE_STORAGE);
