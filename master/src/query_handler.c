@@ -288,6 +288,8 @@ bool replanificar_ready_locked(void) {
 
         // todo el tiempo en efecto: aplica escalones acumulados
         int cant_veces_aging = espera / tiempo_aging;
+        int prioridad_vieja = q->prioridad ;
+
         if(cant_veces_aging == 0 || q->prioridad == 0){
             //log_debug(logger,"No se actualizo la query %d porque su prioridad es %d o lo que se le resta es %d",q->pid,q->prioridad, cant_veces_aging);
             continue;
@@ -295,11 +297,13 @@ bool replanificar_ready_locked(void) {
         else{
             if(cant_veces_aging <= q->prioridad) {
                 q->prioridad -= cant_veces_aging;
+                log_info(logger,"## Query %d Cambio de prioridad: %d - %d",q->pid, prioridad_vieja, q->prioridad );
                 cambio = true;
                 //log_debug(logger,"Query %d se le modificara la prioridad a %d (restado %d veces)",q->pid,q->prioridad, cant_veces_aging);
             }
             else{
                 q->prioridad = 0;
+                log_info(logger,"## Query %d Cambio de prioridad: %d - %d",q->pid, prioridad_vieja, q->prioridad );
                 cambio = true;
                 //log_info(logger,"Query %d se le modificara la prioridad a %d",q->pid,q->prioridad);
             }

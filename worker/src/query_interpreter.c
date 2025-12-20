@@ -176,7 +176,7 @@ int procesar_linea(char* linea,int pc){
         respuesta = recibir_operacion(socket_storage);
         log_debug(logger, "RESPUESTA = %d", respuesta);
         if(respuesta==ALL_OK)
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         else{
             err_instruccion(respuesta);
             return 0;
@@ -193,7 +193,7 @@ int procesar_linea(char* linea,int pc){
         eliminar_paquete(p_instruccion);
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
@@ -206,7 +206,7 @@ int procesar_linea(char* linea,int pc){
         contenido = instruccion[3];
         respuesta = acceso_memoria(file_name,file_tag,direccion_base,ESCRITURA,0,contenido);
          if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
             log_info(logger, "## Query %d: Acción: ESCRIBIR - Dirección Física: %d - Valor: %s.", query->id, direccion_base, contenido);
         }else{
             err_instruccion(respuesta);
@@ -219,7 +219,7 @@ int procesar_linea(char* linea,int pc){
         tamanio_lectura = atoi(instruccion[3]); 
         respuesta = acceso_memoria(file_name,file_tag,direccion_base,LECTURA,tamanio_lectura,NULL);
         if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
             log_info(logger, "## Query %d: Acción: LEER - Dirección Física: %d - Valor: %d bytes.",query->id, direccion_base, tamanio_lectura);
         }
         else{
@@ -244,7 +244,7 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);
@@ -291,7 +291,7 @@ int procesar_linea(char* linea,int pc){
 
         respuesta = recibir_operacion(socket_storage);
         if(respuesta==ALL_OK){
-            log_debug(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
+            log_info(logger,"## Query %d: - Instrucción realizada: %s",query->id,instruccion[0]);
         }
         else{
             err_instruccion(respuesta);

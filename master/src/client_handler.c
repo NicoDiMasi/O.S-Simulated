@@ -129,7 +129,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             enviar_paquete(paquete, socket_query);
             pthread_mutex_unlock(&mutex_send_query);
 
-            //log_info(logger, "## Se envía un mensaje de lectura de la Query %d en el Worker %d al Query Control.", query_pid, worker_id);
+            log_info(logger, "## Se envía un mensaje de lectura de la Query %d en el Worker %d al Query Control.", query_pid, worker_id);
             eliminar_paquete(paquete);
             break;
         }
@@ -247,7 +247,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             list_add(EXIT,query_finalizada);
             pthread_mutex_unlock(&mutex_exit);
 
-            log_debug(logger, "## Se terminó la Query %d (priori %d) en el Worker %d", query_finalizada->pid, query_finalizada->prioridad, query_finalizada->workerID);
+            log_info(logger, "## Se terminó la Query %d (priori %d) en el Worker %d", query_finalizada->pid, query_finalizada->prioridad, query_finalizada->workerID);
 
             char* motivo = "FINALIZO LA QUERY SIN ERRORES";
 
@@ -391,6 +391,7 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             pthread_mutex_unlock(&mutex_workers);
 
             log_info(logger, "## Se desconecta el Worker <%d> - Se finaliza la Query <%d> - Cantidad total de Workers: <%d>", worker_id, (query_recuperada->pid), cantidad_workers);
+            log_info(logger, "## Se terminó la Query %d en el Worker %d", query_recuperada->pid, query_recuperada->workerID);
             seguir=false;
             break;
            
