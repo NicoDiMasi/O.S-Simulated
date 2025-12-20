@@ -90,3 +90,8 @@ y compilar el proyecto en la máquina remota.
 
 [so-commons-library]: https://github.com/sisoputnfrba/so-commons-library
 [so-deploy]: https://github.com/sisoputnfrba/so-deploy
+
+plani FIFO
+> chmod +x plani.sh
+> ./plani.sh
+
