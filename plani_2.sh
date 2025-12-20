@@ -1,18 +1,12 @@
 #!/bin/bash
 
 cd query
+./bin/query query.config AGING_1 4 &
+sleep(0.2)
+./bin/query query.config AGING_2 3 &
+sleep(0.2)
+./bin/query query.config AGING_3 5 &
+sleep(0.2)
+./bin/query query.config AGING_4 1 &
 
-gnome-terminal -- bash -c "./bin/query query.config AGING_1 4; exec bash"
-
-sleep 0.2
-
-gnome-terminal -- bash -c "./bin/query query.config AGING_2 3; exec bash"
-
-sleep 0.2
-
-gnome-terminal -- bash -c "./bin/query query.config AGING_3 5; exec bash"
-
-sleep 0.2
-
-gnome-terminal -- bash -c "./bin/query query.config AGING_4 1; exec bash"
- 
+wait

@@ -2,17 +2,12 @@
 
 cd query
 
-gnome-terminal -- bash -c "./bin/query query.config FIFO_1 4; exec bash"
+./bin/query query.config FIFO_1 1 &
+sleep(0.2)
+./bin/query query.config FIFO_2 1 &
+sleep(0.2)
+./bin/query query.config FIFO_3 1 &
+sleep(0.2)
+./bin/query query.config FIFO_4 1 &
 
-sleep 0.2
-
-gnome-terminal -- bash -c "./bin/query query.config FIFO_2 3; exec bash"
-
-sleep 0.2
-
-gnome-terminal -- bash -c "./bin/query query.config FIFO_3 5; exec bash"
-
-sleep 0.2
-
-gnome-terminal -- bash -c "./bin/query query.config FIFO_4 1; exec bash"
- 
+wait
