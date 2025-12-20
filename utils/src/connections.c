@@ -240,7 +240,6 @@ uint32_t recibir_operacion(int socket_cliente)
     }
     else
     {
-        printf("Fallo al recibir operacion, r=%d\n", bytes);
         close(socket_cliente);
         return 0;
     }

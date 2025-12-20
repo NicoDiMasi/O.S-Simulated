@@ -92,6 +92,11 @@ y compilar el proyecto en la máquina remota.
 [so-deploy]: https://github.com/sisoputnfrba/so-deploy
 
 plani FIFO
+```bash
 > chmod +x plani.sh
 > ./plani.sh
-
+```
+deploy
+```bash
+./deploy.sh -d=utils -p=master -p=worker -p=storage -p=query_control -c=IP_MASTER=192.168.0.10 -c=IP_STORAGE=192.168.0.11 tp-2025-2c-Kernelitos
+```

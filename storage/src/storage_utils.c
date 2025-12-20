@@ -628,8 +628,6 @@ int encontrar_mismo_hash(char* hash_bl){
     size_t len = 0;
     int bf = 99999999;
     
-    getline(&linea, &len, blocks_hash);
-
     while(getline(&linea, &len, blocks_hash) != -1){
         if(string_contains(linea, hash_bl)){
             char* bloque = string_substring_from(linea, 33);

@@ -185,7 +185,7 @@ int esperar_worker(int socket_servidor);
 void* manejar_worker(t_thread_args* args);
 
 //Maneja todas las operaciones que llegan desde worker
-void escuchar_operacion(int socket_cliente);
+bool escuchar_operacion(int socket_cliente);
 
 //lee un archivo por completo y devuelve el contenido
 char* leer_archivo_completo(const char*);
