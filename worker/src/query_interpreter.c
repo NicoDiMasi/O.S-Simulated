@@ -24,33 +24,69 @@ bool query_interpreter(){
     //     op = recibir_operacion(socket_master);
     // }
 
+    // uint32_t protocolo = PIDO_QUERY_A_MASTER;
+
+    // send(socket_master,&protocolo,sizeof(uint32_t),0);
+
+    // uint32_t op = recibir_operacion(socket_master);
+
+    // log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
+    //  if(op == ENVIO_QUERY_A_WORKER){
+    //     //DESEREALIZO LA QUERY
+    //     uint32_t buffer_size;
+    //     recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+    //     void* stream = malloc(buffer_size);
+    //     recv(socket_master, stream, buffer_size, MSG_WAITALL);
+
+    //     int desplazamiento = 0;
+    //     memcpy(&(query->id), stream + desplazamiento, sizeof(uint32_t));
+    //     desplazamiento += sizeof(uint32_t);
+    //     memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t));
+    //     desplazamiento += sizeof(uint32_t);
+    //     memcpy(&(query->path_size), stream + desplazamiento, sizeof(uint32_t));
+    //     desplazamiento += sizeof(uint32_t);
+
+    //     query->query_name = malloc(query->path_size);
+    //     memcpy(query->query_name, stream + desplazamiento, query->path_size);
+
+    //     free(stream);
+    //  }
+
     uint32_t protocolo = PIDO_QUERY_A_MASTER;
+    send(socket_master, &protocolo, sizeof(uint32_t), 0);
 
-    send(socket_master,&protocolo,sizeof(uint32_t),0);
+    uint32_t op;
+    for (;;) {
+        op = recibir_operacion(socket_master);
+        log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
 
-    uint32_t op = recibir_operacion(socket_master);
+        if (op == INTERRUPCION_DESDE_MASTER) {
+            // interrupción “colgada” cuando el worker está idle -> la consumimos y seguimos esperando la query real
+            continue;
+        }
 
-    log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
-     if(op == ENVIO_QUERY_A_WORKER){
-        //DESEREALIZO LA QUERY
-        uint32_t buffer_size;
-        recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
-        void* stream = malloc(buffer_size);
-        recv(socket_master, stream, buffer_size, MSG_WAITALL);
+        if (op == ENVIO_QUERY_A_WORKER) break;
 
-        int desplazamiento = 0;
-        memcpy(&(query->id), stream + desplazamiento, sizeof(uint32_t));
-        desplazamiento += sizeof(uint32_t);
-        memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t));
-        desplazamiento += sizeof(uint32_t);
-        memcpy(&(query->path_size), stream + desplazamiento, sizeof(uint32_t));
-        desplazamiento += sizeof(uint32_t);
+        // cualquier otra cosa: no sigas como si tuvieras query
+        log_error(logger, "Esperaba ENVIO_QUERY_A_WORKER pero llegó %d", op);
+        return 0;
+    }
 
-        query->query_name = malloc(query->path_size);
-        memcpy(query->query_name, stream + desplazamiento, query->path_size);
+    // ahora sí deserializás seguro
+    uint32_t buffer_size;
+    recv(socket_master, &buffer_size, sizeof(uint32_t), MSG_WAITALL);
+    void* stream = malloc(buffer_size);
+    recv(socket_master, stream, buffer_size, MSG_WAITALL);
 
-        free(stream);
-     }
+    int desplazamiento = 0;
+    memcpy(&(query->id), stream + desplazamiento, sizeof(uint32_t)); desplazamiento += sizeof(uint32_t);
+    memcpy(&(query->pc), stream + desplazamiento, sizeof(uint32_t)); desplazamiento += sizeof(uint32_t);
+
+    memcpy(&(query->path_size), stream + desplazamiento, sizeof(uint32_t)); desplazamiento += sizeof(uint32_t);
+    query->query_name = malloc(query->path_size);
+    memcpy(query->query_name, stream + desplazamiento, query->path_size);
+
+    free(stream);
 
     send(socket_storage,&(query->id),sizeof(uint32_t),0);
     sprintf(query->path, "%s/%s", config_global->path_queries, query->query_name);
@@ -87,6 +123,7 @@ bool query_interpreter(){
         
         if(hay_interrupcion())
         {
+            drenar_interrupciones();
             log_info(logger,"## Query %d: Desalojada a pedido de Master",query->id);
             t_paquete* paquete_terminal = crear_paquete(TERMINAR_QUERY_STORAGE);
             agregar_a_paquete(paquete_terminal, "OK", 3);
@@ -435,6 +472,13 @@ void devolver_query(op_code op){
     enviar_paquete(paquete, socket_master);
     eliminar_paquete(paquete);
 
+}
+
+static void drenar_interrupciones(void) {
+    uint32_t op;
+    while (try_peek_u32(socket_master, &op) && op == INTERRUPCION_DESDE_MASTER) {
+        recv(socket_master, &op, sizeof(op), MSG_WAITALL);
+    }
 }
 
 

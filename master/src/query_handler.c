@@ -417,10 +417,7 @@ void evaluar_desalojo_por_ready(void) {
     }
 }
 
-#include <errno.h>
 
-pthread_mutex_t mutex_aging = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t  cv_aging    = PTHREAD_COND_INITIALIZER;
 
 static void timespec_add_ms(struct timespec* ts, long ms) {
     ts->tv_sec  += ms / 1000;
@@ -431,10 +428,10 @@ static void timespec_add_ms(struct timespec* ts, long ms) {
     }
 }
 
-void* hilo_aging(void* _) {
+void* hilo_aging_new(void* _) {
     for (;;) {
 
-        // 1) Si READY está vacío, no tiene sentido “tickear”: espero señal
+        // 1) Si READY está vacío, no tiene sentido tickear: espero señal
         pthread_mutex_lock(&mutex_ready);
         bool empty = list_is_empty(READY);
         pthread_mutex_unlock(&mutex_ready);

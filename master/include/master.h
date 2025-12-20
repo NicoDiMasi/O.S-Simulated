@@ -21,6 +21,9 @@
 
 #include <utils.h>
 #include <connections.h>
+#include <errno.h>
+
+
 
 #define BACKLOG SOMAXCONN
 
@@ -51,6 +54,9 @@ typedef struct{
     uint32_t contenido_length;
     char* contenido;
 } t_mensaje;
+
+extern pthread_mutex_t mutex_aging;
+extern pthread_cond_t  cv_aging;
 
 /* Logger global */
 extern char *alg_planificacion;
@@ -146,6 +152,7 @@ void* hilo_aging(void* _);
 
 t_query* query_en_EXEC_menor_prioridad();
 void evaluar_desalojo_por_ready(void);
-
+void* hilo_aging_new(void* _);
+static void timespec_add_ms(struct timespec* ts, long ms);
 
 #endif /* MASTER_H */

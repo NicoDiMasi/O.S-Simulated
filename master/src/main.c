@@ -8,6 +8,7 @@ char *log_level_;
 t_log *logger; 
 
 
+
 int main(int argc, char *argv[])
 {
     if (argc < 2)
@@ -33,12 +34,18 @@ int main(int argc, char *argv[])
     inicializar_estructuras_master();
     init_sync();
 
-    //desalojo con aging unicamente
     if (strcmp(alg_planificacion, "PRIORIDADES") == 0 && tiempo_aging > 0){
-        pthread_t thread_query_prioridades;
-        pthread_create(&thread_query_prioridades, NULL, hilo_aging , NULL);
-        pthread_detach(thread_query_prioridades);
-    } 
+        pthread_t tid_aging;
+        pthread_create(&tid_aging, NULL, hilo_aging_new, NULL);
+        pthread_detach(tid_aging);
+    }
+
+    //desalojo con aging unicamente
+    // if (strcmp(alg_planificacion, "PRIORIDADES") == 0 && tiempo_aging > 0){
+    //     pthread_t thread_query_prioridades;
+    //     pthread_create(&thread_query_prioridades, NULL, hilo_aging , NULL);
+    //     pthread_detach(thread_query_prioridades);
+    // } 
 
     while (1)
     {

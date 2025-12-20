@@ -40,4 +40,4 @@ void inicializar_worker();
 void cargar_configuracion_worker(char*);
 void destruir_config();
 char* concatenate(const char* , const char* );
-
+static void drenar_interrupciones(void);

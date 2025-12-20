@@ -177,8 +177,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             list_remove_element(EXEC, query_desolojada_worker);
             pthread_mutex_unlock(&mutex_exec);
 
-            // query desalojada vuelve a ready
-            temporal_destroy(query_desolojada_worker->tiempo_ready);
                                               
             //READY PUSH REPLANIFICA
             set_estado(query_desolojada_worker, 1);
@@ -467,7 +465,7 @@ void *manejar_cliente_query(void *socket_cliente_ptr)
                 }
 
                 if(list_size(EXEC) == cantidad_workers){
-                    sem_post(&sem_hay_desalojo);
+                    //sem_post(&sem_hay_desalojo);
                 }
 
                 //READY PUSH REPLANIFICA
@@ -566,7 +564,7 @@ bool ejecuta_desalojo(t_query* query_que_recien_entra){
         t_query* query_desalojada = busco_victima_desalojo(query_que_recien_entra);
         if(query_desalojada == NULL){
             log_info(logger, "No se encontró víctima para desalojar");
-            sem_post(&sem_hay_desalojo);
+            //sem_post(&sem_hay_desalojo);
             return false;
         }
         solicito_desalojo(query_desalojada);
@@ -614,11 +612,15 @@ void solicito_desalojo( t_query* query_que_se_desaloja){
 }
 
 static void ready_push(t_query* q) {
+
+    if (q->tiempo_ready) 
+        temporal_destroy(q->tiempo_ready);
+        
+    q->tiempo_ready = temporal_create();
     pthread_mutex_lock(&mutex_ready);
     list_add(READY, q);
     //log_debug(logger,"QUERY ENTRANDO A READY = ID: %d, PC: %d, Prioridad: %d",q->pid,q->pc,q->prioridad);
     pthread_mutex_unlock(&mutex_ready);
-    q->tiempo_ready = temporal_create();
 
     if(strcmp(alg_planificacion,"PRIORIDADES") == 0 && tiempo_aging == 0){
         replanificar_ready();
@@ -628,6 +630,9 @@ static void ready_push(t_query* q) {
     int v;
     sem_getvalue(&sem_hay_queries_ready, &v);
     //log_debug(logger, "SEM READY POST %d", v);
+    pthread_mutex_lock(&mutex_aging);
+    pthread_cond_signal(&cv_aging);
+    pthread_mutex_unlock(&mutex_aging);
 }
 
 static t_query* ready_pop_blocking(void) {

@@ -15,6 +15,8 @@ pthread_mutex_t mutex_dict_socketWorker_por_query;
 pthread_mutex_t mutex_dict_socketQuery_por_query;
 pthread_mutex_t mutex_dict_workerID_por_socketWorker;
  
+pthread_mutex_t mutex_aging = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t  cv_aging    = PTHREAD_COND_INITIALIZER;
 
 void init_sync() {
     pthread_mutex_init(&mutex_ready, NULL);
