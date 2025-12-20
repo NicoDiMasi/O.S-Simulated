@@ -34,9 +34,9 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         op_code op;
         op = recibir_operacion(*socket_worker);
 
-        // if(op == 0){
-        //     op = WORKER_DESCONECTADO;
-        // }
+        if(op == 0){
+            op = WORKER_DESCONECTADO;
+        }
         if(op != LECTURA_A_MASTER)
             log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
         fflush(stdout);
@@ -168,7 +168,15 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
                 log_error(logger, "DEVOLVER_QUERY: inconsistencia. Diccionario pid=%u pero worker devolvió pid=%u (fd=%d)", query_desolojada_worker->pid, pid, *socket_worker);
             }
 
+            if(query_desolojada_worker->cancelada_por_qc){
+                log_info(logger, " ## Se desaloja la Query %d (%d) del Worker %d - Motivo: DESCONEXION", query_desolojada_worker->pid, query_desolojada_worker->prioridad, worker_id);
+            }
+            else{
+                log_info(logger, " ## Se desaloja la Query %d (%d) del Worker %d - Motivo: PRIORIDAD", query_desolojada_worker->pid, query_desolojada_worker->prioridad, worker_id);
+            }
+
             log_debug(logger, "LA QUERY CON ID %d VOLVIO A MASTER POR DESALOJO DESDE EL WORKER %d", query_desolojada_worker->pid,query_desolojada_worker->workerID);
+            
 
             query_desolojada_worker->pc = pc;
 
