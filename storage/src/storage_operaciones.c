@@ -608,6 +608,9 @@ op_code escritura_bloque(const char* file, const char* tag, int bloque_logico, c
 
         linkear_bloques(path_bl, path_bf);
 
+        log_info(storage_logger, "##%d - %s:%s Se agregó el hard link del bloque lógico %06d al bloque físico %d", query_id, file, tag, bloque_logico, bloque_fisico);
+
+
         char* lista = formatear_lista_config(bloque_fisico, array_bloques_char, bloque_logico);
 
         config_set_value(metadata, "BLOCKS", lista);
