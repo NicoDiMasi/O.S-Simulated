@@ -67,16 +67,11 @@ int main(int argc, char* argv[]) {
         int cliente_fd = esperar_worker(socket_servidor);
         int* fd_ptr = malloc(sizeof(int));
         *fd_ptr = cliente_fd;
-        if(recibir_handshake(cliente_fd) == HANDSHAKE_WORKER){
-            log_info(storage_logger,"Se recibio el saludo del cliente WORKER");
-        }
 
         uint32_t id_worker;
 
         recv(cliente_fd, &id_worker, sizeof(uint32_t), MSG_WAITALL);
     
-        log_debug(storage_logger, "socket = %d", cliente_fd);
-
         enviar_handshake(cliente_fd,HANDSHAKE_STORAGE);
 
         pthread_t thread;
