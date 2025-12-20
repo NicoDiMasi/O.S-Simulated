@@ -33,6 +33,10 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
     while (seguir){
         op_code op;
         op = recibir_operacion(*socket_worker);
+
+        // if(op == 0){
+        //     op = WORKER_DESCONECTADO;
+        // }
         if(op != LECTURA_A_MASTER)
             log_debug(logger, "Recibida la operacion: %s (%d)", opcode_to_string(op), op);
         fflush(stdout);
@@ -50,8 +54,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
             list_add(EXEC, query_desencolada);
             //temporal_destroy(query_desencolada->tiempo_ready);
             pthread_mutex_unlock(&mutex_exec);
-
-        
 
             char* key_socketWorker = string_itoa(*socket_worker); 
 
@@ -321,8 +323,6 @@ void *manejar_cliente_worker(void *socket_cliente_ptr){
         // Worker Desconexion -> Buscar con socket Worker la query -> Buscar ocn la query el socket Query.
         // Query Estado: EXEC -> EXIT
         case WORKER_DESCONECTADO:{  
-           
-
             char* key_socketWorker = string_itoa(*socket_worker);
             pthread_mutex_lock(&mutex_dict_socketWorker_por_query);
             t_query* query_recuperada = dictionary_get(socketWorker_por_query, key_socketWorker);

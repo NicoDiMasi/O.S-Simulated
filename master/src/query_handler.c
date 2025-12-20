@@ -385,7 +385,7 @@ void evaluar_desalojo_por_ready(void) {
     // Si hay worker libre, no hace falta desalojar
     if (list_size(EXEC) < cantidad_workers) return;
 
-    // Tomo la mejor prioridad READY (sin agarrar punteros “vivos” de más)
+    // Tomo la mejor prioridad READY (sin agarrar punteros vivos de más)
     int mejor_prio = -1;
 
     pthread_mutex_lock(&mutex_ready);
@@ -417,4 +417,94 @@ void evaluar_desalojo_por_ready(void) {
     }
 }
 
+#include <errno.h>
 
+pthread_mutex_t mutex_aging = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t  cv_aging    = PTHREAD_COND_INITIALIZER;
+
+static void timespec_add_ms(struct timespec* ts, long ms) {
+    ts->tv_sec  += ms / 1000;
+    ts->tv_nsec += (ms % 1000) * 1000000L;
+    if (ts->tv_nsec >= 1000000000L) {
+        ts->tv_sec++;
+        ts->tv_nsec -= 1000000000L;
+    }
+}
+
+void* hilo_aging(void* _) {
+    for (;;) {
+
+        // 1) Si READY está vacío, no tiene sentido “tickear”: espero señal
+        pthread_mutex_lock(&mutex_ready);
+        bool empty = list_is_empty(READY);
+        pthread_mutex_unlock(&mutex_ready);
+
+        if (empty) {
+            pthread_mutex_lock(&mutex_aging);
+            pthread_cond_wait(&cv_aging, &mutex_aging);
+            pthread_mutex_unlock(&mutex_aging);
+            continue;
+        }
+
+        // 2) Espero hasta el próximo tick de aging (sin usleep)
+        struct timespec deadline;
+        clock_gettime(CLOCK_REALTIME, &deadline);
+        timespec_add_ms(&deadline, tiempo_aging);
+
+        pthread_mutex_lock(&mutex_aging);
+        int rc = pthread_cond_timedwait(&cv_aging, &mutex_aging, &deadline);
+        pthread_mutex_unlock(&mutex_aging);
+
+        // 3) Solo en timeout (tick real) hago aging + posible desalojo
+        if (rc != ETIMEDOUT) {
+            // se despertó por señal (entró/salió algo), pero NO fue tick:
+            // podés simplemente seguir; el tick lo define ETIMEDOUT.
+            continue;
+        }
+
+        if (strcmp(alg_planificacion, "PRIORIDADES") != 0)
+            continue;
+
+        // Aging + sort
+        bool cambio = false;
+        int prio_best_ready = -1;
+
+        pthread_mutex_lock(&mutex_ready);
+        if (!list_is_empty(READY)) {
+            cambio = replanificar_ready_locked();
+            if (!list_is_empty(READY)) {
+                prio_best_ready = ((t_query*)list_get(READY, 0))->prioridad;
+            }
+        }
+        pthread_mutex_unlock(&mutex_ready);
+
+        if (!cambio || prio_best_ready < 0)
+            continue;
+
+        // 4) Comparar con EXEC para posible desalojo
+        // OJO: no uses puntero de EXEC fuera del lock, copiá workerID/prioridad
+        int worker_victima = -1;
+        int prio_victima   = -1;
+
+        pthread_mutex_lock(&mutex_exec);
+        if (list_size(EXEC) == cantidad_workers) {
+            for (int i = 0; i < list_size(EXEC); i++) {
+                t_query* q_exec = list_get(EXEC, i);
+                if (q_exec->prioridad > prio_best_ready) {
+                    if (worker_victima == -1 || q_exec->prioridad > prio_victima) {
+                        worker_victima = q_exec->workerID;
+                        prio_victima   = q_exec->prioridad;
+                    }
+                }
+            }
+        }
+        pthread_mutex_unlock(&mutex_exec);
+
+        if (worker_victima != -1) {
+            // ideal: hacé solicito_desalojo_worker(worker_victima)
+            t_query tmp = {.workerID = worker_victima};
+            solicito_desalojo(&tmp);
+        }
+    }
+    return NULL;
+}
